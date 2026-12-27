@@ -106,7 +106,7 @@ extension Array where Element == Entry {
     }
 
     func faceDays(calendar: Calendar = .current) -> Set<Date> {
-        Set(compactMap { $0.content == .face ? calendar.startOfDay(for: $0.at) : nil })
+        Set(compactMap { $0.isFace ? calendar.startOfDay(for: $0.at) : nil })
     }
 
     func nutritionByDay(calendar: Calendar = .current) -> [Date: Nutrition] {

@@ -6,7 +6,7 @@ struct HistoryScreen: View {
 
     var body: some View {
         @Bindable var store = store
-        let entries = store.entries.on(day).filter { $0.meal != nil || $0.workout != nil || $0.weight != nil }
+        let entries = store.entries.on(day).filter { $0.meal != nil || $0.workout != nil || $0.weight != nil || $0.faceWorkout != nil }
         let planned = store.journal.planned(on: day)
         let daily = store.entries.nutritionByDay()
         let calendarDay = Calendar.current.startOfDay(for: day)
@@ -24,8 +24,10 @@ struct HistoryScreen: View {
                                 Button("Log workout", systemImage: "dumbbell") {
                                     store.panel = .editWorkout(Entry(.workout(Training(name: "Workout", exercises: [])), at: min(day, Date())))
                                 }
-                                Button(face ? "Undo face exercise" : "Mark face done", systemImage: "face.smiling") {
-                                    store.setFaceCompleted(!face, on: min(day, Date()))
+                                if !entries.contains(where: { $0.faceWorkout != nil }) {
+                                    Button(face ? "Undo face exercise" : "Mark face done", systemImage: "face.smiling") {
+                                        store.setFaceCompleted(!face, on: min(day, Date()))
+                                    }
                                 }
                                 Button("Log meal", systemImage: "fork.knife") { store.panel = .meal(nil, day) }
                                 Button("Log weight", systemImage: "scalemass") { store.panel = .weight(nil, day) }
@@ -63,6 +65,17 @@ struct HistoryScreen: View {
                         if let training = entry.workout {
                             NavigationLink { TrainingDetail(entry: entry, training: training) } label: {
                                 TrainingRow(training: training).padding(.horizontal, 17).card(radius: 21)
+                            }
+                        } else if let session = entry.faceWorkout, let library = FaceLibrary.shared {
+                            NavigationLink { FaceRoutineDetail(library: library, routine: session, entry: entry) } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(session.name).font(.headline)
+                                        Hint(text: "Face · " + session.moves.count.counted("exercise"))
+                                    }
+                                    Spacer()
+                                    Chevron()
+                                }.padding(17).card(radius: 21)
                             }
                         } else if let meal = entry.meal {
                             Button { store.panel = .meal(entry, entry.at) } label: { MealRow(meal: meal, time: entry.at) }

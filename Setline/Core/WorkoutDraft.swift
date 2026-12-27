@@ -69,6 +69,7 @@ struct WorkoutDraft: Identifiable, Codable, Equatable {
     var notes: String
     var sourceURL: String?
     var routineID: String?
+    var isFace: Bool?
     var unit: MassUnit
     var exercises: [DraftExercise]
     var start: Date
@@ -85,6 +86,15 @@ struct WorkoutDraft: Identifiable, Codable, Equatable {
         self.unit = unit
         exercises = plan.exercises.map { DraftExercise($0, unit: unit) }
         self.start = start
+    }
+
+    init(face: FaceRoutine, start: Date = Date()) {
+        let exercises = face.exercises.map { move in
+            Exercise(name: move.name, notes: move.cue, restSeconds: 0,
+                     sets: [LiftSet(kg: 0, reps: 0, seconds: move.duration)], youtube: move.youtube)
+        }
+        self.init(plan: Training(name: face.name, exercises: exercises), unit: .kg, start: start)
+        isFace = true
     }
 
     var totalSets: Int { exercises.reduce(0) { $0 + $1.sets.count } }

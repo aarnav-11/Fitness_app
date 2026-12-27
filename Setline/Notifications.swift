@@ -115,7 +115,7 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         let pendingIDs = Set(pending.map(\.identifier))
         upcoming = allowed && !store.loadFailed
             ? Reminder.schedule(entries: store.entries, enabled: enabled,
-                                activeStart: store.active?.start, now: now, wakeMinute: wake)
+                                activeStart: store.active?.isFace == true ? nil : store.active?.start, now: now, wakeMinute: wake)
                 .filter { $0.shouldQueue(now: now, pending: pendingIDs, delivered: delivered) } : []
         let ids = Set(upcoming.map(\.id))
         let stale = Array(pendingIDs.subtracting(ids))

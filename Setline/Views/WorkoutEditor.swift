@@ -5,12 +5,19 @@ struct WorkoutScreen: View {
     @Binding var draft: WorkoutDraft
     @State private var confirmDiscard = false
     @State private var confirmPartial = false
+    private var itemName: String { draft.isFace == true ? "exercises" : "sets" }
 
     var body: some View {
         NavigationStack {
-            TrainingEditor(draft: $draft, live: true) {
-                Button("Discard workout", role: .destructive) { confirmDiscard = true }
-                    .frame(maxWidth: .infinity, minHeight: 48)
+            Group {
+                if draft.isFace == true, let library = FaceLibrary.shared {
+                    FaceSession(draft: $draft, library: library) { confirmDiscard = true }
+                } else {
+                    TrainingEditor(draft: $draft, live: true) {
+                        Button("Discard workout", role: .destructive) { confirmDiscard = true }
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if draft.totalSets > 0 {
@@ -21,7 +28,7 @@ struct WorkoutScreen: View {
                                     .scaleEffect(x: CGFloat(draft.doneCount) / CGFloat(draft.totalSets), anchor: .leading)
                             }
                             .accessibilityHidden(true)
-                        Text("\(draft.doneCount) / \(draft.totalSets) sets")
+                        Text("\(draft.doneCount) / \(draft.totalSets) \(itemName)")
                             .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
                             .contentTransition(.numericText())
                     }
@@ -65,9 +72,9 @@ struct WorkoutScreen: View {
             .confirmationDialog("Discard this workout?", isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button("Discard workout", role: .destructive) { store.endSession() }
             }
-            .confirmationDialog("Save \(draft.doneCount) of \(draft.totalSets) sets?", isPresented: $confirmPartial, titleVisibility: .visible) {
-                Button("Save completed sets") { store.finish() }
-            } message: { Text("Unchecked sets won’t be logged.") }
+            .confirmationDialog("Save \(draft.doneCount) of \(draft.totalSets) \(itemName)?", isPresented: $confirmPartial, titleVisibility: .visible) {
+                Button("Save completed \(itemName)") { store.finish() }
+            } message: { Text("Unchecked \(itemName) won’t be logged.") }
         }
         .interactiveDismissDisabled()
     }

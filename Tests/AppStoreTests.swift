@@ -2,6 +2,40 @@ import XCTest
 @testable import Setline
 
 final class AppStoreTests: XCTestCase {
+    @MainActor func testFaceRoutinesResumeAndLogOnlyCheckedMoves() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let library = try XCTUnwrap(FaceLibrary.shared)
+        XCTAssertTrue(library.routines.allSatisfy { $0.valid && Set($0.exercises.map(\.area)).count > 1 })
+        let routine = FaceRoutine(name: "My mix", moves: ["Brow fan", "Ear circles"])
+        XCTAssertFalse(FaceRoutine(name: "", moves: routine.moves).valid)
+        XCTAssertFalse(FaceRoutine(name: "Empty").valid)
+        XCTAssertFalse(FaceRoutine(name: "Unknown", moves: ["Missing"]).valid)
+        let store = AppStore(folder: folder)
+        XCTAssertTrue(store.save(Entry(.faceRoutine(routine))))
+        store.startFace(routine)
+        let first = try XCTUnwrap(store.active?.exercises.first?.sets.first)
+        let now = Date()
+        store.active?.toggleTimer(for: first, at: now)
+        let reopened = AppStore(folder: folder)
+        XCTAssertEqual(reopened.active?.remaining(at: now), 36)
+        XCTAssertEqual(reopened.active?.isFace, true)
+        reopened.finish()
+        XCTAssertNotNil(reopened.active)
+        reopened.active?.exercises[1].sets[0].done = true
+        reopened.finish()
+        let final = AppStore(folder: folder)
+        XCTAssertNil(final.active)
+        XCTAssertEqual(final.entries.compactMap(\.faceRoutine), [routine])
+        XCTAssertEqual(final.entries.compactMap(\.faceWorkout), [FaceRoutine(name: "My mix", moves: ["Ear circles"])])
+        XCTAssertEqual(final.entries.faceDays().count, 1)
+        XCTAssertTrue(final.entries.workouts.isEmpty && final.entries.routines.isEmpty)
+        final.start(Training.presets[0])
+        let id = final.active?.id
+        final.startFace(routine)
+        XCTAssertEqual(final.active?.id, id)
+    }
+
     @MainActor func testFaceCompletionPersistsAndUndoLeavesWorkoutsAlone() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

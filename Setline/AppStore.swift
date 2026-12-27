@@ -86,7 +86,7 @@ final class AppStore {
     func setFaceCompleted(_ completed: Bool, on date: Date = Date()) {
         let marks = entries.filter { $0.content == .face && Calendar.current.isDate($0.at, inSameDayAs: date) }
         if completed {
-            if marks.isEmpty { save(Entry(.face, at: date)) }
+            if marks.isEmpty && !entries.on(date).contains(where: { $0.faceWorkout != nil }) { save(Entry(.face, at: date)) }
         } else if !marks.isEmpty {
             var next = journal
             for mark in marks { next.remove(mark) }
@@ -159,9 +159,18 @@ final class AppStore {
         showWorkout = true
     }
 
+    func startFace(_ routine: FaceRoutine) {
+        guard active == nil, routine.valid else { return }
+        active = WorkoutDraft(face: routine)
+        showWorkout = true
+    }
+
     func finish() {
         guard let draft = active, let training = draft.completed(at: Date()) else { return }
-        if save(Entry(.workout(training), at: draft.start, id: draft.id.uuidString.lowercased())) {
+        let content: Entry.Content = draft.isFace == true
+            ? .faceWorkout(FaceRoutine(name: training.name, moves: training.exercises.map(\.name)))
+            : .workout(training)
+        if save(Entry(content, at: draft.start, id: draft.id.uuidString.lowercased())) {
             endSession()
         }
     }

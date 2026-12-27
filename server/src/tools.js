@@ -4,9 +4,10 @@ import { z } from 'zod';
 import presets from '../preview/creators.json' with { type: 'json' };
 import atlas from '../preview/muscles.json' with { type: 'json' };
 import splits from '../preview/splits.json' with { type: 'json' };
+import faceLibrary from '../preview/face.json' with { type: 'json' };
 import { exerciseHistory } from '../preview/history.js';
 import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from '../preview/presets.js';
-import { JournalError, name, notes, sourceURL, youtube, reps, rest, grams, calories, weeklyWorkouts } from './journal.js';
+import { JournalError, name, notes, sourceURL, youtube, reps, rest, grams, calories, weeklyWorkouts, faceRoutine } from './journal.js';
 
 const unit = z.enum(['kg', 'lb']);
 const weight = z.number().positive().max(5000);
@@ -122,8 +123,19 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     args => newEntry('routine', { ...trainingData(args), scheduledDays: args.scheduled_for ? [args.scheduled_for] : [] }));
 
   tool('list_routines', 'List saved routines',
-    'Read saved workout templates, exercise sets, rest times and scheduled dates. Returns IDs for scheduling.',
-    {}, true, () => ({ routines: journal.list('routine') }));
+    'Read saved gym routines and IDs for scheduling. Set face to true for facial presets, saved Face routines and available exercise names.',
+    { face: z.boolean().optional() }, true, ({ face }) => face ? {
+      routines: journal.list('faceRoutine'), presets: faceLibrary.routines,
+      exercises: faceLibrary.exercises.map(({ name, area, youtube }) => ({ name, area, seconds: youtube.end - youtube.start }))
+    } : { routines: journal.list('routine') });
+
+  tool('create_face_routine', 'Create a Face routine',
+    'Save a reusable facial routine using ordered exercise names from list_routines with face=true. Does not mark it done.',
+    faceRoutine.shape, false, ({ name, moves }) => newEntry('faceRoutine', { name, moves }));
+
+  tool('log_face_workout', 'Log a completed Face workout',
+    'Record only facial exercises actually performed. Use names from list_routines with face=true. This fills the Face half only.',
+    { ...faceRoutine.shape, at }, false, ({ name, moves, at }) => newEntry('face', { name, moves }, at));
 
   tool('schedule_workout', 'Schedule a workout',
     'Put a saved routine on a local date once. Use list_routines to look up its ID.',
@@ -177,7 +189,7 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     });
 
   tool('get_log', 'Read a day',
-    'Get meals, macro totals, weigh-ins, completed workouts, outstanding plans and current goals for one local day. Defaults to today.',
+    'Get meals, macro totals, weigh-ins, completed workouts, Face sessions, outstanding plans and current goals for one local day. Defaults to today.',
     { date: z.iso.date().optional(), time_zone: z.string().max(80).optional().describe('IANA zone, e.g. Asia/Kolkata.') },
     true, args => {
       let format;
@@ -198,7 +210,7 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
         totals[key] = Number(meals.reduce((sum, row) => sum + row.data[key], 0).toFixed(2));
       }
       return { date, timeZone: format.resolvedOptions().timeZone, meals, totals, weights: onDay('weight'),
-        workouts, planned, goals: journal.get('goals')?.data ?? {} };
+        workouts, face: onDay('face'), planned, goals: journal.get('goals')?.data ?? {} };
     });
 
   return server;

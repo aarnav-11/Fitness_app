@@ -54,14 +54,16 @@ try {
   await call('log_meal', { name: 'Lunch', calories: 570, protein: 40, carbs: 60, fat: 18, estimated: true, at });
   await call('set_goals', { protein: 130, weekly_workouts: 3 });
   await call('log_weight', { weight: 175, unit: 'lb', at });
+  await call('create_face_routine', { name: 'Morning', moves: ['Brow fan', 'Temple circles'] });
   await phone('reopen');
-  assert.equal(journal.list('face').length, 1);
+  assert.equal(journal.list('face').length, 2);
   assert.equal(journal.list('workout').length, 1);
   const history = await call('get_exercise_history', { exercise: 'Row' });
   assert.equal(history.total_sessions, 1);
   assert.deepEqual(history.best, { kg: 42.5, reps: 11 });
   assert.deepEqual(history.sessions[0].sets, [history.best]);
   const result = await call('get_log', day);
+  assert.deepEqual(result.face.find(row => row.data)?.data, { name: 'Morning', moves: ['Brow fan'] });
   assert.equal(result.weights.length, 3);
   assert.equal(result.totals.calories, 620);
   assert.equal(result.planned.length, 0);

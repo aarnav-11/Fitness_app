@@ -60,6 +60,11 @@ import Foundation
             workout.exercises[0].sets[0].reps = "11"
             journal.save(Entry(.workout(workout.completed(at: date.addingTimeInterval(1200))!), at: date))
             journal.save(Entry(.face, at: date))
+            let face = entries.compactMap(\.faceRoutine).first!
+            precondition(face.moves == ["Brow fan", "Temple circles"])
+            let draft = WorkoutDraft(face: face, start: date)
+            precondition(draft.exercises.first?.sets.first?.seconds == "36")
+            journal.save(Entry(.faceWorkout(FaceRoutine(name: face.name, moves: [face.moves[0]])), at: date))
             var meal = entries.meals.first!
             var nutrition = meal.meal!
             nutrition.calories = 620

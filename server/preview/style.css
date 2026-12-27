@@ -251,6 +251,17 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 .demo-sheet .face-check{margin:0 18px;width:auto}
 @media(max-width:360px){.face-check .link{max-width:84px}}
 .face-map path+path{stroke:var(--accent);stroke-width:6}
+.face-feature{margin-top:16px}
+.face-picked{min-height:52px;gap:4px}
+.face-picked h3{font-size:16px;font-weight:500}
+.face-picked button,.face-set .check{width:44px;height:44px;flex:none}
+.face-picked button:first-of-type:not(:last-child) svg{transform:rotate(90deg)}
+#face-name{width:100%}
+#face-options .item>svg:last-child{color:var(--accent)}
+#face-options .picked h3{color:var(--accent)}
+.face-set .check{border-radius:50%}
+.face-set p{margin:10px 0}
+.face-timer{padding:0 15px;min-height:44px;background:var(--raised);border-radius:24px;font-variant-numeric:tabular-nums}
 .face-feature .face-map{width:36%;stroke:#ffffffd1;stroke-width:2}
 .face-feature .face-map path+path{stroke-width:3.3}
 .face-feature b{font-size:15px;font-weight:520;color:var(--accent)}

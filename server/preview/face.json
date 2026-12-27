@@ -8,6 +8,11 @@
     "highlight": "M 49 63 Q 37 67 21 56 L 12 48 M 12 57 L 12 48 L 21 48 M 71 63 Q 83 67 99 56 L 108 48 M 108 57 L 108 48 L 99 48 M 46 70 Q 36 72 24 65 M 74 70 Q 84 72 96 65",
     "youtube": {"id": "T3iE6SzW7wY", "start": 7, "end": 117}
   },
+  "routines": [
+    {"name": "Morning massage", "moves": ["Cheekbone pulses", "Brow arch sweep", "Forehead sweep", "Ear circles"]},
+    {"name": "Jaw & cheeks", "moves": ["Palm sweeps", "Jaw muscle circles", "Ear-to-jaw massage", "Open-mouth exhale"]},
+    {"name": "Evening reset", "moves": ["Slow breathing", "Warm palm rest", "Temple circles", "Scalp circles", "Brow-to-chin pause"]}
+  ],
   "exercises": [
     {
       "area": "Puffiness", "name": "Cheekbone pulses", "keywords": "puffy bloating debloat lymphatic massage",

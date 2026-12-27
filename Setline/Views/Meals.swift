@@ -22,7 +22,7 @@ struct MealsScreen: View {
                     }
                     DayControl(day: $store.mealDate)
                     NutritionCard(totals: Nutrition(meals.compactMap(\.meal)), goals: store.journal.goals,
-                                  workouts: entries.workouts.count, face: entries.contains { $0.content == .face }) {
+                                  workouts: entries.workouts.count, face: entries.contains(where: \.isFace)) {
                         store.panel = .goals
                     }
                     if meals.isEmpty {
@@ -151,14 +151,15 @@ struct MacroPills: View {
             let left = CGPoint(x: 80, y: 80), right = CGPoint(x: width - 80, y: 80)
             let mid = width / 2
             for (center, color, done) in [(left, Color.faceTrack, face), (right, Color.workoutTrack, workout)] {
-                let x = mid + (center == left ? -6 : 6)
+                let gap: CGFloat = large ? 6 : 8
+                let x = mid + (center == left ? -gap : gap)
                 var half = Path()
                 half.move(to: CGPoint(x: x, y: 6))
                 half.addArc(center: center, radius: 74, startAngle: .degrees(-90),
                             endAngle: .degrees(90), clockwise: center == left)
                 half.addLine(to: CGPoint(x: x, y: 154))
                 context.stroke(half, with: .color(color.opacity(done ? 1 : 0.18)),
-                               style: StrokeStyle(lineWidth: large ? 4 : 8, lineCap: .round))
+                               style: StrokeStyle(lineWidth: large ? 5 : 11, lineCap: .round))
             }
 
             for index in macros.indices {

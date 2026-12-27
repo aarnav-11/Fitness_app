@@ -25,7 +25,7 @@ This is a deployment recipe. Running it creates billable infrastructure. A [Linu
 
 ```sh
 cd server
-tar -czf - .dockerignore Dockerfile compose.yaml package.json package-lock.json src preview/creators.json preview/muscles.json preview/splits.json preview/presets.js |
+tar -czf - .dockerignore Dockerfile compose.yaml package.json package-lock.json src preview/creators.json preview/muscles.json preview/splits.json preview/face.json preview/presets.js preview/history.js |
   ssh ubuntu@fitness.example.com 'mkdir -p ~/setline && tar -xzf - -C ~/setline'
 ```
 

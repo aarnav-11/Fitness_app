@@ -1,5 +1,21 @@
 import Foundation
 
+struct FaceRoutine: Codable, Equatable, Sendable {
+    var name = ""
+    var moves: [String] = []
+
+    var valid: Bool {
+        name.nonempty != nil && name.trimmed.utf16.count <= 120 && (1...50).contains(moves.count)
+            && Set(moves).count == moves.count && exercises.count == moves.count
+    }
+
+    var exercises: [FaceLibrary.Move] {
+        moves.compactMap { name in FaceLibrary.shared?.exercises.first { $0.name == name } }
+    }
+
+    var seconds: Int { exercises.reduce(0) { $0 + $1.duration } }
+}
+
 struct FaceLibrary: Decodable, Sendable {
     struct Move: Decodable, Identifiable, Sendable {
         let area: String
@@ -18,6 +34,7 @@ struct FaceLibrary: Decodable, Sendable {
     let safety: String
     let outline: String
     let featured: Move
+    let routines: [FaceRoutine]
     let exercises: [Move]
 
     var areas: [String] {

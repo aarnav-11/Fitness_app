@@ -110,11 +110,15 @@ The five starter routines emphasize controlled repetitions and supported exercis
 
 ### Facial exercises
 
-Open **Face** or [try the laptop preview](http://localhost:4173/?face). Start with **Morning puffiness**, a guided massage that takes 1 minute 50 seconds, or browse 76 exercises across eight categories. [Filter by area or search](docs/Face.png) for **fascia**, **bloating** or **hands-free**.
+Open **Face** or [try the laptop preview](http://localhost:4173/?face). Choose **Morning massage**, **Jaw & cheeks** or **Evening reset**, then tap **Start workout**. Use **Watch** for a demonstration, tap the timer to count down and check off each exercise you finish. Minimize to resume later. **Finish** saves the checked exercises to Calendar and fills the pink half for that day. Gym workout counts and lifting totals stay separate.
+
+Tap **New** beside **Routines** to name your own mix. Search 76 exercises by name or area, select them in order and tap **Save**. To change a preset, use **Customize** to save a copy. Open your own routine to edit or delete it. Deleting a routine keeps past sessions. Open a session in Calendar to repeat it or delete that log.
+
+![Face routines, preset details and a workout in progress](docs/Face.png)
 
 Every demonstration plays inside Setline at the relevant point in one of [Danielle Collins’s original videos](https://www.youtube.com/@FaceYogaExpert). Videos need internet access. The diagrams and written instructions work offline on iPhone. Opening a demo leaves your workout and journal unchanged.
 
-After any facial exercise, tap **Mark face done** on the Face tab or under the video. **Undo face** clears only today’s pink half. The journal saves a daily check-in without the video title. It leaves workout counts and lifting totals unchanged. If you sync, update the server and all paired apps before recording the first check-in.
+For a quick check-in, tap **Mark face done** on the Face tab or under a standalone video. **Undo face** removes the manual check-in. If you’ve logged a routine, **View log** opens Calendar. If you sync, update the server and all paired apps together before saving Face routines.
 
 [Gentle massage](https://health.clevelandclinic.org/can-doing-facial-exercises-help-you-look-younger-face-yoga) may briefly ease mild puffiness. [Fascia](https://my.clevelandclinic.org/health/body/23251-fascia) is normal connective tissue that supports your face. Tap the info button for precautions and [when to seek care for swelling](https://medlineplus.gov/ency/article/003105.htm).
 
@@ -186,14 +190,16 @@ If the assistant cannot access the video, paste the relevant transcript or exerc
 | `list_presets` | Searches sessions and splits by creator, category, muscle, day, exercise or ID. A single preset includes reps or seconds, rest, muscle groups and any available video links. |
 | `save_preset` | Saves an editable copy by `preset_id`, with optional `scheduled_for` date. Weights start blank. The session stays uncompleted. |
 | `create_routine` | Saves exercises, per-set reps and loads, rest seconds, notes, optional HTTPS source and optional `scheduled_for` date. |
-| `list_routines` | Reads saved routines and their IDs. Save an app preset as a routine to make it available here. |
+| `list_routines` | Reads saved gym routines and their IDs. Set `face` to `true` for Face presets, saved routines and available exercise names, areas and durations. |
+| `create_face_routine` | Saves a reusable Face routine with a `name` and an ordered list of `moves` from the Face library. |
+| `log_face_workout` | Logs only the facial exercises performed. Supply `name`, `moves` and an optional timestamp `at`. |
 | `schedule_workout` | Adds a local calendar day to a saved routine. Repeating the same date keeps a single plan. |
 | `log_workout` | Records performed sets. Supply the scheduled `routine_id` to complete that day’s plan and retain its source link. |
 | `log_meal` | Saves kcal, protein, carbs, fat and whether the values are estimates. Omitted macros count as zero. |
 | `log_weight` | Saves a body weigh-in in kg or lb. |
 | `set_goals` | Changes only the specified targets. Provide both `target_weight` and `unit` for weight goals. |
 | `get_exercise_history` | Reads completed sets for an exact `exercise` name, ignoring case. Returns the all-time best and up to `limit` recent sessions (default 5, range 1–20). Timed sets are included but unranked. |
-| `get_log` | Reads one local day of meals, totals, weigh-ins, workouts, pending plans and current goals. |
+| `get_log` | Reads one local day of meals, totals, weigh-ins, workouts, Face sessions and check-ins, pending plans and current goals. |
 
 For `create_routine` and `log_workout`, set `unit` to `kg` or `lb` for the workout. Each exercise accepts an optional `weight` that applies to all its sets. A set’s own `weight` overrides it, including `0` for a bodyweight set. When both are omitted, the set uses zero.
 

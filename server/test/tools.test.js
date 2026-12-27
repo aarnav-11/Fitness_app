@@ -28,11 +28,40 @@ const at = '2026-12-26T19:01:00Z';
 const date = '2026-12-27';
 const meal = { name: 'Rice bowl', calories: 530, protein: 32, carbs: 65, fat: 15, estimated: true, at };
 
+test('Face presets, custom routines and logged moves stay separate from gym workouts', async t => {
+  const { call, client, journal } = await connect(t);
+  const list = () => call('list_routines', { face: true });
+  const { presets, exercises } = await list();
+  const areas = new Map(exercises.map(x => [x.name, x.area]));
+  assert.ok(presets.length >= 3);
+  for (const preset of presets) {
+    assert.ok(preset.moves.every(move => areas.has(move)));
+    assert.ok(new Set(preset.moves.map(move => areas.get(move))).size > 1);
+  }
+  const routine = { name: 'Morning', moves: ['Temple circles', 'Slow breathing'] };
+  const saved = await call('create_face_routine', routine);
+  assert.deepEqual((await list()).routines, [saved]);
+  assert.deepEqual((await call('list_routines', {})).routines, []);
+  assert.deepEqual((await call('get_log', { date })).face, []);
+  const args = { ...routine, moves: routine.moves.slice(0, 1), at, request_id: 'face-1' };
+  const log = await call('log_face_workout', args);
+  assert.deepEqual(await call('log_face_workout', args), log);
+  const day = await call('get_log', { date });
+  assert.deepEqual(day.face, [log]);
+  assert.deepEqual(day.workouts, []);
+  assert.deepEqual(log.data.moves, args.moves);
+  assert.deepEqual(journal.sync({ cursor: 0, changes: [] }).changes, [saved, log]);
+  for (const moves of [[], ['Unknown'], ['Temple circles', 'Temple circles']]) {
+    const result = await client.callTool({ name: 'create_face_routine', arguments: { ...routine, moves } });
+    assert.ok(result.isError);
+  }
+});
+
 test('MCP discovery distinguishes reads from writes and publishes usable schemas', async t => {
   const { client } = await connect(t);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name).sort(), [
-    'create_routine', 'get_exercise_history', 'get_log', 'list_presets', 'list_routines', 'log_meal', 'log_weight',
+    'create_face_routine', 'create_routine', 'get_exercise_history', 'get_log', 'list_presets', 'list_routines', 'log_face_workout', 'log_meal', 'log_weight',
     'log_workout', 'save_preset', 'schedule_workout', 'set_goals'
   ]);
   for (const tool of tools) {

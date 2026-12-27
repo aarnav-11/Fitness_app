@@ -122,6 +122,7 @@ struct Goals: Codable, Equatable {
 struct Entry: Identifiable, Codable, Equatable {
     enum Content: Equatable {
         case routine(Training), workout(Training), face, meal(Meal), weight(WeighIn), goals(Goals), deleted
+        case faceRoutine(FaceRoutine), faceWorkout(FaceRoutine)
     }
 
     var id: String
@@ -136,11 +137,14 @@ struct Entry: Identifiable, Codable, Equatable {
 
     var routine: Training? { if case .routine(let value) = content { return value }; return nil }
     var workout: Training? { if case .workout(let value) = content { return value }; return nil }
+    var faceRoutine: FaceRoutine? { if case .faceRoutine(let value) = content { return value }; return nil }
+    var faceWorkout: FaceRoutine? { if case .faceWorkout(let value) = content { return value }; return nil }
+    var isFace: Bool { content == .face || faceWorkout != nil }
     var meal: Meal? { if case .meal(let value) = content { return value }; return nil }
     var weight: Double? { if case .weight(let value) = content { return value.kg }; return nil }
 
     private enum Keys: CodingKey { case id, at, kind, data }
-    private enum Kind: String, Codable { case routine, workout, face, meal, weight, goals, deleted }
+    private enum Kind: String, Codable { case routine, workout, face, faceRoutine, meal, weight, goals, deleted }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: Keys.self)
@@ -149,7 +153,10 @@ struct Entry: Identifiable, Codable, Equatable {
         switch try values.decode(Kind.self, forKey: .kind) {
         case .routine: content = .routine(try values.decode(Training.self, forKey: .data))
         case .workout: content = .workout(try values.decode(Training.self, forKey: .data))
-        case .face: content = .face
+        case .faceRoutine: content = .faceRoutine(try values.decode(FaceRoutine.self, forKey: .data))
+        case .face:
+            let session = try values.decodeIfPresent(FaceRoutine.self, forKey: .data)
+            content = session.map(Content.faceWorkout) ?? .face
         case .meal: content = .meal(try values.decode(Meal.self, forKey: .data))
         case .weight: content = .weight(try values.decode(WeighIn.self, forKey: .data))
         case .goals: content = .goals(try values.decode(Goals.self, forKey: .data))
@@ -171,6 +178,12 @@ struct Entry: Identifiable, Codable, Equatable {
             try values.encode(workout, forKey: .data)
         case .face:
             kind = .face
+        case .faceRoutine(let routine):
+            kind = .faceRoutine
+            try values.encode(routine, forKey: .data)
+        case .faceWorkout(let session):
+            kind = .face
+            try values.encode(session, forKey: .data)
         case .meal(let meal):
             kind = .meal
             try values.encode(meal, forKey: .data)

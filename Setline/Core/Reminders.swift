@@ -113,7 +113,7 @@ struct Reminder: Equatable, Identifiable {
             if let workout = entry.workout {
                 kind = .workout
                 if entry.at >= today, let id = workout.routineID { completed.insert(id) }
-            } else if entry.content == .face, entry.at >= today {
+            } else if entry.isFace, entry.at >= today {
                 kind = .face
             } else if entry.meal != nil, let meal = ReminderKind.meal(at: hour) {
                 kind = meal

@@ -229,6 +229,7 @@ function calendarView(){
     heading(dayLabel(d,{weekday:'long',month:'short',day:'numeric'}),sum?`<small>${fmt(sum.calories)} kcal</small>`:'')+
     `<div class="stack">
     ${sum||completed||face?`<div class="card">${macroSummary(sum,completed,face)}</div>`:''}
+    ${rows('face').filter(e=>e.data&&asDate(e)===history).map(e=>list(button('face-plan:'+e.id,label(e.data.name,'Face · '+faceSummary(e.data))+arrow,'item'))).join('')}
     ${pending.map(e=>`<div class="card list"><small class="plannedLabel">Planned</small>${routineItem(e)}</div>`).join('')}
     ${logs.map(e=>e.kind==='workout'?`<div class="card list">${routineItem(e)}</div>`:e.kind==='meal'?mealCard(e):weightCard(e)).join('')||(!pending.length&&!face?'<p>No entries for this day.</p>':'')}</div>`;
 }
@@ -313,18 +314,19 @@ let faceLibrary, faceArea='All', faceQuery='';
 const faceCheckIn='<div class="card row face-check"></div>';
 function refreshFaceCheck(){
   const key=today(), done=faceDays().has(key), trained=rows('workout').some(e=>asDate(e)===key);
+  const logged=rows('face').some(e=>e.data&&asDate(e)===key);
   for(const card of document.querySelectorAll('.face-check')){
     const focused=card.contains(document.activeElement);
     card.dataset.day=key;
     card.innerHTML=macroPills(null,goals,trained,done)+`<div class="grow"><h3>Today’s exercise</h3>
       <span style="color:var(--workout)" aria-label="Workout ${trained?'done':'pending'}">${trained?'✓':'○'} Workout</span>
       <span style="color:var(--face)" aria-label="Face ${done?'done':'pending'}">${done?'✓':'○'} Face</span></div>`+
-      button(done?'face-undo':'face-done',done?'Undo face':'Mark face done','link');
+      (logged?button('face-log','View log','link'):button(done?'face-undo':'face-done',done?'Undo face':'Mark face done','link'));
     if(focused)card.querySelector('button').focus({preventScroll:true});
   }
 }
 async function markFace(done,key){
-  const day=key||today(), marks=rows('face').filter(e=>asDate(e)===day);
+  const day=key||today(), marks=rows('face').filter(e=>!e.data&&asDate(e)===day);
   if(done!==!!marks.length){
     const at=Date.now()/1000;
     await request('sync',done?[{id:crypto.randomUUID(),kind:'face',at:day===today()?at:date(day).getTime()/1000}]
@@ -336,12 +338,83 @@ function faceDiagram(move){
   return `<svg class="face-map" aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke-linejoin="round" stroke-linecap="round">
     <path d="${esc(faceLibrary.outline)}"/><path d="${esc(move.highlight)}"/></svg>`;
 }
+const faceMove=name=>faceLibrary.exercises.find(m=>m.name===name);
+const faceDuration=move=>move.youtube.end-move.youtube.start;
+const facePlan=id=>byId(id)?.data??faceLibrary.routines[Number(id)];
+const faceSummary=plan=>plan.moves.length+' exercise'+(plan.moves.length===1?'':'s')+' · '+
+  seconds(plan.moves.reduce((total,name)=>total+faceDuration(faceMove(name)),0));
+
+function faceRoutines(){
+  const row=(plan,id)=>button('face-plan:'+id,label(plan.name,faceSummary(plan))+arrow,'item');
+  return heading('Routines',button('face-new','New','link','New Face routine'))+
+    list(rows('faceRoutine').map(e=>row(e.data,e.id)).join('')+faceLibrary.routines.map(row).join(''));
+}
+function faceDetail(id){
+  const plan=facePlan(id), entry=byId(id), logged=entry?.kind==='face';
+  const play=active?button('resume','Resume '+esc(active.name),'primary'):button('face-start:'+id,logged?'Repeat workout':'Start workout','primary');
+  const edit=logged?'':button('face-edit:'+id,entry?'Edit':'Customize','link');
+  const cards=plan.moves.map(name=>{
+    const m=faceMove(name);
+    return button('face-video:'+faceLibrary.exercises.indexOf(m),faceDiagram(m)+label(name,m.area+' · '+seconds(faceDuration(m)))+'<span>Watch</span>','face-move card row');
+  }).join('');
+  show(logged?'Face workout':'Face routine',`<div class="stack"><div><h2>${esc(plan.name)}</h2><p>${faceSummary(plan)}</p></div>
+    ${active?'<p>Finish your current workout before starting another.</p>':''}${play}${cards}
+    <p>Use a light touch. Avoid your eyes and stop if it hurts.</p>
+    ${entry?button('delete:'+id,logged?'Delete workout':'Delete routine','destructive'):''}</div>`,'close',edit,true);
+}
+let faceDraft;
+function faceBuilder(id){
+  const plan=id?facePlan(id):null;
+  faceDraft={id:byId(id)?.id,moves:[...(plan?.moves??[])]};
+  show(faceDraft.id?'Edit routine':'New routine',`<input id="face-name" class="workoutName" placeholder="Routine name" aria-label="Routine name" maxlength="120" value="${esc(plan?.name)}">
+    <div id="face-selected"></div>${heading('Exercises')}
+    <label class="face-search">${icon('search',18)}<input id="face-filter" type="search" placeholder="Search by name or area" aria-label="Search by name or area"></label>
+    <div class="card list" id="face-options"></div>`,'close',button('face-save','Save','link'),true);
+  faceOptions();
+}
+function faceOptions(){
+  const {moves}=faceDraft, q=$('#face-filter').value.trim().toLowerCase();
+  $('#face-selected').innerHTML=moves.length?heading(faceSummary(faceDraft))+list(moves.map((name,i)=>
+    `<div class="row face-picked"><h3 class="grow">${esc(name)}</h3>${i?button('face-up:'+i,icon('back',16),'muted','Move '+name+' up'):''}
+    ${button('face-remove:'+i,icon('close',16),'muted','Remove '+name)}</div>`).join('')):'';
+  $('#face-options').innerHTML=faceLibrary.exercises.map((move,i)=>{
+    if(![move.name,move.area,move.keywords].join(' ').toLowerCase().includes(q))return '';
+    const picked=moves.includes(move.name);
+    return button('face-pick:'+i,faceDiagram(move)+label(move.name,move.area+' · '+seconds(faceDuration(move)))+
+      icon(picked?'check':'plus',18),'item'+(picked?' picked':''),(picked?'Remove ':'Add ')+move.name);
+  }).join('')||'<p class="note">No exercises found.</p>';
+}
+async function saveFace(){
+  const name=$('#face-name').value.trim(), {moves}=faceDraft;
+  if(!name||!moves.length)throw Error('Name your routine and select at least one exercise.');
+  const id=faceDraft.id||crypto.randomUUID();
+  await request('sync',[{id,kind:'faceRoutine',at:Date.now()/1000,data:{name,moves}}]);
+  render();
+  faceDetail(id);
+}
+function startFace(id){
+  if(active)return begin('live');
+  const {name,moves}=facePlan(id);
+  active={mode:'live',isFace:true,id:crypto.randomUUID(),name,start:Date.now(),deadline:0,
+    exercises:moves.map(name=>({name,rest:0,sets:[{seconds:faceDuration(faceMove(name)),done:false}]}))};
+  persist();
+  begin('live');
+}
+function faceSet(x,i){
+  const move=faceMove(x.name), key=i+':0', done=x.sets[0].done, timing=editor.working&&editor.resting===key;
+  return `<div class="card face-set"><div class="row">${faceDiagram(move)}<h3 class="grow">${esc(x.name)}</h3>
+    ${button('check:'+key,icon('check',20),'check'+(done?' done':''),(done?'Uncheck ':'Complete ')+x.name)}</div>
+    <p>${esc(move.cue)}</p><div class="between">
+    ${button('face-demo:'+i,icon('play',13)+'Watch','link','Watch '+x.name)}
+    <button class="face-timer" data-go="interval:${key}" aria-label="${timing?'Stop':'Start'} timer for ${esc(x.name)}" ${done?'disabled':''}>
+    ${icon('timer',16)}${timing?'Stop':seconds(x.sets[0].seconds)}</button></div></div>`;
+}
 function faceScreen(){
   const {featured,exercises,instructor}=faceLibrary;
   const areas=['All',...new Set(exercises.map(m=>m.area))];
   const duration=seconds(featured.youtube.end-featured.youtube.start);
   return header('Facial exercises',round('face-info','info','Before you start'))+faceCheckIn+
-    button('face-video:featured',`<div class="grow"><b>Guided massage</b><h2>${esc(featured.name)}</h2><p>${esc(instructor)}</p>
+    faceRoutines()+button('face-video:featured',`<div class="grow"><b>Guided massage</b><h2>${esc(featured.name)}</h2><p>${esc(instructor)}</p>
       <span>${icon('play',14)} Play · ${duration}</span></div>`+faceDiagram(featured),'face-feature card row')+`
     <p class="face-hint">Use a light touch. Avoid your eyes and stop if it hurts.</p>
     ${heading('Exercises','<span id="face-count" class="muted" aria-live="polite"></span>')}
@@ -551,7 +624,7 @@ function settings(){
 function addMenu(past=false) {
   formDay=past?history:today();
   const done=faceDays().has(formDay);
-  const face=past?line((done?'face-undo:':'face-done:')+formDay,done?'Undo face exercise':'Mark face done'):'';
+  const face=past&&!rows('face').some(e=>e.data&&asDate(e)===formDay)?line((done?'face-undo:':'face-done:')+formDay,done?'Undo face exercise':'Mark face done'):'';
   show('Add',list(line(past?'backfill':'start',past?'Log workout':'Start workout')+face+line('new','New routine')+line('add-weight','Log weight')+line('add-meal','Log meal')));
 }
 const targets=[['calories','Calories','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g']];
@@ -907,7 +980,7 @@ function drawEditor(scrollTop=0) {
   const live=editor.mode==='live', u=editor.unit, plan=planFor(editor.sourceURL);
   const number=(i,j,key,val,locked=false)=>`<input data-bind="${i}:${j}:${key}" aria-label="Set ${j+1} ${key}" type="number"
     ${key==='seconds'?'min="1" max="9999" step="1" required':'min="0" step="any"'} value="${esc(val)}" placeholder="${key==='weight'?'0':'—'}" ${locked?'disabled':''}>`;
-  const cards=editor.exercises.map((x,i)=>{
+  const cards=editor.isFace?editor.exercises.map(faceSet).join(''):editor.exercises.map((x,i)=>{
     const timed=x.sets[0].seconds!=null, last=previous(x.name,timed)||[];
     const rowClass='setrow'+(live?' live':'')+(timed?' timed':'');
     return `<div class="card exercise">
@@ -933,17 +1006,17 @@ function drawEditor(scrollTop=0) {
       ${x.sets.length<50?button('add-set:'+i,icon('plus',16)+'Add set','add-set'):''}</div>`;
   }).join('');
   show(live?'Workout':editor.mode==='routine'?'Routine':'Log workout',`<div class="stack">
-    <input data-bind="name" class="workoutName" maxlength="120" aria-label="Workout name" placeholder="Workout name" value="${esc(editor.name)}">
-    <input data-bind="notes" aria-label="Workout note" maxlength="2000" placeholder="Add a note" value="${esc(editor.notes)}">
+    ${editor.isFace?`<h2>${esc(editor.name)}</h2><p>Use a light touch. Avoid your eyes and stop if it hurts.</p>`:`<input data-bind="name" class="workoutName" maxlength="120" aria-label="Workout name" placeholder="Workout name" value="${esc(editor.name)}">
+    <input data-bind="notes" aria-label="Workout note" maxlength="2000" placeholder="Add a note" value="${esc(editor.notes)}">`}
     ${cards}
-    ${editor.exercises.length<50?button('exercise',icon('plus')+'Add exercise','card link addMove'):''}
+    ${!editor.isFace&&editor.exercises.length<50?button('exercise',icon('plus')+'Add exercise','card link addMove'):''}
     ${live?button('discard','Discard workout','destructive'):''}</div>`,live?'minimize':'close',button('finish',live?'Finish':'Save','link'),true);
   if(live){
     $('.toolbar h3').innerHTML=`<span class="elapsed"></span>${button('manual',icon('timer',18),'link','Start rest timer')}`;
     $('.toolbar>button').setAttribute('aria-label','Minimize workout');
     const sets=editor.exercises.flatMap(x=>x.sets), done=sets.filter(s=>s.done).length;
     if(sets.length)$('.toolbar').insertAdjacentHTML('afterend',`<div class="set-progress row">
-      <progress class="grow" aria-label="Completed sets" value="${done}" max="${sets.length}"></progress><small>${done} / ${sets.length} sets</small></div>`);
+      <progress class="grow" aria-label="Completed sets" value="${done}" max="${sets.length}"></progress><small>${done} / ${sets.length} ${editor.isFace?'exercises':'sets'}</small></div>`);
     $('.sheet').insertAdjacentHTML('beforeend','<div id="rest"></div>');
     tick();
   }
@@ -988,9 +1061,14 @@ async function finish(){
   const live=mode==='live';
   const exercises=editor.exercises.map(x=>({...x,sets:x.sets.filter(s=>!live||s.done)})).filter(x=>x.sets.length);
   if(!name.trim())throw Error('Name your workout first.');
-  if(!exercises.length)throw Error(live?'Check off at least one set.':'Add an exercise first.');
+  if(!exercises.length)throw Error(editor.isFace?'Check off at least one exercise.':live?'Check off at least one set.':'Add an exercise first.');
   if(exercises.some(x=>!x.name.trim()||x.sets.some(s=>!valid(s))))throw Error('Check exercise names, weights, reps and seconds.');
-  if(live&&editor.exercises.some(x=>x.sets.some(s=>!s.done))&&!await ask('Save completed sets only? Unchecked sets will be skipped.','Save completed sets',false))return;
+  const items=editor.isFace?'exercises':'sets';
+  if(live&&editor.exercises.some(x=>x.sets.some(s=>!s.done))&&!await ask(`Save completed ${items} only? Unchecked ${items} will be skipped.`,'Save completed '+items,false))return;
+  if(editor.isFace){
+    await request('sync',[{id,kind:'face',at:editor.start/1000,data:{name,moves:exercises.map(x=>x.name)}}]);
+    active=editor=null;persist();close();toast('Face workout saved');return;
+  }
   // Preserve exact loads when only the displayed unit or reps changed.
   const kg=s=>s.originalKg!=null&&+s.weight===fix(fromKg(s.originalKg,u))?s.originalKg:toKg(s.weight,u);
   const input=s=>s.seconds!=null?{seconds:+s.seconds}:{weight:kg(s),reps:+s.reps};
@@ -1037,6 +1115,31 @@ async function action(command){
     case 'close':case 'minimize':return close();
     case 'tab':tab=+id;render(true);return;
     case 'face-info':return show('Before you start','<div class="stack">'+faceLibrary.safety.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')+'</div>');
+    case 'face-new':return faceBuilder();
+    case 'face-plan':return faceDetail(id);
+    case 'face-edit':return faceBuilder(id);
+    case 'face-save':return saveFace();
+    case 'face-start':return startFace(id);
+    case 'face-log':
+      $('.demo-sheet [data-go="end-demo"]')?.click();
+      if(overlay.childElementCount)close();
+      history=today();tab=2;render(true);return;
+    case 'face-demo':{
+      const move=faceMove(editor.exercises[id].name);
+      return watchDemo(move.youtube.id,move.name,move.youtube,faceLibrary.instructor);
+    }
+    case 'face-pick':{
+      const name=faceLibrary.exercises[id].name, moves=faceDraft.moves, index=moves.indexOf(name);
+      if(index>=0)moves.splice(index,1);
+      else if(moves.length<50)moves.push(name);
+      else throw Error('Choose up to 50 exercises.');
+      return faceOptions();
+    }
+    case 'face-remove':faceDraft.moves.splice(+id,1);return faceOptions();
+    case 'face-up':{
+      const moves=faceDraft.moves;
+      moves.splice(id-1,0,...moves.splice(+id,1));return faceOptions();
+    }
     case 'face-area':faceArea=id;return filterFace();
     case 'face-done':case 'face-undo':return markFace(a==='face-done',id);
     case 'face-video':{
@@ -1173,6 +1276,7 @@ async function action(command){
   persist();drawEditor(top);
 }
 document.addEventListener('input',({target:t})=>{
+  if(t.id==='face-filter')return faceOptions();
   if(t.id==='face-search'){faceQuery=t.value;return filterFace();}
   if(t.id==='creator-search')return filterLibrary(t.value);
   if(t.id==='find')return matches(t.value.trim());

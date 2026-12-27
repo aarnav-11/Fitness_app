@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import face from '../preview/face.json' with { type: 'json' };
 
 export const name = z.string().trim().min(1).max(120);
 export const notes = z.string().max(2000).optional();
@@ -17,6 +18,10 @@ export const weeklyWorkouts = z.int().min(1).max(21);
 const kg = z.number().min(0).max(5000);
 const bodyWeight = kg.positive();
 const meal = z.strictObject({ name, calories, protein: grams, carbs: grams, fat: grams, estimated: z.boolean() });
+export const faceRoutine = z.strictObject({
+  name, moves: z.array(z.enum(face.exercises.map(move => move.name))).min(1).max(50)
+    .refine(moves => new Set(moves).size === moves.length, 'Select each exercise once.')
+});
 const exercise = z.strictObject({
   name, notes, restSeconds: rest, youtube,
   sets: z.array(z.union([
@@ -41,7 +46,8 @@ const meta = { id: z.uuid(), at: z.number().min(0).max(253402300799) };
 export const entry = z.discriminatedUnion('kind', [
   z.strictObject({ ...meta, kind: z.literal('routine'), data: routine }),
   z.strictObject({ ...meta, kind: z.literal('workout'), data: workout }),
-  z.strictObject({ ...meta, kind: z.literal('face') }),
+  z.strictObject({ ...meta, kind: z.literal('faceRoutine'), data: faceRoutine }),
+  z.strictObject({ ...meta, kind: z.literal('face'), data: faceRoutine.optional() }),
   z.strictObject({ ...meta, kind: z.literal('meal'), data: meal }),
   z.strictObject({ ...meta, kind: z.literal('weight'), data: z.strictObject({ kg: bodyWeight }) }),
   z.strictObject({ ...meta, id: z.literal('goals'), kind: z.literal('goals'), data: goals }),
