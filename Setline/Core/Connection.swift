@@ -25,7 +25,10 @@ struct Connection: Codable, Equatable {
         switch (response as? HTTPURLResponse)?.statusCode {
         case 200: return try JSONDecoder().decode(SyncResponse.self, from: data)
         case 401: throw SyncFailure.invalidKey
-        case 409: throw SyncFailure.differentJournal
+        case 409:
+            let error = try? JSONDecoder().decode([String: String].self, from: data)
+            if error?["code"] == "account_mismatch" { throw SyncFailure.accountMismatch }
+            throw SyncFailure.differentJournal
         case 400: throw SyncFailure.invalidEntry
         default: throw SyncFailure.unavailable
         }
@@ -42,12 +45,13 @@ private final class NoRedirects: NSObject, URLSessionTaskDelegate {
 }
 
 enum SyncFailure: LocalizedError {
-    case invalidKey, differentJournal, invalidEntry, unavailable
+    case invalidKey, differentJournal, accountMismatch, invalidEntry, unavailable
 
     var errorDescription: String? {
         switch self {
         case .invalidKey: return "Check your app key. The server rejected it."
         case .differentJournal: return "The server has a different journal. Reconnect to your original server."
+        case .accountMismatch: return "This journal uses another email. Check Account and your server address."
         case .invalidEntry: return "The server couldn’t save an entry. Your changes are still on this device."
         case .unavailable: return "Couldn’t reach Setline. Check the server address and try again."
         }

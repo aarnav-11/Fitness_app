@@ -18,6 +18,7 @@ struct RootView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.scenePhase) private var phase
     @AppStorage("didSetUp") private var didSetUp = false
+    @State private var skippedAccount = false
     @AppStorage("restAlerts") private var restAlerts = false
 
     var body: some View {
@@ -26,6 +27,8 @@ struct RootView: View {
             if store.loadFailed {
                 ContentUnavailableView("Couldn’t open your journal", systemImage: "externaldrive.badge.exclamationmark",
                                        description: Text("Reopen the app to try again. Your files haven’t been changed."))
+            } else if !didSetUp && !skippedAccount && store.journal.accountEmail == nil {
+                AccountScreen { skippedAccount = true }
             } else if !didSetUp {
                 NavigationStack {
                     SetupScreen(unit: store.unit, goals: store.journal.goals) { didSetUp = true }

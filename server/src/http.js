@@ -3,7 +3,7 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { hostHeaderValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { installAuth, matchesKey } from './auth.js';
-import { JournalError, syncInput } from './journal.js';
+import { AccountMismatch, JournalError, syncInput } from './journal.js';
 import { fitnessServer } from './tools.js';
 
 export function httpApp(journal, { origin, appKey, ownerKey, timeZone, extraRedirect }) {
@@ -42,6 +42,7 @@ export function httpApp(journal, { origin, appKey, ownerKey, timeZone, extraRedi
   app.all('/mcp', bearer, (req, res) => handle(req, res));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
+    if (err instanceof AccountMismatch) return res.status(409).json({ code: 'account_mismatch', error: err.message });
     if (err instanceof JournalError) return res.status(409).json({ error: err.message });
     if (err.status >= 400 && err.status < 500) return res.sendStatus(err.status);
     res.sendStatus(500);

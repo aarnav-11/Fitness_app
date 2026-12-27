@@ -18,9 +18,18 @@ import Foundation
         let date = ISO8601DateFormatter().date(from: "2026-12-27T09:00:00Z")!
         switch CommandLine.arguments[1] {
         case "first":
+            precondition(journal.setAccountEmail("Lifter+test@example.com"))
             journal.save(Entry(.weight(WeighIn(kg: 80.75)), at: date))
             try await sync()
+            precondition(journal.registeredEmail == "lifter+test@example.com")
         case "reopen":
+            precondition(journal.registeredEmail == "lifter+test@example.com")
+            var different = Journal()
+            precondition(different.setAccountEmail("another@example.com"))
+            do {
+                _ = try await connection.sync(different.request)
+                preconditionFailure("Expected a different account")
+            } catch SyncFailure.accountMismatch {}
             precondition(journal.entries.count == 1)
             journal.save(Entry(.weight(WeighIn(kg: 80)), at: date.addingTimeInterval(90)))
             try await sync()

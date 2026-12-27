@@ -1,5 +1,74 @@
 import SwiftUI
 
+struct AccountScreen: View {
+    @Environment(AppStore.self) private var store
+    @State private var email = ""
+    @State private var error: String?
+    @FocusState private var focused: Bool
+    var fromSettings = false
+    let close: () -> Void
+
+    var body: some View {
+        let editing = store.journal.accountEmail != nil
+        VStack(spacing: 0) {
+            HStack {
+                Text("Setline").font(.title2.bold().italic()).tracking(-0.8).foregroundStyle(Color.lime)
+                Spacer()
+                Button(fromSettings ? "Cancel" : "Skip for now", action: close)
+                    .font(.subheadline).foregroundStyle(Color.muted).frame(minHeight: 44)
+            }
+            .padding(.vertical, 12)
+            GeometryReader { space in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(editing ? "Edit email" : "Create account")
+                            .font(.largeTitle.bold()).tracking(-1.2).accessibilityAddTraits(.isHeader)
+                        Text(store.connection == nil
+                             ? "Your journal stays on this iPhone until you connect a server."
+                             : "This email will be linked to your connected journal when it syncs.")
+                            .foregroundStyle(Color.muted).padding(.top, 8)
+                        Text("Email address").font(.subheadline.weight(.medium)).padding(.top, 32)
+                        TextField("you@example.com", text: $email)
+                            .accessibilityLabel("Email address")
+                            .autocorrectionDisabled()
+                            #if os(iOS)
+                            .textContentType(.emailAddress).keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                            .focused($focused).submitLabel(.continue).onSubmit(save)
+                            .onChange(of: email) { _, _ in error = nil }
+                            .textFieldStyle(.plain).padding(.horizontal, 16).frame(minHeight: 56)
+                            .card(radius: 17)
+                            .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous)
+                                .strokeBorder(error != nil ? Color.orange : focused ? Color.lime : .clear))
+                            .padding(.top, 10)
+                        if let error {
+                            Text(error).font(.footnote).foregroundStyle(.orange).padding(.top, 8)
+                        }
+                        MainAction(title: editing ? "Save email" : "Create account", action: save)
+                            .disabled(store.isSyncing).padding(.top, 20)
+                    }
+                    .padding(.vertical, 20)
+                    .frame(minHeight: space.size.height * 0.85)
+                }
+                .scrollDismissesKeyboard(.interactively)
+            }
+        }
+        .padding(.horizontal, 24).background(Color.canvas)
+        .onAppear { email = store.journal.accountEmail ?? "" }
+    }
+
+    private func save() {
+        guard !store.isSyncing else { return }
+        if store.saveAccount(email) {
+            close()
+        } else {
+            error = store.message ?? "Enter a valid email address."
+            focused = true
+        }
+    }
+}
+
 struct SetupScreen: View {
     @Environment(AppStore.self) private var store
     @State private var draft: SetupDraft

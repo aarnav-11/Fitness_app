@@ -94,6 +94,13 @@ final class AppStore {
         return commit(next)
     }
 
+    func saveAccount(_ email: String) -> Bool {
+        guard !isSyncing else { return false }
+        var next = journal
+        guard next.setAccountEmail(email) else { return false }
+        return commit(next)
+    }
+
     func setUp(_ draft: SetupDraft) -> Bool {
         guard draft.valid else { return false }
         var next = journal
@@ -191,7 +198,8 @@ final class AppStore {
             repeat {
                 let sent = journal.request
                 let response = try await connection.sync(sent)
-                if sent.changes.isEmpty && response.changes.isEmpty && sent.databaseID == response.databaseID {
+                if sent.changes.isEmpty && response.changes.isEmpty && sent.databaseID == response.databaseID
+                    && response.accountEmail == journal.registeredEmail {
                     journal.merge(response, sent: sent)
                     syncIssue = nil
                     if journal.request.changes.isEmpty { return }

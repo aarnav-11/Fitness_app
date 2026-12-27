@@ -5,6 +5,7 @@ struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("restAlerts") private var restAlerts = false
     @State private var setup = false
+    @State private var account = false
     @State private var editGoals = false
     @State private var alertsUnavailable = false
 
@@ -12,6 +13,21 @@ struct SettingsScreen: View {
         @Bindable var store = store
         NavigationStack {
             Form {
+                Section("Account") {
+                    if let email = store.journal.registeredEmail {
+                        Text(email).textSelection(.enabled)
+                    } else {
+                        Button { account = true } label: {
+                            HStack {
+                                Text(store.journal.accountEmail ?? "Create account")
+                                Spacer()
+                                if store.journal.accountEmail != nil { Text("Edit").foregroundStyle(Color.muted) }
+                                Chevron()
+                            }
+                        }
+                        .disabled(store.isSyncing)
+                    }
+                }
                 Section("Training") {
                     Picker("Weight unit", selection: $store.unit) {
                         Text("Kilograms").tag(MassUnit.kg)
@@ -38,6 +54,9 @@ struct SettingsScreen: View {
             .alert("Rest alerts are off", isPresented: $alertsUnavailable) {
                 Button("OK") {}
             } message: { Text("Allow notifications for Setline in iPhone Settings to get a reminder when your rest ends.") }
+            .sheet(isPresented: $account) {
+                AccountScreen(fromSettings: true) { account = false }
+            }
             .sheet(isPresented: $editGoals) {
                 GoalsForm(store.journal.goals, unit: store.unit)
             }

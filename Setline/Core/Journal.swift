@@ -4,6 +4,7 @@ struct SyncRequest: Codable {
     var databaseID: String?
     var cursor: Int
     var changes: [Entry]
+    var accountEmail: String?
 }
 
 struct SyncResponse: Codable {
@@ -11,6 +12,7 @@ struct SyncResponse: Codable {
     var cursor: Int
     var changes: [Entry]
     var conflicts: [String]
+    var accountEmail: String?
 }
 
 struct Journal: Codable {
@@ -20,6 +22,19 @@ struct Journal: Codable {
     private var cursor = 0
     private(set) var conflicts: [String: Entry] = [:]
     private(set) var lastSync: Date?
+    private var localEmail: String?
+    private(set) var registeredEmail: String?
+
+    var accountEmail: String? { registeredEmail ?? localEmail }
+
+    mutating func setAccountEmail(_ text: String) -> Bool {
+        let email = text.trimmed.lowercased()
+        guard registeredEmail == nil, email.utf8.count <= 254,
+              email.range(of: #"^(?:[a-z0-9_'+-]+\.)*[a-z0-9_'+-]*[a-z0-9_+-]@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$"#,
+                          options: .regularExpression) != nil else { return false }
+        localEmail = email
+        return true
+    }
 
     var entries: [Entry] {
         records.values.filter { $0.content != .deleted }.sorted { $0.at > $1.at }
@@ -61,10 +76,15 @@ struct Journal: Codable {
 
     var request: SyncRequest {
         let ids = pending.subtracting(conflicts.keys).sorted().prefix(25)
-        return SyncRequest(databaseID: databaseID, cursor: cursor, changes: ids.compactMap { records[$0] })
+        return SyncRequest(databaseID: databaseID, cursor: cursor, changes: ids.compactMap { records[$0] },
+                           accountEmail: accountEmail)
     }
 
     mutating func merge(_ response: SyncResponse, sent: SyncRequest) {
+        if let email = response.accountEmail {
+            registeredEmail = email
+            localEmail = nil
+        }
         let sentIDs = Set(sent.changes.map(\.id))
         for entry in sent.changes where records[entry.id] == entry && !response.conflicts.contains(entry.id) {
             accept(entry)

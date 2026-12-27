@@ -47,12 +47,14 @@ export const entry = z.discriminatedUnion('kind', [
   z.strictObject({ ...meta, kind: z.literal('deleted') })
 ]);
 export const syncInput = z.strictObject({
+  accountEmail: z.string().trim().toLowerCase().max(254).pipe(z.email()).optional(),
   databaseID: z.uuid().optional(), cursor: z.int().nonnegative(),
   changes: z.array(entry).max(500).refine(rows => new Set(rows.map(row => row.id)).size === rows.length,
     'Send each entry once.')
 });
 
 export class JournalError extends Error {}
+export class AccountMismatch extends JournalError {}
 
 export class Journal {
   constructor(path) {
@@ -61,6 +63,7 @@ export class Journal {
       PRAGMA busy_timeout = 5000;
       PRAGMA journal_mode = WAL;
       CREATE TABLE IF NOT EXISTS journal (singleton INTEGER PRIMARY KEY, id TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS account (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), email TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS entries (
         seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, json TEXT NOT NULL
       );
@@ -122,11 +125,16 @@ export class Journal {
     });
   }
 
-  sync({ databaseID, cursor, changes }) {
+  sync({ databaseID, cursor, changes, accountEmail }) {
     if (databaseID && this.databaseID !== databaseID) throw new JournalError('This is a different database.');
     return this.transaction(() => {
       const latest = this.db.prepare('SELECT COALESCE(MAX(seq), 0) AS cursor FROM entries').get().cursor;
       if (cursor > latest) throw new JournalError('Sync cursor is ahead of the server.');
+      const owner = this.db.prepare('SELECT email FROM account WHERE singleton = 1').get();
+      if (accountEmail && owner && owner.email !== accountEmail) {
+        throw new AccountMismatch('This journal is linked to another email.');
+      }
+      if (accountEmail && !owner) this.db.prepare('INSERT INTO account VALUES (1, ?)').run(accountEmail);
       const conflicts = [];
       const lookup = this.db.prepare('SELECT seq, json FROM entries WHERE id = ?');
       for (const change of changes) {
@@ -141,6 +149,7 @@ export class Journal {
       // Keep only the most recent version of each entry, including deletion markers.
       const rows = this.db.prepare('SELECT seq, json FROM entries WHERE seq > ? ORDER BY seq').all(cursor);
       return {
+        accountEmail: owner?.email ?? accountEmail,
         databaseID: this.databaseID, cursor: rows.at(-1)?.seq ?? cursor,
         changes: rows.map(row => JSON.parse(row.json)), conflicts
       };

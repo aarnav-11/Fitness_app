@@ -5,6 +5,31 @@ final class JournalTests: XCTestCase {
     private let server = UUID().uuidString
     private let meal = Entry(.meal(Meal(name: "Oats", calories: 350, protein: 20, carbs: 49, fat: 9, estimated: true)))
 
+    func testAccountStaysSeparateFromFitnessEntriesAndLinksOnce() throws {
+        var journal = Journal()
+        journal.save(meal)
+        for invalid in ["", "alice", "alice@local", "a..b@example.org", "a@ example.org",
+                        String(repeating: "a", count: 250) + "@example.org"] {
+            XCTAssertFalse(journal.setAccountEmail(invalid))
+        }
+        XCTAssertNil(journal.accountEmail)
+        XCTAssertTrue(journal.setAccountEmail("typo@example.com"))
+        XCTAssertTrue(journal.setAccountEmail("  User+Gym@Example.COM  "))
+        let sent = journal.request
+        XCTAssertEqual(sent.accountEmail, "user+gym@example.com")
+        XCTAssertEqual(sent.changes, [meal])
+        let response = SyncResponse(databaseID: server, cursor: 1, changes: [meal], conflicts: [], accountEmail: sent.accountEmail)
+        journal.merge(response, sent: sent)
+        let saved = try JSONEncoder().encode(journal)
+        var reopened = try JSONDecoder().decode(Journal.self, from: saved)
+        XCTAssertFalse(reopened.setAccountEmail("other@example.org"))
+        XCTAssertEqual(reopened.registeredEmail, sent.accountEmail)
+        XCTAssertEqual(reopened.entries, [meal])
+        var newDevice = Journal()
+        newDevice.merge(response, sent: newDevice.request)
+        XCTAssertEqual(newDevice.accountEmail, sent.accountEmail)
+    }
+
     func testInFlightEditSurvivesServerAcknowledgement() {
         var journal = Journal()
         journal.save(meal)

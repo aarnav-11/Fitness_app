@@ -42,6 +42,7 @@ try {
   const day = { date: '2026-12-27' };
   const at = '2026-12-27T11:00:00Z';
   await phone('first');
+  assert.equal(JSON.stringify(await call('get_log', day)).includes('lifter+test@example.com'), false);
   assert.equal((await call('get_log', day)).weights[0].data.kg, 80.75);
   const youtube = { id: 'DXL18E7QRbk', start: 184, end: 215 };
   const routine = await call('create_routine', { name: 'Pull', unit: 'kg', scheduled_for: day.date, exercises: [

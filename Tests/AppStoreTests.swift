@@ -2,6 +2,20 @@ import XCTest
 @testable import Setline
 
 final class AppStoreTests: XCTestCase {
+    @MainActor func testAccountSurvivesRelaunchBeforeServerSetup() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = AppStore(folder: folder)
+        XCTAssertFalse(first.saveAccount("incomplete"))
+        XCTAssertTrue(first.saveAccount("Lifter@example.org"))
+        let reopened = AppStore(folder: folder)
+        XCTAssertEqual(reopened.journal.accountEmail, "lifter@example.org")
+        XCTAssertNil(reopened.journal.registeredEmail)
+        XCTAssertTrue(reopened.entries.isEmpty)
+        XCTAssertTrue(reopened.saveAccount("corrected@example.org"))
+        XCTAssertEqual(AppStore(folder: folder).journal.accountEmail, "corrected@example.org")
+    }
+
     @MainActor func testRolloverFollowsTodayAndKeepsSelectedHistory() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -15,7 +15,7 @@ npm --prefix server ci --ignore-scripts
 npm --prefix server run preview
 ```
 
-Open [the phone preview](http://localhost:4173/) or [the setup walkthrough](http://localhost:4173/?setup). Scroll inside the phone. Try a preset, check off a set, adjust the timer and tap **Finish**. Use **Workouts → Settings → Reset sample journal** to start over.
+Open [Create account](http://localhost:4173/?account), [the phone preview](http://localhost:4173/) or [the setup walkthrough](http://localhost:4173/?setup). Scroll inside the phone. Try a preset, check off a set, adjust the timer and tap **Finish**. Use **Workouts → Settings → Reset sample journal** to start over.
 
 The browser version recreates the SwiftUI screens and calls Setline’s MCP tools locally. It runs on loopback with a separate, in-memory sample journal. No account, app key or cloud connection is needed. Completed entries survive a page reload and disappear when you stop the preview with **Control-C**. The selected unit and unfinished workout stay in that browser. Use sample data only. Native iOS notifications, Keychain and server connection settings are available in the iPhone app.
 
@@ -23,7 +23,21 @@ The browser version recreates the SwiftUI screens and calls Setline’s MCP tool
 
 1. Open [Setline.xcodeproj](Setline.xcodeproj) in Xcode 16 or newer. Choose **Setline** and an iPhone simulator running iOS 17 or later. Press **⌘R**.
 2. For a physical iPhone, select your team in **Signing & Capabilities**. Use a unique bundle identifier if Xcode reports a conflict. Choose the device as the run destination.
-3. Follow the three setup screens below. You can use **Skip setup** and start logging immediately.
+3. Enter your email or tap **Skip for now**. The three goal screens follow. You can use **Skip setup** to start logging immediately.
+
+### Your Setline account
+
+![Create account and goal setup in SwiftUI](docs/Account.png)
+
+Setline keeps one owner per journal. On iPhone, your email is saved locally with the journal. You can add or correct it in **Workouts → Settings → Account** until the first successful pairing. The laptop preview keeps a sample email only in the browser. **Reset sample journal** clears it.
+
+Use the updated server before pairing. **Connect and sync** registers the email using your app key. A different email stops the sync before any entries are merged. To reconnect on another device, skip signup, choose **Connect an existing journal** and enter the server URL and app key. The paired address loads with your journal. There is no email verification, password reset or sign-in link.
+
+### How MCP works
+
+The Model Context Protocol (MCP) lets an assistant call Setline’s tools. Connect each assistant to your server’s `/mcp` address and approve its access on Setline’s own page. The app key is for the phone. The owner key is for approving the assistant. Your email alone grants no access.
+
+For example, attach a lunch photo in chat and ask the assistant to estimate and log it. The assistant sends the estimated numbers to `log_meal`. Setline saves them in the same journal your phone syncs with. A workout plan goes through `create_routine` and `schedule_workout` and stays uncompleted until you train. The server can accept both while the phone is closed. Reopen the app or pull down to refresh after syncing is configured.
 
 ### Set your goals
 

@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -316,4 +316,25 @@ test('clients pinned to MCP 2026-07-28 can use HTTP and stdio with the same jour
   } finally {
     await Promise.all([remote.close(), local.close()]);
   }
+});
+
+test('the app key pairs one account and a different email cannot merge journals', async t => {
+  const { post, sync } = await fixture(t);
+  const data = { cursor: 0, changes: [], accountEmail: '  User+Gym@Example.COM ' };
+  const pair = accountEmail => post('/v1/sync', { ...data, accountEmail }, appKey);
+  assert.equal((await post('/v1/sync', data)).status, 401);
+  assert.equal((await post('/v1/sync', data, ownerKey)).status, 401);
+  for (const email of [' ', 'alice', 'alice@', 'alice@local', 'a..b@example.org', 'a'.repeat(250)+'@example.org']) {
+    assert.equal((await pair(email)).status, 400);
+  }
+  assert.equal((await (await sync()).json()).accountEmail, undefined);
+  const created = await (await pair(data.accountEmail)).json();
+  assert.equal(created.accountEmail, 'user+gym@example.com');
+  assert.equal(created.cursor, 0);
+  assert.deepEqual(await (await pair(created.accountEmail)).json(), created);
+  const change = { id: randomUUID(), kind: 'weight', at: 1, data: { kg: 75 } };
+  const rejected = await post('/v1/sync', { ...data, accountEmail: 'other@example.org', changes: [change] }, appKey);
+  assert.equal(rejected.status, 409);
+  assert.equal((await rejected.json()).code, 'account_mismatch');
+  assert.deepEqual(await (await sync()).json(), created);
 });

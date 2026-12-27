@@ -363,8 +363,45 @@ const saveBtn = (text='Save') => button('save',text,'link');
 const localTime = d => dateKey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
 const stamp = k => (k===today()?new Date():date(k)).toISOString();
 let formDay, formUnit, setup, editor;
+function accountScreen(fromSettings=false){
+  const email=localStorage.getItem('accountEmail')||'';
+  const title=email?'Edit email':'Create account';
+  show(title,`<form id="account" novalidate>
+    <div>
+      <h1>${title}</h1>
+      <p>Use a sample email. This preview saves it only in this browser.</p>
+      <label for="account-email">Email address</label>
+      <input type="email" id="account-email" value="${esc(email)}" placeholder="you@example.com"
+        autocomplete="off" spellcheck="false" autocapitalize="none" required aria-describedby="email-error">
+      <p id="email-error" role="alert"></p>
+      <button class="primary" type="submit">${email?'Save email':'Create account'}</button>
+    </div></form>`,fromSettings?'settings':'skip-account','',true);
+  $('.toolbar').classList.add('account-header');
+  $('.toolbar h3').textContent='Setline';
+  $('.toolbar button').textContent=fromSettings?'Cancel':'Skip for now';
+  const field=$('#account-email');
+  field.oninput=()=>{
+    field.removeAttribute('aria-invalid');
+    $('#email-error').textContent='';
+  };
+  $('#account').onsubmit=e=>{
+    e.preventDefault();
+    e.stopPropagation();
+    const address=field.value.trim().toLowerCase();
+    if(address.length>254||!/^(?:[a-z0-9_'+-]+\.)*[a-z0-9_'+-]*[a-z0-9_+-]@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/.test(address)){
+      field.setAttribute('aria-invalid','true');
+      $('#email-error').textContent='Enter a valid email address.';
+      field.focus();
+      return;
+    }
+    localStorage.setItem('accountEmail',address);
+    if(fromSettings)settings();else initGoals(true);
+  };
+}
 function settings(){
-  show('Settings',`${heading('Weight unit')}${units(unit,'unit')}${heading('Training & nutrition')}
+  const email=localStorage.getItem('accountEmail');
+  show('Settings',`${heading('Account')}${list(line('account',email||'Create account'))}
+    ${heading('Weight unit')}${units(unit,'unit')}${heading('Training & nutrition')}
     ${list(line('goals','Edit goals')+line('setup','Walk through setup'))}
     ${heading('Local preview')}${list(line('reset','Reset sample journal'))}
     <p class="note">This preview uses the Setline MCP tools with sample data on this laptop. Changes last until the preview server stops. Your personal journal is separate.</p>`);
@@ -783,6 +820,8 @@ async function action(command){
     case 'close':case 'minimize':return close();
     case 'tab':tab=+id;render(true);return;
     case 'settings':return settings();
+    case 'account':return accountScreen(true);
+    case 'skip-account':localStorage.setItem('skippedAccount','1');return initGoals(true);
     case 'unit':unit=id;localStorage.setItem('unit',unit);render();settings();return;
     case 'form-unit':return changeUnit(id,'form');
     case 'setup-unit':return changeUnit(id,'setup');
@@ -807,7 +846,8 @@ async function action(command){
     case 'weights':return show('Weight history','<div class="stack">'+rows('weight').map(weightCard).join('')+'</div>');
     case 'reset':
       if(!await ask('Clear the sample journal and active test workout?', 'Reset preview'))return;
-      await request('reset');unit='kg';localStorage.removeItem('unit');active=null;persist();tab=0;day=history=today();close();render(true);return;
+      await request('reset');localStorage.removeItem('accountEmail');localStorage.removeItem('skippedAccount');
+      unit='kg';localStorage.removeItem('unit');active=null;persist();tab=0;day=history=today();close();render(true);return;
     case 'delete':
       if(!await ask('Delete this entry?', 'Delete'))return;
       await request('sync',[{id,kind:'deleted',at:Date.now()/1000}]);close();return;
@@ -957,7 +997,8 @@ try{
   if(query.has('calendar'))tab=2;
   if(query.has('progress'))tab=3;
   render();
-  if(query.get('calendar')==='overview')ringHistory();
+  if(query.has('account')||(!query.size&&!active&&!localStorage.getItem('accountEmail')&&!localStorage.getItem('skippedAccount')))accountScreen();
+  else if(query.get('calendar')==='overview')ringHistory();
   else if(query.has('setup'))initGoals(true);
   else if(query.has('creators')){
     category=categories.find(x=>x.toLowerCase()===query.get('creators'))||'All';
