@@ -686,7 +686,9 @@ function showForm(name){
     <div class="between"><h3>Form guide</h3>${button('end-form',icon('close'),'round','Close form guide')}</div>
     <form-guide exercise="${esc(name)}"></form-guide></section>`;
   const done=mask.querySelector('button');
-  mask.querySelector('form-guide').sessions=creatorPlans.map(plan=>plan.info);
+  const guide=mask.querySelector('form-guide');
+  guide.sessions=creatorPlans.map(plan=>plan.info);
+  guide.playVideo=(name,demo)=>watchDemo(demo.video,name,demo,demo.publisher);
   overlay.inert=true;
   $('.screen').append(mask);
   done.focus();
@@ -750,6 +752,10 @@ function filterLibrary(q){
   });
   $('#creator-list').innerHTML=matches.join('')||'<p>No matches. Try a different search.</p>';
 }
+function trainingSource(url,title,splitID=''){
+  if(youtubeSource(url))return button('source:'+splitID,icon('play',12)+esc(title),'demo link');
+  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`;
+}
 function showSplit(id){
   if($('#creator-search'))libraryTop=$('.sheetbody').scrollTop;
   const s=splits.find(p=>p.id===id);
@@ -760,7 +766,7 @@ function showSplit(id){
       const title=`<span class="day-dot">${i+1}</span>${label(plan?.title||day,plan?plan.exercises.length+' exercises':'')}`;
       return plan?button('split-day:'+id+':'+day,title+arrow,'item'):`<div class="item ${day==='Rest'?'muted':''}">${title}</div>`;
     }).join('')}</div>
-    <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">Original split ↗</a>
+    ${trainingSource(s.source,'Original split',id)}
     ${complete?list(field('date','First day',today(),'date','','min="'+today()+'" id="schedule"'))+button('schedule-split:'+id,'Schedule these days','primary'):''}
     </div>`,'back-creators','',true);
 }
@@ -790,27 +796,47 @@ function demoButton(plan,exercise,position){
   const idx=plan.info.exercises.findIndex(x=>x.name.toLowerCase()===name.trim().toLowerCase());
   if(idx<0)return '';
   const x=plan.info.exercises[idx];
-  if(plan.info.loggingDefaults){
-    return `<a class="demo link" href="https://www.youtube.com/watch?v=${esc(plan.info.video)}&amp;t=${x.start}s" target="_blank" rel="noopener noreferrer">Watch at ${seconds(x.start)} ↗</a>`;
-  }
   const shared=plan.info.exercises.some(other=>other!==x&&other.start===x.start);
-  const title=x.short?'Short · '+seconds(x.shortSeconds):(shared?'Sequence':'Watch')+' · '+seconds(x.start);
+  const title=plan.info.loggingDefaults?'Watch at '+seconds(x.start):
+    x.short?'Short · '+seconds(x.shortSeconds):(shared?'Sequence':'Watch')+' · '+seconds(x.start);
   return button('demo:'+plan.id+':'+idx,icon('play',12)+title,'demo link','Watch '+name+' at '+seconds(x.start));
 }
-function watchDemo(video,name,{start,end,short,shortSeconds},channel,cue){
-  const original='https://www.youtube.com/watch?v='+video+'&amp;t='+start+'s';
-  if(short){video=short;start=0;end=shortSeconds;}
-  if(!/^[A-Za-z0-9_-]{11}$/.test(video)||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)return;
-  const segment=`https://www.youtube-nocookie.com/embed/${video}?start=${start}&end=${end}&playsinline=1&rel=0&autoplay=1`;
-  const player=document.createElement('div'), previousFocus=document.activeElement;
-  player.className='shade demo-sheet'+(short?' portrait':'');
+function watchDemo(video,name,{start=0,end,short,shortSeconds},channel,cue){
+  const clip=short?{video:short,start:0,end:shortSeconds}:{video,start,end};
+  if(!youtubeEmbedURL(clip))return;
+  const player=document.createElement('div'), previousFocus=document.activeElement?.shadowRoot?.activeElement??document.activeElement;
+  player.className='shade demo-sheet';
   player.innerHTML=`<section class="sheet" role="dialog" aria-modal="true" aria-label="Exercise video">
     <div class="between"><div>${label(name,channel?channel+' · YouTube':'YouTube')}</div>${button('end-demo',icon('close'),'round','Close video')}</div>
-    <iframe src="${esc(segment)}" title="${esc(name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <div class="between"><small>${short?`<a href="${original}" target="_blank" rel="noopener noreferrer">Full session ↗</a>`:seconds(start)+' – '+seconds(end)}</small>
-    <a href="https://www.youtube.com/watch?v=${video}&amp;t=${start}s" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
+    <iframe title="${esc(name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="between"><small></small>
+      <button class="link full-video"${end?'':' hidden'}>Full video</button>
+      <button class="link copy-video">Copy link</button></div>
     ${cue?`<p class="demo-cue">${esc(cue)}</p>${faceCheckIn}`:''}</section>`;
-  const background=overlay.childElementCount?[overlay]:[page,$('#tabs'),$('#resume')];
+  const toggle=player.querySelector('.full-video'), copy=player.querySelector('.copy-video');
+  let current;
+  function play(full){
+    current=full?{video,start}:clip;
+    player.classList.toggle('portrait',!!short&&!full);
+    player.querySelector('iframe').src=youtubeEmbedURL(current);
+    player.querySelector('small').textContent=current.end?seconds(current.start)+' – '+seconds(current.end):start?'From '+seconds(start):'Full video';
+    toggle.textContent=full?'Back to clip':'Full video';
+    copy.textContent='Copy link';copy.hidden=false;
+    player.querySelector('input')?.remove();
+  }
+  play(false);
+  toggle.onclick=()=>play(current===clip);
+  copy.onclick=async()=>{
+    const link=youtubeWatchURL(current);
+    try{await navigator.clipboard.writeText(link);copy.textContent='Copied';}
+    catch{
+      const field=document.createElement('input');
+      field.readOnly=true;field.value=link;field.setAttribute('aria-label','Video link');
+      copy.hidden=true;copy.after(field);field.select();
+    }
+  };
+  const form=$('.form-sheet');
+  const background=form?[form]:overlay.childElementCount?[overlay]:[page,$('#tabs'),$('#resume')];
   for(const el of background)el.inert=true;
   $('.screen').append(player);
   if(cue)refreshFaceCheck();
@@ -839,7 +865,8 @@ function detail(id,split){
   const {kind,data:t,info}=selected;
   const isWorkout=kind==='workout', plan=planFor(t.sourceURL);
   const dates=(t.scheduledDays||[]).filter(k=>k>=today());
-  const source=plan?`<a href="${esc(plan.data.sourceURL)}" target="_blank" rel="noopener noreferrer">${esc(plan.info.publisher||plan.info.creator)} · ${plan.info.published??'Week 1'} ↗</a>`:'';
+  const source=plan?trainingSource(t.sourceURL,(plan.info.publisher||plan.info.creator)+' · '+(plan.info.published??'Week 1')):
+    youtubeSource(t.sourceURL)?trainingSource(t.sourceURL,'Watch video'):'';
   show(isWorkout?'Workout':kind==='preset'?'Preset':'Routine',`<div class="stack">
     <div>${info?`<p>${esc(info.creator)}</p>`:''}<h1>${esc(info?.title??t.name)}</h1><p>${isWorkout?dayLabel(localDate(selected))+' · '+seconds(t.durationSeconds)+' · '+mass(volume(t)):t.exercises.length+' exercises · '+(info?.loggingDefaults?(!info.video?'Published program':info.source?'Creator video':'Filmed session'):t.exercises.reduce((m,e)=>m+e.sets.length,0)+' sets')}</p></div>
     ${previewMuscles(t.exercises)}
@@ -1078,6 +1105,12 @@ async function action(command){
       if(id==='pick')return showForm(pickerNames[j]??$('#find').value.trim());
       return showForm((id==='edit'?editor:selected.data).exercises[j].name);
     case 'back-creators':return library(true);
+    case 'source':{
+      const split=id&&splits.find(s=>s.id===id);
+      const source=youtubeSource(split?split.source:selected.data.sourceURL);
+      const plan=split||planFor(selected.data.sourceURL)?.info;
+      return watchDemo(source.video,plan?.title??selected.data.name,source,plan?.publisher||plan?.creator);
+    }
     case 'demo':{
       const plan=byId(id).info, move=plan.exercises[j];
       return watchDemo(plan.video,move.name,move,plan.publisher||plan.creator);
@@ -1190,13 +1223,15 @@ document.addEventListener('securitypolicyviolation',e=>{
   if(e.effectiveDirective!=='frame-src')return;
   const message=document.createElement('p');
   message.className='between';
-  message.textContent='This browser blocked the player. Use the YouTube link below.';
+  message.textContent='This browser blocked the player. You can still copy the video link.';
+  const toggle=$('.demo-sheet .full-video');
+  if(toggle)toggle.hidden=true;
   $('.demo-sheet iframe')?.replaceWith(message);
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('.demo-sheet'))return $('[data-go="end-demo"]').click();
   if(e.key==='Escape'&&$('.form-sheet'))return $('[data-go="end-form"]').click();
   if(e.key==='Escape'&&$('.muscle-sheet'))return $('[data-go="end-map"]').click();
-  if(e.key==='Escape'&&$('.demo-sheet'))return $('[data-go="end-demo"]').click();
   if(e.key==='Escape'&&$('.confirm'))return $('[data-cancel]').click();
   if(e.key==='Escape'&&$('.sheet'))run($('.toolbar>button').dataset.go);
   if(e.key==='Enter'&&e.target.id==='find'&&$('#matches button'))run($('#matches button').dataset.go);

@@ -17,12 +17,12 @@ customElements.define('form-guide', class extends HTMLElement {
       <button id="film">YouTube</button>
       <button id="illustration">Animated steps</button>
     </div>
-    <a id="watch" hidden rel="noopener noreferrer">
+    <button id="watch" hidden>
       <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="24" fill="var(--accent)"/><path d="M19 14l16 10-16 10Z" fill="#14150f"/>
       </svg>
       <strong></strong><span></span><small></small>
-    </a>
+    </button>
     <div class="stage" hidden>
       <div class="view"><span id="focus"></span><span id="overhead" hidden>Overhead view</span></div>
       <canvas aria-hidden="true"></canvas>
@@ -60,7 +60,6 @@ function mountPlayer(host,root) {
   const requested = host.getAttribute('exercise') ?? decodeURIComponent(location.hash.slice(1));
   const match = guides.get(keyFor(requested));
   const watch = $('#watch');
-  if (location.protocol!=='file:') watch.target = '_blank';
   let sessions = host.sessions ?? window.formSessions;
   let item, scene, step, phase, lastTime, frame;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,15 +106,29 @@ function mountPlayer(host,root) {
   }
 
   function showDemo(demo) {
-    watch.href = youtubeWatchURL(demo);
     watch.querySelector('strong').textContent = demo.publisher;
-    watch.querySelector('span').textContent = demo.shared ? 'Watch sequence on YouTube ↗' : 'Watch on YouTube ↗';
+    watch.querySelector('span').textContent = demo.shared ? 'Play sequence' : 'Play demonstration';
     const clock = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
     watch.querySelector('small').textContent = demo.end
       ? (demo.estimated?'Approx. ':'')+clock(demo.start)+' – '+clock(demo.end) : 'Full video';
+    watch.onclick = () => {
+      const name = $('#name').textContent, url = youtubeEmbedURL(demo);
+      const native = window.webkit?.messageHandlers?.formVideo;
+      if (native) return native.postMessage({name,url,publisher:demo.publisher});
+      if (host.playVideo) return host.playVideo(name,demo);
+      // The standalone form page has no app sheet.
+      const frame = document.createElement('iframe');
+      frame.title = name+' demonstration';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = url;
+      watch.hidden = true;
+      watch.after(frame);
+    };
   }
 
   function setMode(film) {
+    $('iframe')?.remove();
     watch.hidden = !film;
     $('.stage').hidden = film;
     $('#film').setAttribute('aria-pressed',film);
@@ -124,8 +137,8 @@ function mountPlayer(host,root) {
     if (!film) draw();
   }
 
-  $('#film').onclick = () => { if (watch.hidden) setMode(true); };
-  $('#illustration').onclick = () => { if (!watch.hidden) setMode(false); };
+  $('#film').onclick = () => { if (!$('.stage').hidden) setMode(true); };
+  $('#illustration').onclick = () => { if ($('.stage').hidden) setMode(false); };
 
   function showGuide(guide) {
     item = guide;
@@ -148,6 +161,7 @@ function mountPlayer(host,root) {
   }
 
   function chooseGuide() {
+    $('iframe')?.remove();
     cancelAnimationFrame(frame);
     $('main').hidden = true;
     $('#library').hidden = false;

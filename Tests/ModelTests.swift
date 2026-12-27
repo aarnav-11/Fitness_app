@@ -2,6 +2,52 @@ import XCTest
 @testable import Setline
 
 final class ModelTests: XCTestCase {
+    func testVideoSourcesStayInThePlayerAtTheRightTime() throws {
+        let sources = CreatorPreset.all.map(\.sourceURL) + TrainingSplit.all.map(\.source)
+        for source in sources {
+            let url = try XCTUnwrap(URL(string: source))
+            let demo = ExerciseDemo.source(url, name: "Session")
+            guard url.host == "www.youtube.com" else {
+                XCTAssertNil(demo)
+                continue
+            }
+            let video = try XCTUnwrap(demo)
+            let params = try XCTUnwrap(URLComponents(string: source)?.queryItems)
+            let id = try XCTUnwrap(params.first { $0.name == "v" }?.value)
+            let time = params.first { $0.name == "t" }?.value ?? "0s"
+            XCTAssertEqual(video.embedURL.host, "www.youtube-nocookie.com")
+            XCTAssertEqual(video.embedURL.path, "/embed/" + id)
+            XCTAssertEqual("\(video.start)s", time)
+            XCTAssertTrue(video.embedURL.absoluteString.contains("playsinline=1"))
+            XCTAssertNil(video.end)
+        }
+    }
+
+    func testFormClipsAndShortsCanSwitchToTheirFullVideo() throws {
+        let url = try XCTUnwrap(URL(string: "https://www.youtube-nocookie.com/embed/unpNp3Wi2Gk?start=733&end=812"))
+        let form = try XCTUnwrap(ExerciseDemo.source(url, name: "Chest press"))
+        XCTAssertEqual(form.start, 733)
+        XCTAssertEqual(form.end, 812)
+        XCTAssertTrue(form.fullVideo.embedURL.absoluteString.contains("start=733&playsinline=1"))
+        let preset = try XCTUnwrap(CreatorPreset.all.first { $0.id == "bumstead-push" })
+        let move = try XCTUnwrap(preset.exercises.first { $0.short != nil })
+        let short = try XCTUnwrap(preset.demo(for: move.name))
+        XCTAssertNotEqual(short.embedURL, short.fullVideo.embedURL)
+        XCTAssertEqual(short.fullVideo.embedURL.path, "/embed/" + short.video)
+        XCTAssertNil(short.fullVideo.end)
+        XCTAssertEqual(short.fullVideo.start, short.start)
+        let shared = try XCTUnwrap(URL(string: "https://youtu.be/unpNp3Wi2Gk?t=733"))
+        XCTAssertEqual(ExerciseDemo.source(shared, name: "Press")?.embedURL, form.fullVideo.embedURL)
+    }
+
+    func testOnlyValidYouTubeSourcesCanBecomePlayerURLs() throws {
+        for source in ["https://www.youtube.com.invalid/watch?v=unpNp3Wi2Gk", "https://example.com/watch?v=unpNp3Wi2Gk",
+                       "https://www.youtube.com/@example", "http://youtu.be/unpNp3Wi2Gk",
+                       "https://www.youtube.com/watch?v=invalid", "https://youtu.be/unpNp3Wi2Gk?start=12&end=11"] {
+            XCTAssertNil(ExerciseDemo.source(try XCTUnwrap(URL(string: source)), name: "Source"), source)
+        }
+    }
+
     func testFacialExercisesHaveDistinctGuidedSegments() throws {
         let library = try XCTUnwrap(FaceLibrary.shared)
         XCTAssertEqual(library.instructor, "Danielle Collins")
@@ -15,7 +61,7 @@ final class ModelTests: XCTestCase {
             let demo = try XCTUnwrap(move.youtube.demo(for: move.name, channel: library.instructor))
             XCTAssertEqual(demo.channel, library.instructor)
             XCTAssertEqual(demo.embedURL.host, "www.youtube-nocookie.com")
-            XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(demo.start)&end=\(demo.end)"))
+            XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(move.youtube.start)&end=\(move.youtube.end)&playsinline=1"))
             XCTAssertTrue(links.insert(demo.watchURL).inserted)
         }
     }
@@ -53,11 +99,12 @@ final class ModelTests: XCTestCase {
                     continue
                 }
                 let demo = try XCTUnwrap(preset.demo(for: exercise.name))
-                XCTAssertTrue(demo.start < demo.end)
+                let end = try XCTUnwrap(demo.end)
+                XCTAssertTrue(demo.start < end)
                 XCTAssertEqual(demo.watchURL.absoluteString, "https://www.youtube.com/watch?v=\(video)&t=\(demo.start)s")
                 XCTAssertEqual(demo.embedURL.host, "www.youtube-nocookie.com")
                 XCTAssertEqual(demo.embedURL.path, "/embed/" + (demo.short ?? video))
-                XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(demo.short == nil ? demo.start : 0)&end=\(demo.shortSeconds ?? demo.end)"))
+                XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(demo.short == nil ? demo.start : 0)&end=\(demo.shortSeconds ?? end)&playsinline=1"))
             }
         }
         XCTAssertNil(CreatorPreset.source("https://example.invalid/?v=Ea5KbgVDdWQ"))

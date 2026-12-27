@@ -128,25 +128,56 @@ struct YouTubeSegment: Codable, Equatable {
     let end: Int
 
     func demo(for name: String, channel: String? = nil) -> ExerciseDemo? {
-        guard id.utf8.count == 11, id.range(of: #"[A-Za-z0-9_-]{11}"#, options: .regularExpression) != nil,
-              start >= 0, end > start else { return nil }
+        guard ExerciseDemo.validID(id), start >= 0, end > start else { return nil }
         return ExerciseDemo(video: id, name: name, channel: channel, start: start, end: end, shared: false)
     }
 }
 
-struct ExerciseDemo {
+struct ExerciseDemo: Identifiable {
     let video: String
     let name: String
     let channel: String?
     let start: Int
-    let end: Int
+    let end: Int?
     let shared: Bool
     var short: String?
     var shortSeconds: Int?
 
+    var id: URL { embedURL }
+
+    fileprivate static func validID(_ value: String) -> Bool {
+        value.utf8.count == 11 && value.range(of: #"[A-Za-z0-9_-]{11}"#, options: .regularExpression) != nil
+    }
+
+    static func source(_ url: URL, name: String, channel: String? = nil) -> ExerciseDemo? {
+        guard url.scheme == "https", let host = url.host?.lowercased(),
+              let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        func query(_ key: String) -> String? { parts.queryItems?.first { $0.name == key }?.value }
+        let video: String?
+        let path = parts.path.split(separator: "/")
+        if host == "youtu.be", path.count == 1 {
+            video = url.lastPathComponent
+        } else if ["www.youtube.com", "youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].contains(host) {
+            if parts.path == "/watch" { video = query("v") }
+            else if path.count == 2, path[0] == "embed" || path[0] == "shorts" { video = String(path[1]) }
+            else { return nil }
+        } else { return nil }
+        guard let video, validID(video) else { return nil }
+        let time = query("t") ?? query("start") ?? "0"
+        let end = query("end").flatMap(Int.init)
+        guard let start = Int(time.hasSuffix("s") ? String(time.dropLast()) : time),
+              start >= 0, end.map({ $0 > start }) ?? true else { return nil }
+        return ExerciseDemo(video: video, name: name, channel: channel, start: start, end: end, shared: false)
+    }
+
+    var fullVideo: ExerciseDemo {
+        ExerciseDemo(video: video, name: name, channel: channel, start: start, end: nil, shared: false)
+    }
+
     var watchURL: URL { URL(string: "https://www.youtube.com/watch?v=\(video)&t=\(start)s")! }
     var embedURL: URL {
-        URL(string: "https://www.youtube-nocookie.com/embed/\(short ?? video)?start=\(short == nil ? start : 0)&end=\(shortSeconds ?? end)&playsinline=1&rel=0&autoplay=1")!
+        let stop = (shortSeconds ?? end).map { "&end=\($0)" } ?? ""
+        return URL(string: "https://www.youtube-nocookie.com/embed/\(short ?? video)?start=\(short == nil ? start : 0)\(stop)&playsinline=1&rel=0&autoplay=1")!
     }
 }
 

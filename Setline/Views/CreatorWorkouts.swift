@@ -130,7 +130,7 @@ struct SplitDetail: View {
                     }
                 }.padding(.horizontal, 16).card(radius: 20)
                 if let source = URL(string: split.source) {
-                    Link("Original split ↗", destination: source).font(.subheadline.weight(.medium))
+                    TrainingSource(url: source, title: "Original split", name: split.title, channel: split.creator)
                 }
                 if split.complete {
                     DatePicker("First day", selection: $start, in: Calendar.current.startOfDay(for: Date())...,
@@ -145,10 +145,27 @@ struct SplitDetail: View {
     }
 }
 
+struct TrainingSource: View {
+    let url: URL
+    let title: String
+    let name: String
+    let channel: String?
+
+    var body: some View {
+        if let demo = ExerciseDemo.source(url, name: name, channel: channel) {
+            DemoButton(demo: demo, caption: title)
+        } else {
+            Link(title + " ↗", destination: url).font(.subheadline.weight(.medium)).lineLimit(1)
+        }
+    }
+}
+
 struct DemoButton: View {
     let demo: ExerciseDemo
+    var caption: String?
     @State private var showing = false
     private var title: String {
+        if let caption { return caption }
         if let duration = demo.shortSeconds { return "Short · " + duration.clockText }
         return (demo.shared ? "Sequence" : "Watch") + " · " + demo.start.clockText
     }
@@ -169,8 +186,11 @@ struct DemoSheet: View {
     let demo: ExerciseDemo
     var faceCue: String?
     @Environment(\.dismiss) private var dismiss
+    @State private var full = false
+    @State private var copied = false
 
     var body: some View {
+        let playing = full ? demo.fullVideo : demo
         ScrollView {
             VStack(spacing: 16) {
                 HStack {
@@ -183,19 +203,36 @@ struct DemoSheet: View {
                     Button { dismiss() } label: { RoundIcon(system: "xmark") }
                         .buttonStyle(.plain).accessibilityLabel("Close video")
                 }.padding(.horizontal, 18)
-                Color.black.aspectRatio(demo.short == nil ? 16 / 9 : 9 / 16, contentMode: .fit)
+                Color.black.aspectRatio(playing.short == nil ? 16 / 9 : 9 / 16, contentMode: .fit)
                     .frame(minHeight: 200, maxHeight: 530)
-                    .overlay { YouTubePlayer(url: demo.embedURL) }
+                    .overlay { YouTubePlayer(url: playing.embedURL).id(playing.id) }
                 HStack {
-                    if let id = demo.short, let url = URL(string: "https://www.youtube.com/shorts/" + id) {
-                        Link("Full session ↗", destination: demo.watchURL)
-                        Spacer()
-                        Link("Open Short ↗", destination: url)
-                    } else {
-                        Text(demo.start.clockText + " – " + demo.end.clockText)
+                    if let end = playing.shortSeconds ?? playing.end {
+                        Text((playing.short == nil ? playing.start : 0).clockText + " – " + end.clockText)
                             .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
-                        Spacer()
-                        Link("Open on YouTube ↗", destination: demo.watchURL)
+                    } else {
+                        Text(playing.start == 0 ? "Full video" : "From " + playing.start.clockText)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
+                    }
+                    Spacer(minLength: 0)
+                    if demo.end != nil {
+                        Button(full ? "Back to clip" : "Full video") {
+                            full.toggle()
+                            copied = false
+                        }.frame(minHeight: 44)
+                    }
+                    Button {
+                        let link = playing.short.map { "https://www.youtube.com/shorts/" + $0 } ?? playing.watchURL.absoluteString
+                        #if os(iOS)
+                        UIPasteboard.general.string = link
+                        #else
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(link, forType: .string)
+                        #endif
+                        copied = true
+                    } label: {
+                        Label(copied ? "Link copied" : "Copy link", systemImage: copied ? "checkmark" : "doc.on.doc")
+                            .labelStyle(.iconOnly).frame(width: 44, height: 44)
                     }
                 }.font(.subheadline.weight(.medium)).padding(.horizontal, 18)
                 if let faceCue {
@@ -218,6 +255,7 @@ struct DemoSheet: View {
         configuration.websiteDataStore = .nonPersistent()
         #if os(iOS)
         configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
         #endif
         let view = WKWebView(frame: .zero, configuration: configuration)
         var request = URLRequest(url: url)

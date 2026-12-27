@@ -219,6 +219,7 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 .demo-sheet{background:#000a;z-index:9}
 .demo-sheet .sheet{padding:15px 0 33px;gap:14px}
 .demo-sheet .between{padding:0 18px}
+.demo-sheet [hidden]{display:none}
 .demo-sheet .sheet:has(.demo-cue){overflow:auto}
 .demo-cue{padding:0 18px;font-size:16px;color:inherit}
 .demo-sheet iframe{border:0;display:block;width:100%;min-height:200px;aspect-ratio:16/9;height:auto}

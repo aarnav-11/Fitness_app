@@ -7,8 +7,8 @@ import presets from '../preview/creators.json' with { type: 'json' };
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const scripts = [...read('../preview/form/index.html').matchAll(/src="(.+?\.js)"/g)]
   .filter(([,name])=>name!=='player.js').map(([,name])=>read('../preview/form/'+name));
-const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL } = runInNewContext(
-  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL })', {atob}
+const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL, youtubeEmbedURL, youtubeSource } = runInNewContext(
+  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL, youtubeEmbedURL, youtubeSource })', {atob, URL}
 );
 
 test('original creator movements and both exercise pickers have animated form guides', () => {
@@ -69,10 +69,36 @@ test('every movement has a YouTube source independent of workout ordering', () =
     assert.equal(original.pathname,'/watch');
     assert.equal(original.searchParams.get('v'),demo.video);
     if (demo.start) assert.equal(original.searchParams.get('t'),demo.start+'s');
+    const embedded = new URL(youtubeEmbedURL(demo));
+    assert.equal(embedded.origin,'https://www.youtube-nocookie.com');
+    assert.equal(embedded.pathname,'/embed/'+demo.video);
+    assert.equal(embedded.searchParams.get('playsinline'),'1');
+    assert.equal(embedded.searchParams.get('start'),String(demo.start??0));
+    assert.equal(embedded.searchParams.get('end'),demo.end===undefined?null:String(demo.end));
     if (demo.end!==undefined) {
       assert.ok(demo.start>=0 && demo.end>demo.start);
     }
   }
+});
+
+test('video sources keep their start inside the player and articles stay separate', () => {
+  const splits = JSON.parse(read('../preview/splits.json'));
+  for (const item of [...presets,...splits]) {
+    const source = item.source ?? youtubeWatchURL(item);
+    const url = new URL(source), demo = youtubeSource(source);
+    if (url.host!=='www.youtube.com') {
+      assert.equal(demo,undefined);
+      continue;
+    }
+    assert.equal(demo.video,url.searchParams.get('v'));
+    assert.equal(demo.start,parseInt(url.searchParams.get('t')??'0'));
+    assert.equal(demo.end,undefined);
+  }
+  const source = 'https://youtu.be/unpNp3Wi2Gk?t=733s';
+  assert.equal(youtubeEmbedURL(youtubeSource(source)),'https://www.youtube-nocookie.com/embed/unpNp3Wi2Gk?start=733&playsinline=1&rel=0&autoplay=1');
+  assert.equal(youtubeSource('https://www.youtube.com.invalid/watch?v=unpNp3Wi2Gk'),undefined);
+  assert.equal(youtubeSource('https://youtu.be/unpNp3Wi2Gk?start=4&end=2'),undefined);
+  assert.equal(youtubeEmbedURL({video:'../bad/path'}),undefined);
 });
 
 test('bench and machine chest press open their YouTube tutorials at the correct start', () => {

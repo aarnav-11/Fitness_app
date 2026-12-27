@@ -25,7 +25,7 @@ Linked days open matching presets. **Rest** leaves a day free. Other unlinked da
 
 ## Exercise videos
 
-**Watch** opens an exercise window. **Sequence** covers multiple movements together. **Short** plays a separate clip the creator published on YouTube. Twelve Shorts appear beside 14 exercises. Each Short lists its own duration and date and comes from the same channel as the workout. Some explain technique or compare variations. **Full session** returns to the original workout at the movement. If playback is blocked, use **Open on YouTube** or **Open Short**.
+**Watch** plays an exercise inside Setline. **Sequence** covers multiple movements together. **Short** plays a separate clip the creator published on YouTube. Twelve Shorts appear beside 14 exercises. Each Short lists its own duration and date and comes from the same channel as the workout. Some explain technique or compare variations. **Full video** plays the original workout from that movement. **Back to clip** restores the excerpt. If playback is blocked, use **Copy link**.
 
 Each heading links to the original upload. The date is its publication date and the duration is the video runtime. Each range links to its starting time. The embedded player also has a stop time. Timing comes from chapters, timed transcripts and interval schedules. Three cardio sessions are marked **Estimated timing**. Windows can include setup, commentary or a partner. The times were checked against video durations without reviewing every frame.
 

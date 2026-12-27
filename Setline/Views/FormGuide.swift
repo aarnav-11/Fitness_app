@@ -4,7 +4,7 @@ import WebKit
 struct FormGuideButton: View {
     let name: String
     @State private var showing = false
-    @Environment(\.openURL) private var openURL
+    @State private var video: ExerciseDemo?
 
     var body: some View {
         if !name.trimmed.isEmpty {
@@ -24,10 +24,11 @@ struct FormGuideButton: View {
                         Button { showing = false } label: { RoundIcon(system: "xmark") }
                             .buttonStyle(.plain).accessibilityLabel("Close form guide")
                     }.padding(.horizontal, 18).padding(.vertical, 10)
-                    FormPlayer(name: name) { url in openURL(url) }
+                    FormPlayer(name: name) { video = $0 }
                 }
                 .background(Color(red: 0.082, green: 0.082, blue: 0.106))
                 .presentationDragIndicator(.visible)
+                .sheet(item: $video) { DemoSheet(demo: $0) }
             }
         }
     }
@@ -35,28 +36,31 @@ struct FormGuideButton: View {
 
 @MainActor private struct FormPlayer {
     let name: String
-    let open: (URL) -> Void
+    let play: (ExerciseDemo) -> Void
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
-        let open: (URL) -> Void
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        let play: (ExerciseDemo) -> Void
 
-        init(open: @escaping (URL) -> Void) { self.open = open }
+        init(play: @escaping (ExerciseDemo) -> Void) { self.play = play }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.frameInfo.isMainFrame, message.webView?.url?.isFileURL == true,
+                  let data = message.body as? [String: String], let name = data["name"],
+                  let source = data["url"], let url = URL(string: source),
+                  let demo = ExerciseDemo.source(url, name: name, channel: data["publisher"]) else { return }
+            play(demo)
+        }
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-            guard let url = action.request.url else { return .cancel }
-            if url.isFileURL { return .allow }
-            if action.navigationType == .linkActivated, url.scheme == "https",
-               url.host == "www.youtube.com", url.path == "/watch" {
-                open(url)
-            }
-            return .cancel
+            action.request.url?.isFileURL == true ? .allow : .cancel
         }
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(open: open) }
+    func makeCoordinator() -> Coordinator { Coordinator(play: play) }
 
     func player(_ coordinator: Coordinator) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.userContentController.add(coordinator, name: "formVideo")
         #if os(iOS)
         let file = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "form")!
         #else

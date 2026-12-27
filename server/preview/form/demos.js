@@ -237,3 +237,25 @@ function demonstrationFor(item, sessions) {
 function youtubeWatchURL({video,start}) {
   return 'https://www.youtube.com/watch?v='+video+(start?'&t='+start+'s':'');
 }
+
+function youtubeEmbedURL({video,start=0,end}) {
+  if (!/^[\w-]{11}$/.test(video) || !Number.isSafeInteger(start) || start<0 ||
+      (end!==undefined && (!Number.isSafeInteger(end) || end<=start))) return;
+  return `https://www.youtube-nocookie.com/embed/${video}?start=${start}${end?'&end='+end:''}&playsinline=1&rel=0&autoplay=1`;
+}
+
+function youtubeSource(source) {
+  if (!source || !URL.canParse(source)) return;
+  const url = new URL(source), path = url.pathname.split('/').filter(Boolean);
+  if (url.protocol!=='https:') return;
+  const query = url.searchParams;
+  let video;
+  if (url.hostname==='youtu.be' && path.length===1) video = path[0];
+  else if (['www.youtube.com','youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(url.hostname)) {
+    if (url.pathname==='/watch') video = query.get('v');
+    else if (path.length===2 && ['embed','shorts'].includes(path[0])) video = path[1];
+  }
+  const start = Number((query.get('t') ?? query.get('start') ?? '0').replace(/s$/,''));
+  const end = query.has('end') ? Number(query.get('end')) : undefined;
+  if (video && youtubeEmbedURL({video,start,end})) return {video,start,end};
+}

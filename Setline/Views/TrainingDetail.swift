@@ -25,10 +25,8 @@ struct TrainingDetail: View {
                 MuscleButton(names: plan.exercises.map(\.name), summary: true)
                 if let notes = plan.notes?.nonempty { Text(notes).foregroundStyle(Color.muted) }
                 if let source = plan.sourceURL, let url = URL(string: source), url.scheme == "https" {
-                    Link(destination: url) {
-                        Text((preset?.sourceLabel ?? url.host ?? "Source") + " ↗")
-                            .font(.subheadline.weight(.medium)).lineLimit(1)
-                    }
+                    TrainingSource(url: url, title: preset?.sourceLabel ?? url.host ?? "Source",
+                                   name: plan.name, channel: preset?.channel)
                 }
                 if store.active == nil {
                     MainAction(title: workout ? "Repeat workout" : "Start workout") {
@@ -143,15 +141,7 @@ struct ExerciseSummary: View {
                 FormGuideButton(name: exercise.name)
             }
             HStack {
-                if let demo {
-                    if filmed {
-                        Link("Watch at " + demo.start.clockText + " ↗", destination: demo.watchURL)
-                            .font(.subheadline.weight(.medium).monospacedDigit())
-                            .foregroundStyle(Color.lime).frame(minHeight: 44)
-                    } else {
-                        DemoButton(demo: demo)
-                    }
-                }
+                if let demo { DemoButton(demo: demo, caption: filmed ? "Watch at " + demo.start.clockText : nil) }
                 if !compact, exercise.restSeconds > 0 {
                     Text("Rest " + exercise.restSeconds.clockText)
                         .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
