@@ -42,7 +42,8 @@ function seed() {
       add('meal', { name, calories, protein, carbs, fat, estimated: true }, timestamp(day, 8 + i * 4));
     }
   }
-  const days = [1,2,4,8,9,11,15,17,19,23,25,29,31,33,36,37,41,43,46,48,52,54,59,62,64,68,70,72,75,78,80,82,84];
+  const days = [1,2,4,6,8,9,11,13,15,17,19,20,22,23,25,27,29,31,33,34,36,37,39,41,
+    43,44,46,48,50,52,54,55,57,59,61,62,64,66,68,70,72,74,75,77,78,80,82,84,86,87];
   for (const [i, day] of days.entries()) {
     const [name, lift, kg, reps] = [['Push','Bench press',45,8],['Legs','Squat',60,6],['Pull','Barbell row',36,10]][i % 3];
     add('workout', { name, durationSeconds: 1500, exercises: [
