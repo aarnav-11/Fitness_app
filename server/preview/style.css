@@ -48,10 +48,10 @@ header h1,.grow{flex:1;min-width:0}
 .ring svg{position:absolute;inset:0}
 .activity{border-radius:26px;padding:18px 15px;display:flex;flex-direction:column;gap:17px}
 .months{display:flex;align-items:start;gap:10px;width:100%}
-.month{min-width:0;flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:26px;grid-auto-rows:15px;text-align:center;align-items:center;justify-items:center;font-size:12px}
+.month{min-width:0;flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:26px;grid-auto-rows:20px;text-align:center;align-items:center;justify-items:center;font-size:12px}
 .month b{grid-column:span 7;margin-bottom:12px;font-weight:600}
 .month div{width:100%;display:grid;place-items:center}
-.month .macro-pills{width:91%;max-width:14px}
+.month .macro-pills{width:90%;max-width:24px}
 .month i{width:4.5px;height:4.5px;border-radius:50%;background:#ffffff38}
 .month .future{opacity:.25}
 .activity .row{width:100%}.activity strong{font-size:23px}
@@ -86,12 +86,7 @@ header h1,.grow{flex:1;min-width:0}
 :root{--workout:#65d7ff;--face:#ff8bbf;--protein:#d3fa72;--carbs:#b6a1ff;--fat:#ffa778}
 .macro-block{margin-top:18px;padding-top:19px}
 .macro-pills{display:block;aspect-ratio:236/160;flex:none}
-.daily-pills{position:relative;display:grid;place-items:center}
 .daily-pills .macro-pills{width:100%;aspect-ratio:312/160}
-.exercise-key{position:absolute;width:59%;display:grid;grid-template-columns:1fr 1fr;text-align:center}
-.exercise-key div+div{border-left:1px solid var(--line)}
-.exercise-key b,.exercise-key small{display:block;font-size:12px;line-height:1.25}
-.exercise-key small{font-size:11px;margin-top:2px}
 .macro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;margin-top:16px;font-variant-numeric:tabular-nums}
 .macro b{font-size:14px;font-weight:550}
 .macro strong{display:block;font-size:19px;font-weight:610;letter-spacing:-.45px}

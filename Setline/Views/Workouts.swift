@@ -148,7 +148,7 @@ struct ActivityGrid: View {
     var body: some View {
         let calendar = Calendar.current
         let month = calendar.dateInterval(of: .month, for: now)!.start
-        let months = (-2...0).map { calendar.date(byAdding: .month, value: $0, to: month)! }
+        let months = [calendar.date(byAdding: .month, value: -1, to: month)!, month]
         let recent = entries.filter { $0.at >= months[0] && $0.at <= now }
         let active = recent.workoutDays()
         let faceDays = recent.faceDays()
@@ -166,7 +166,7 @@ struct ActivityGrid: View {
             HStack(spacing: 13) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Workout days").font(.headline).tracking(-0.3)
-                    Text("Last 3 months").font(.subheadline).foregroundStyle(Color.muted)
+                    Text("Last 2 months").font(.subheadline).foregroundStyle(Color.muted)
                 }
                 Spacer(minLength: 4)
                 Text(active.count.formatted()).font(.system(.title2, design: .rounded, weight: .semibold))
@@ -192,6 +192,7 @@ private struct MonthPills: View {
         let calendar = Calendar.current
         let offset = (calendar.component(.weekday, from: start) + 5) % 7
         let days = calendar.range(of: .day, in: .month, for: start)!.count
+        let rowHeight: CGFloat = 20
         GeometryReader { proxy in
             let step = proxy.size.width / 7
             ForEach(0..<days, id: \.self) { index in
@@ -202,14 +203,14 @@ private struct MonthPills: View {
                 Group {
                     if trained || face || daily[date] != nil {
                         MacroPills(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained, face: face)
-                            .frame(width: min(14, step * 0.91))
+                            .frame(width: min(24, step * 0.9))
                     } else {
                         Circle().fill(.white.opacity(date > now ? 0.055 : 0.2)).frame(width: 4.5, height: 4.5)
                     }
                 }
-                .position(x: (CGFloat(slot % 7) + 0.5) * step, y: (CGFloat(slot / 7) + 0.5) * 15)
+                .position(x: (CGFloat(slot % 7) + 0.5) * step, y: (CGFloat(slot / 7) + 0.5) * rowHeight)
             }
-        }.frame(height: 90)
+        }.frame(height: CGFloat((offset + days + 6) / 7) * rowHeight)
     }
 }
 

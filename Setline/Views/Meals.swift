@@ -118,17 +118,8 @@ struct MacroSummary: View {
     var body: some View {
         VStack(spacing: 16) {
             MacroPills(macros: macros, workout: workouts > 0, face: face, large: true)
-                .overlay {
-                    GeometryReader { bounds in
-                        HStack(spacing: 0) {
-                            status("Face", face ? "Done" : "Pending", .faceTrack)
-                            Divider()
-                            status("Workout", workouts > 0 ? "\(workouts) logged" : "Pending", .workoutTrack)
-                        }
-                        .frame(width: bounds.size.width * 0.59, height: bounds.size.height * 0.28)
-                        .position(x: bounds.size.width / 2, y: bounds.size.height / 2)
-                    }
-                }
+                .accessibilityElement()
+                .accessibilityLabel((face ? "Face done, " : "Face pending, ") + workouts.counted("workout") + " logged")
             HStack(alignment: .top, spacing: 5) {
                 ForEach(macros.indices, id: \.self) { index in
                     let macro = macros[index]
@@ -144,16 +135,6 @@ struct MacroSummary: View {
                 }
             }.lineLimit(1).minimumScaleFactor(0.65)
         }
-    }
-
-    private func status(_ name: String, _ value: String, _ color: Color) -> some View {
-        VStack(spacing: 2) {
-            Text(name).font(.caption.weight(.medium)).foregroundStyle(color)
-            Text(value).font(.caption2).foregroundStyle(Color.muted)
-        }
-        .frame(maxWidth: .infinity)
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -198,7 +179,7 @@ struct MacroPills: View {
             }
         }
         .aspectRatio(width / 160, contentMode: .fit)
-        .accessibilityHidden(true)
+        .accessibilityHidden(!large)
     }
 }
 

@@ -72,7 +72,7 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 - Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
 - **Nutrition → +** offers meals you often log at the selected time. Tap one to fill in its latest calories, macros and estimated flag, adjust the portion and tap **Save**. Changing the time updates the suggestions. Meals already logged in that window stay out of the suggestions.
 - Meal and exercise suggestions need two separate days of history in the last four weeks. The top three appear in order of frequency, with the most recent first for ties.
-- Tap **Body weight** in [Progress](http://localhost:4173/?progress) to open your weigh-ins. Volume is external weight multiplied by completed reps. The three-month grid counts distinct workout days.
+- Tap **Body weight** in [Progress](http://localhost:4173/?progress) to open your weigh-ins. Volume is external weight multiplied by completed reps. The Workouts grid counts distinct workout days in the previous and current calendar months.
 - In **Personal bests**, tap a lift and drag across the chart to see each session’s top set. The heaviest load wins, with reps breaking ties. Bodyweight movements track reps. Timed intervals stay in your workout log.
 
 ![Progress, bench press history and live set counter in a SwiftUI preview](docs/Progress.png)
@@ -95,7 +95,7 @@ After three days of logs, Setline uses the median first log time for each meal o
 
 Open **Calendar**, then the magnifying glass or **Zoom out** for [daily history](http://localhost:4173/?calendar=overview). The outer outline tracks two activities. A completed workout fills the right half in blue. Marking a facial exercise done fills the left half in pink. Each half fills once per day. A lime dot marks a planned session. A gray dot means no exercise or meals were logged.
 
-Tap a date to see both halves, workout count and macro totals, plus plans, meals, weigh-ins and completed sessions. Use **+** to mark or undo a facial exercise for that day. Past days use your current targets, so changing a goal also changes how earlier days look.
+Tap a date to see both halves and macro totals, plus plans, meals, weigh-ins and completed sessions. Use **+** to mark or undo a facial exercise for that day. Past days use your current targets, so changing a goal also changes how earlier days look.
 
 ![Nutrition, Calendar and daily history](docs/Nutrition.png)
 

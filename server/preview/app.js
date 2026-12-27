@@ -115,7 +115,8 @@ function workoutActions(now) {
 function workouts() {
   const now=new Date(), latest=rows('weight')[0], target=goals.weeklyWorkouts;
   const count=recent((now.getDay()+6)%7+1).length;
-  const first=dateKey(new Date(now.getFullYear(),now.getMonth()-2,1));
+  const months=[-1,0].map(i=>new Date(now.getFullYear(),now.getMonth()+i,1));
+  const first=dateKey(months[0]);
   const trained=new Set(rows('workout').map(asDate).filter(k=>k>=first&&k<=today())), meals=foodDays(), faces=faceDays();
   const ring=`<div class="ring"><svg width="66" height="66" viewBox="0 0 66 66" fill="none"><circle cx="33" cy="33" r="31" stroke="#414148" stroke-width="3.6"/><circle cx="33" cy="33" r="31" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${target&&count?194.78*Math.min(count/target,1):0} 195" transform="rotate(-90 33 33)"/></svg>${count}</div>`;
   const saved=rows('routine');
@@ -124,7 +125,7 @@ function workouts() {
     ${button('goals',ring+label('This week',target?'Goal of '+target+' workout'+(target===1?'':'s'):'Set a weekly goal'),'tile card')}
     ${button('weight',`<div class="mass ${latest&&fmt(fromKg(latest.data.kg)).length>5?'long':''}">${latest?fmt(fromKg(latest.data.kg)):'—'} <span>${unit}</span></div>`+label('Body weight',ago(latest)),'tile card')}
     </div>
-    ${button('workout-calendar',`<div class="months">${[-2,-1,0].map(i=>workoutMonth(new Date(now.getFullYear(),now.getMonth()+i,1),meals,trained,faces)).join('')}</div><div class="row">${label('Workout days','Last 3 months')}<strong>${trained.size}</strong>${arrow}</div>`,'activity card')}
+    ${button('workout-calendar',`<div class="months">${months.map(d=>workoutMonth(d,meals,trained,faces)).join('')}</div><div class="row">${label('Workout days','Last 2 months')}<strong>${trained.size}</strong>${arrow}</div>`,'activity card')}
     ${button('tab:3',label('Volume lifted','Last 7 days')+`<strong>${fmt(Math.round(fromKg(total(recent(7)))))} <span>${unit}</span></strong>`+arrow,'volume card row')}
     ${active?'':`<div id="workout-actions" class="stack" data-minute="${Math.floor(now/60000)}">${workoutActions(now)}</div>`}
   </div>
@@ -156,12 +157,8 @@ function foodDays(){
   return days;
 }
 function macroSummary(sum,workouts,face){
-  return `<div class="daily-pills">
+  return `<div class="daily-pills" role="img" aria-label="Face ${face?'done':'pending'}, ${workouts} workout${workouts===1?'':'s'} logged">
     ${macroPills(sum||{},goals,workouts>0,face,true)}
-    <div class="exercise-key">
-      <div><b style="color:var(--face)">Face</b><small>${face?'Done':'Pending'}</small></div>
-      <div><b style="color:var(--workout)">Workout</b><small>${workouts?workouts+' logged':'Pending'}</small></div>
-    </div>
   </div><div class="macro">${macros.map(k=>
     `<div><b style="color:var(--${k})">${macroName(k)}</b>
     <strong>${fmt(sum?.[k]||0)}<span>${goals[k]?' / '+fmt(goals[k]):''} g</span></strong>
