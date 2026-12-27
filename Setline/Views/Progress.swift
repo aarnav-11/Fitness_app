@@ -18,9 +18,11 @@ struct ProgressScreen: View {
                         Button { store.panel = .weight(nil, Date()) } label: { RoundIcon(system: "plus") }
                             .accessibilityLabel("Log weight")
                     }
-                    WeightChart(weights: weights, unit: store.unit, target: store.journal.goals.targetWeightKg)
+                    let chart = WeightChart(weights: weights, unit: store.unit, target: store.journal.goals.targetWeightKg)
                         .id(store.today)
-                    if !weights.isEmpty {
+                    if weights.isEmpty {
+                        chart
+                    } else {
                         NavigationLink {
                             List(weights) { entry in
                                 if let kg = entry.weight {
@@ -30,13 +32,8 @@ struct ProgressScreen: View {
                                 }
                             }
                             .formBackground().pageTitle("Weight history")
-                        } label: {
-                            HStack {
-                                Text("Weight history").font(.headline)
-                                Spacer()
-                                Chevron()
-                            }.padding(.horizontal, 18).padding(.vertical, 16).card(radius: 19)
-                        }
+                        } label: { chart }
+                        .accessibilityHint("Open weight history")
                     }
                     VolumeChart(workouts: workouts, unit: store.unit, now: Date()).id(store.today)
                     SectionTitle(title: "Personal bests").padding(.top, 8)
@@ -45,14 +42,24 @@ struct ProgressScreen: View {
                     } else {
                         VStack(spacing: 0) {
                             ForEach(records, id: \.name) { item in
-                                HStack {
-                                    Text(item.name).font(.body.weight(.medium))
-                                    Spacer()
-                                    Text(item.set.kg == 0 ? item.set.reps.counted("rep") :
-                                            "\(store.unit.text(item.set.kg)) \(store.unit.rawValue) × \(item.set.reps)")
-                                        .font(.subheadline.monospacedDigit()).foregroundStyle(Color.muted)
+                                NavigationLink {
+                                    LiftHistory(record: item, unit: store.unit)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(item.name).font(.headline).multilineTextAlignment(.leading)
+                                            Text(item.set.summary(store.unit))
+                                                .font(.subheadline.monospacedDigit()).foregroundStyle(Color.muted)
+                                        }
+                                        Spacer(minLength: 0)
+                                        if item.sessions.count > 1 {
+                                            LiftTrend(record: item, unit: store.unit, compact: true)
+                                                .frame(width: 74, height: 28).accessibilityHidden(true)
+                                        }
+                                        Chevron()
+                                    }
+                                    .padding(.vertical, 14).contentShape(Rectangle())
                                 }
-                                .padding(.vertical, 16)
                                 if item.name != records.last?.name { Divider() }
                             }
                         }
@@ -63,6 +70,101 @@ struct ProgressScreen: View {
             }
             .buttonStyle(.plain).background(Color.canvas)
             .refreshable { await store.sync() }
+        }
+    }
+}
+
+private extension LiftSet {
+    func summary(_ unit: MassUnit) -> String {
+        kg == 0 ? reps.counted("rep") : "\(unit.text(kg)) \(unit.rawValue) × \(reps)"
+    }
+}
+
+struct LiftHistory: View {
+    let record: LiftRecord
+    let unit: MassUnit
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(record.name).font(.largeTitle.bold()).tracking(-1)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Personal best").font(.headline)
+                        Spacer()
+                        Text(record.sessions.count.counted("session")).font(.caption).foregroundStyle(Color.muted)
+                    }
+                    Text(record.set.summary(unit))
+                        .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if record.sessions.count > 1 {
+                        LiftTrend(record: record, unit: unit)
+                    }
+                }
+                .padding(19).card()
+                SectionTitle(title: "Sessions")
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(record.sessions) { session in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(session.workout).font(.headline)
+                                Spacer()
+                                Text(session.at, format: .dateTime.day().month().year())
+                                    .font(.caption).foregroundStyle(Color.muted)
+                            }
+                            Text(session.sets.map { $0.summary(unit) }.joined(separator: "  ·  "))
+                                .font(.subheadline.monospacedDigit()).foregroundStyle(Color.muted)
+                        }.padding(.vertical, 14)
+                        if session.id != record.sessions.last?.id { Divider() }
+                    }
+                }
+                .padding(.horizontal, 17).card(radius: 22)
+            }
+            .padding(.horizontal, 18).padding(.bottom, 24)
+        }
+        .background(Color.canvas).pageTitle("Exercise history")
+    }
+}
+
+private struct LiftTrend: View {
+    let record: LiftRecord
+    let unit: MassUnit
+    var compact = false
+    @State private var selection: Int?
+
+    var body: some View {
+        let sessions = Array(record.sessions.prefix(compact ? 12 : record.sessions.count).reversed())
+        let index = min(max(0, selection ?? sessions.count - 1), sessions.count - 1)
+        let weighted = record.set.kg > 0
+        let values = sessions.map { weighted ? unit.display($0.top.kg) : Double($0.top.reps) }
+        let low = values.min() ?? 0
+        let high = values.max() ?? 0
+        let pad = max(1, (high - low) * 0.15)
+        let trend = Chart(sessions.indices, id: \.self) { i in
+            let x = PlottableValue.value("Session", i)
+            let y = PlottableValue.value(weighted ? unit.rawValue : "Reps", values[i])
+            AreaMark(x: x, yStart: .value("Base", low - pad), yEnd: y)
+                .foregroundStyle(.linearGradient(colors: [.lime.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom))
+            LineMark(x: x, y: y)
+                .foregroundStyle(Color.lime).lineStyle(StrokeStyle(lineWidth: compact ? 1.8 : 2.5, lineJoin: .round))
+            if !compact && i == index {
+                RuleMark(x: x).foregroundStyle(Color.lime.opacity(0.4))
+                PointMark(x: x, y: y).symbolSize(65).foregroundStyle(Color.lime)
+            }
+        }
+        .chartYScale(domain: (low - pad)...(high + pad))
+        .chartXScale(range: .plotDimension(padding: compact ? 0 : 8))
+        .chartXAxis(.hidden).chartYAxis(compact ? .hidden : .automatic)
+        if compact {
+            trend
+        } else {
+            HStack {
+                Text(weighted ? "Top weight" : "Most reps")
+                Spacer()
+                Text(sessions[index].at, format: .dateTime.day().month().year())
+            }.font(.caption).foregroundStyle(Color.muted)
+            trend.chartXSelection(value: $selection).frame(height: 136)
+            Text(sessions[index].top.summary(unit)).font(.headline.monospacedDigit()).foregroundStyle(Color.lime)
         }
     }
 }
@@ -80,6 +182,7 @@ struct WeightChart: View {
                 Text("Body weight").font(.headline)
                 Spacer()
                 Text("Last 30 days").font(.caption).foregroundStyle(Color.muted)
+                if !weights.isEmpty { Chevron() }
             }
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(weights.first?.weight.map(unit.text) ?? "—")
@@ -90,10 +193,14 @@ struct WeightChart: View {
                     Text("Goal \(unit.text(target)) \(unit.rawValue)").font(.subheadline).foregroundStyle(Color.muted)
                 }
             }.lineLimit(1).minimumScaleFactor(0.65)
-            if let low = values.min(), let high = values.max(), values.count > 1 {
+            if let low = values.min(), let high = values.max(), values.count > 1,
+               let first = recent.first, let last = recent.last {
                 let pad = max(1, (high - low) * 0.15)
                 Chart(Array(recent)) { entry in
                     if let kg = entry.weight {
+                        AreaMark(x: .value("Date", entry.at), yStart: .value("Base", low - pad),
+                                 yEnd: .value(unit.rawValue, unit.display(kg)))
+                            .foregroundStyle(.linearGradient(colors: [.lime.opacity(0.18), .clear], startPoint: .top, endPoint: .bottom))
                         LineMark(x: .value("Date", entry.at), y: .value(unit.rawValue, unit.display(kg)))
                             .foregroundStyle(Color.lime).lineStyle(StrokeStyle(lineWidth: 2.5))
                         PointMark(x: .value("Date", entry.at), y: .value(unit.rawValue, unit.display(kg)))
@@ -101,8 +208,13 @@ struct WeightChart: View {
                     }
                 }
                 .chartYScale(domain: (low - pad)...(high + pad))
-                .frame(height: 140)
+                .chartXAxis(.hidden).frame(height: 116)
                 .accessibilityLabel("Body weight history")
+                HStack {
+                    Text(first.at, format: .dateTime.month().day())
+                    Spacer()
+                    Text(last.at, format: .dateTime.month().day())
+                }.font(.caption).foregroundStyle(Color.muted)
             } else {
                 Hint(text: "Add two weigh-ins in the last 30 days to see your trend.")
             }

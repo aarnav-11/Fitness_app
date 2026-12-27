@@ -260,6 +260,44 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(draft.remaining(at: start), 0)
     }
 
+    func testLiftHistoryCombinesBlocksAndSeparatesIntervals() throws {
+        let first = LiftSet(kg: 50, reps: 8)
+        let second = LiftSet(kg: 50, reps: 10)
+        let best = LiftSet(kg: 55, reps: 5)
+        let timed = LiftSet(kg: 0, reps: 0, seconds: 30)
+        let recent = Entry(.workout(Training(name: "Pull", exercises: [
+            Exercise(name: "Row", sets: [first]), Exercise(name: "Row", sets: [timed]),
+            Exercise(name: " ROW ", sets: [second])])))
+        let older = Entry(.workout(Training(name: "Upper", exercises: [Exercise(name: "row", sets: [best])])))
+        let record = try XCTUnwrap([recent, older].bestLifts.first)
+        XCTAssertEqual(record.name, "Row")
+        XCTAssertEqual(record.set, best)
+        XCTAssertEqual(record.sessions.map(\.id), [recent.id, older.id])
+        XCTAssertEqual(record.sessions.first?.sets, [first, second])
+        XCTAssertEqual(record.sessions.first?.top, second)
+        XCTAssertEqual(record.sessions.last?.workout, "Upper")
+    }
+
+    func testRepeatKeepsLoadsAndIntervalsWithFreshTimersAndProgress() throws {
+        let lift = LiftSet(kg: 42.5, reps: 10)
+        let hold = LiftSet(kg: 0, reps: 0, seconds: 45)
+        let workout = Training(name: "Full body", exercises: [
+            Exercise(name: "Press", restSeconds: 60, sets: [lift]),
+            Exercise(name: "Plank", sets: [hold])], routineID: UUID().uuidString, durationSeconds: 1200)
+        for unit in MassUnit.allCases {
+            let draft = WorkoutDraft(plan: workout, unit: unit)
+            XCTAssertEqual(draft.exercises[0].sets[0].value(in: unit), lift)
+            XCTAssertEqual(draft.exercises[1].sets[0].value(in: unit), hold)
+            XCTAssertEqual(draft.exercises[0].restSeconds, 60)
+            XCTAssertEqual(draft.doneCount, 0)
+            XCTAssertEqual(draft.totalSets, 2)
+            XCTAssertNil(draft.routineID)
+            XCTAssertNil(draft.restUntil)
+            XCTAssertNil(draft.timedSetID)
+            XCTAssertNil(draft.completed(at: Date()))
+        }
+    }
+
     func testTimedMovementsUseCompatibleHistoryAndStayOutOfBestLifts() {
         let timed = LiftSet(kg: 0, reps: 0, seconds: 30)
         let reps = LiftSet(kg: 0, reps: 10)

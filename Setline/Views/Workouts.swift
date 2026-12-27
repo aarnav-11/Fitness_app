@@ -36,6 +36,11 @@ struct WorkoutsScreen: View {
                         let today = store.journal.planned(on: store.today)
                         if today.isEmpty {
                             MainAction(title: "Start workout") { store.start() }
+                            if let last = store.entries.first(where: { $0.workout != nil })?.workout {
+                                Button("Repeat \(last.name)") { store.start(last) }
+                                    .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime)
+                                    .lineLimit(1).frame(minHeight: 44).padding(.vertical, -8)
+                            }
                         } else {
                             ScheduledList(entries: today)
                             Button("Start an empty workout") { store.start() }

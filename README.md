@@ -40,12 +40,16 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 ### Use it at the gym
 
 - Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.
+- On a day with no scheduled routine, tap **Repeat** below **Start workout** to reuse your last completed session. It keeps each set’s weight, reps or interval and the exercise’s rest setting. The timer and checkmarks start fresh.
 - To plan a preset, open it and tap **Save as routine → Save**. Go back to **Workouts**, open the saved copy, select **Schedule**, pick a day and tap **Schedule workout**. Once synced, that copy is available to your assistants too.
 - Enter each load directly in its set row under **Weight (kg)** or **Weight (lb)**. Leave the field blank or use zero for bodyweight.
 - Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.
 - Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
 - **Nutrition → +** accepts calories, macros and an estimated flag. Reuse a recent meal from the form. Tap a saved meal to correct an estimate.
-- **Progress** shows weigh-ins, lifting volume and best sets. Volume is external weight multiplied by completed reps. The three-month grid uses miniature rings. Its count includes only distinct days with completed workouts.
+- Tap **Body weight** in [Progress](http://localhost:4173/?progress) to open your weigh-ins. Volume is external weight multiplied by completed reps. The three-month grid counts distinct workout days.
+- In **Personal bests**, tap a lift and drag across the chart to see each session’s top set. The heaviest load wins, with reps breaking ties. Bodyweight movements track reps. Timed intervals stay in your workout log.
+
+![Progress, bench press history and live set counter in a SwiftUI preview](docs/Progress.png)
 
 [Preview a scheduled chest workout, the live set tracker with its rest timer, and Progress](docs/Training.png). These layouts use sample data in a macOS SwiftUI host. The iPhone supplies its own navigation controls and keyboard.
 
@@ -104,6 +108,8 @@ Attach a meal photo or supply a video transcript to the assistant you connected.
 
 > Log my bench press today. I did three sets of eight at 60 kg, 65 kg and 65 kg, then two sets of ten dumbbell rows at 25 kg.
 
+> Show my last three bench press sessions in pounds. Compare them with my all-time best and use the most recent sets to draft a routine for Friday.
+
 > Log my weight as 172 lb today. Change only my weekly workout goal to four.
 
 > Show what I’ve eaten today, how it compares with my goals, and which workout is planned.
@@ -123,6 +129,7 @@ If the assistant cannot access the video, paste the relevant transcript or exerc
 | `log_meal` | Saves kcal, protein, carbs, fat and whether the values are estimates. Omitted macros count as zero. |
 | `log_weight` | Saves a body weigh-in in kg or lb. |
 | `set_goals` | Changes only the specified targets. Provide both `target_weight` and `unit` for weight goals. |
+| `get_exercise_history` | Reads completed sets for an exact `exercise` name, ignoring case. Returns the all-time best and up to `limit` recent sessions (default 5, range 1–20). Timed sets are included but unranked. |
 | `get_log` | Reads one local day of meals, totals, weigh-ins, workouts, pending plans and current goals. |
 
 For `create_routine` and `log_workout`, set `unit` to `kg` or `lb` for the workout. Each exercise accepts an optional `weight` that applies to all its sets. A set’s own `weight` overrides it, including `0` for a bodyweight set. When both are omitted, the set uses zero.

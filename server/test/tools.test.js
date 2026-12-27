@@ -32,12 +32,12 @@ test('MCP discovery distinguishes reads from writes and publishes usable schemas
   const { client } = await connect(t);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name).sort(), [
-    'create_routine', 'get_log', 'list_presets', 'list_routines', 'log_meal', 'log_weight',
+    'create_routine', 'get_exercise_history', 'get_log', 'list_presets', 'list_routines', 'log_meal', 'log_weight',
     'log_workout', 'save_preset', 'schedule_workout', 'set_goals'
   ]);
   for (const tool of tools) {
     assert.equal(tool.inputSchema.type, 'object');
-    assert.equal(tool.annotations.readOnlyHint, ['get_log', 'list_presets', 'list_routines'].includes(tool.name));
+    assert.equal(tool.annotations.readOnlyHint, ['get_exercise_history', 'get_log', 'list_presets', 'list_routines'].includes(tool.name));
     assert.equal(tool.annotations.destructiveHint, tool.name === 'set_goals');
     assert.equal(tool.annotations.openWorldHint, false);
     if (tool.name === 'create_routine' || tool.name === 'log_workout') {
@@ -232,6 +232,9 @@ test('invalid writes and reused request IDs leave the database intact', async t 
     ['create_routine', { name: 'Unsafe URL', exercises, unit: 'kg', source_url: 'file:///etc/passwd' }],
     ['log_workout', { name: 'No reps', unit: 'kg', exercises: [{ name: 'Row', sets: [{ reps: 0 }] }] }],
     ['set_goals', {}], ['set_goals', { target_weight: 65 }],
+    ['get_exercise_history', { exercise: '  ' }],
+    ['get_exercise_history', { exercise: 'Squat', limit: 0 }],
+    ['get_exercise_history', { exercise: 'Squat', limit: 21 }],
     ['get_log', { time_zone: 'Moon' }],
     ['schedule_workout', { date, routine_id: '6405658d-672d-445f-9e4e-9b9a826438e2' }]
   ];
@@ -273,4 +276,32 @@ test('timed sets accept seconds and reject mixtures with lift counts or loads', 
     const result = await client.callTool({name:'create_routine',arguments:args(sets)});
     assert.equal(result.isError,true);
   }
+});
+
+test('exercise history groups completed sets by session in date order and keeps the all-time best', async t => {
+  const { journal, call } = await connect(t);
+  await call('create_routine', { name: 'Planned', unit: 'kg', exercises });
+  await call('log_workout', { name: 'Push', at, unit: 'lb', exercises: [
+    ...exercises, { name: 'BENCH PRESS', sets: [{ reps: 9, weight: 145 }] },
+    { name: 'Pull-up', sets: [{ reps: 8 }, { reps: 10 }] },
+    { name: 'Plank', sets: [{ seconds: 45 }] }
+  ] });
+  await call('log_workout', { name: 'Upper', at: '2026-12-20T12:00:00Z', unit: 'kg',
+    exercises: [{ name: 'bench press', sets: [{ reps: 5, weight: 80 }] }] });
+  const before = journal.sync({ cursor: 0, changes: [] });
+  const history = (exercise, limit) => call('get_exercise_history', { exercise, limit });
+  const bench = await history('  Bench PRESS ', 1);
+  assert.equal(bench.total_sessions, 2);
+  assert.deepEqual(bench.best, { kg: 80, reps: 5 });
+  assert.equal(bench.sessions.length, 1);
+  assert.equal(bench.sessions[0].workout, 'Push');
+  assert.equal(bench.sessions[0].at, Date.parse(at) / 1000);
+  assert.equal(bench.sessions[0].sets.length, 3);
+  assert.deepEqual(bench.sessions[0].top, { kg: 145 * 0.45359237, reps: 9 });
+  assert.deepEqual((await history('Pull-up')).best, { kg: 0, reps: 10 });
+  const plank = await history('Plank');
+  assert.equal(plank.best, null);
+  assert.equal(plank.sessions[0].sets[0].seconds, 45);
+  assert.deepEqual((await history('Bench')).sessions, []);
+  assert.deepEqual(journal.sync({ cursor: 0, changes: [] }), before);
 });

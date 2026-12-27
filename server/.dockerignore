@@ -7,5 +7,6 @@
 preview/*
 !preview/creators.json
 !preview/presets.js
+!preview/history.js
 !preview/muscles.json
 !preview/splits.json

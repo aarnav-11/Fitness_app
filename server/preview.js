@@ -46,8 +46,9 @@ function seed() {
     43,44,46,48,50,52,54,55,57,59,61,62,64,66,68,70,72,74,75,77,78,80,82,84,86,87];
   for (const [i, day] of days.entries()) {
     const [name, lift, kg, reps] = [['Push','Bench press',45,8],['Legs','Squat',60,6],['Pull','Barbell row',36,10]][i % 3];
+    const load = kg - 2.5 * Math.floor(day / 14) + (day > 14 && i % 5 === 0 ? 2.5 : 0);
     add('workout', { name, durationSeconds: 1500, exercises: [
-      { name: lift, restSeconds: 90, sets: Array.from({length: 3}, () => ({kg, reps})) }
+      { name: lift, restSeconds: 90, sets: Array.from({length: 3}, () => ({kg: load, reps})) }
     ] }, timestamp(day));
   }
 }

@@ -44,19 +44,37 @@ extension Array where Element == Entry {
         return nil
     }
 
-    var bestLifts: [(name: String, set: LiftSet)] {
-        var best: [String: (name: String, set: LiftSet)] = [:]
+    var bestLifts: [LiftRecord] {
+        var best: [String: LiftRecord] = [:]
         for entry in self {
             guard let training = entry.workout else { continue }
-            for exercise in training.exercises {
-                for set in exercise.sets where set.seconds == nil {
-                    if let record = best[exercise.key]?.set, (record.kg, record.reps) >= (set.kg, set.reps) { continue }
-                    best[exercise.key] = (exercise.name, set)
+            let blocks = Dictionary(grouping: training.exercises, by: \.key)
+            for (key, exercises) in blocks {
+                let sets = exercises.flatMap(\.sets).filter { $0.seconds == nil }
+                guard let top = sets.max(by: { ($0.kg, $0.reps) < ($1.kg, $1.reps) }) else { continue }
+                let session = LiftSession(id: entry.id, at: entry.at, workout: training.name, sets: sets, top: top)
+                best[key, default: LiftRecord(name: exercises[0].name, set: top)].sessions.append(session)
+                if let record = best[key]?.set, (top.kg, top.reps) > (record.kg, record.reps) {
+                    best[key]?.set = top
                 }
             }
         }
         return best.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
+}
+
+struct LiftRecord {
+    let name: String
+    var set: LiftSet
+    var sessions: [LiftSession] = []
+}
+
+struct LiftSession: Identifiable {
+    let id: String
+    let at: Date
+    let workout: String
+    let sets: [LiftSet]
+    let top: LiftSet
 }
 
 struct MacroProgress {

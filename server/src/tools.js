@@ -4,6 +4,7 @@ import { z } from 'zod';
 import presets from '../preview/creators.json' with { type: 'json' };
 import atlas from '../preview/muscles.json' with { type: 'json' };
 import splits from '../preview/splits.json' with { type: 'json' };
+import { exerciseHistory } from '../preview/history.js';
 import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from '../preview/presets.js';
 import { JournalError, name, notes, sourceURL, youtube, reps, rest, grams, calories, weeklyWorkouts } from './journal.js';
 
@@ -162,6 +163,17 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
       if (weekly_workouts) data.weeklyWorkouts = weekly_workouts;
       if (target_weight) data.targetWeightKg = kilograms(target_weight, unit);
       return { id: 'goals', kind: 'goals', at: now(), data };
+    });
+
+  tool('get_exercise_history', 'Read exercise history',
+    'Read completed sets for one exact exercise name, ignoring case. Newest first. Masses in kg. ' +
+    'Top per workout and all-time best rank load then reps. Timed sets are listed but unranked.',
+    { exercise: name, limit: z.int().min(1).max(20).default(5) }, true, ({ exercise, limit }) => {
+      const workouts = journal.list('workout').sort((a, b) => b.at - a.at);
+      const [record] = exerciseHistory(workouts, exercise);
+      const sessions = record?.sessions ?? [];
+      return { exercise: record?.name ?? exercise, best: record?.best ?? null,
+        total_sessions: sessions.length, sessions: sessions.slice(0, limit) };
     });
 
   tool('get_log', 'Read a day',

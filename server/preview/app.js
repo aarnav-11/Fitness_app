@@ -1,3 +1,4 @@
+import { exerciseHistory } from './history.js';
 import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from './presets.js';
 
 const $ = s => document.querySelector(s);
@@ -97,7 +98,7 @@ function workouts() {
   const first=dateKey(new Date(now.getFullYear(),now.getMonth()-2,1));
   const trained=new Set(rows('workout').map(asDate).filter(k=>k>=first&&k<=today())), meals=foodDays();
   const ring=`<div class="ring"><svg width="66" height="66" viewBox="0 0 66 66" fill="none"><circle cx="33" cy="33" r="31" stroke="#414148" stroke-width="3.6"/><circle cx="33" cy="33" r="31" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${target&&count?194.78*Math.min(count/target,1):0} 195" transform="rotate(-90 33 33)"/></svg>${count}</div>`;
-  const planned=plans(today()), saved=rows('routine');
+  const planned=plans(today()), saved=rows('routine'), last=rows('workout')[0];
   return header('Workouts',round('settings','settings','Settings')+round('add','plus','Add'))+`<div class="stack">
     <div class="tilegrid">
     ${button('goals',ring+label('This week',target?'Goal of '+target+' workout'+(target===1?'':'s'):'Set a weekly goal'),'tile card')}
@@ -107,6 +108,7 @@ function workouts() {
     ${button('tab:3',label('Volume lifted','Last 7 days')+`<strong>${fmt(Math.round(fromKg(total(recent(7)))))} <span>${unit}</span></strong>`+arrow,'volume card row')}
     ${planned.length?`<h2>Planned for today</h2><div class="card list">${planned.map(routineItem).join('')}</div>`:''}
     ${active?'':button('start',planned.length?'Start an empty workout':'Start workout','primary')}
+    ${!active&&!planned.length&&last?button('start:'+last.id,'<span>Repeat '+esc(last.data.name)+'</span>','link repeat'):''}
   </div>
   ${heading('Routines',button('new','New','link'))}
   ${creatorPlans.length?button('creators',label('Creator workouts',creatorPlans.length+' presets · '+creators().length+' channels')+arrow,'card row creator-entry'):''}
@@ -227,28 +229,76 @@ function progress(){
   const low=Math.min(...values)-1, high=Math.max(...values)+1;
   const start=recentWeights[0]?.at, span=recentWeights.at(-1)?.at-start;
   const points=values.map((v,i)=>[span?(recentWeights[i].at-start)*268/span:10,120-118*(v-low)/(high-low)]);
-  const chart=`<svg viewBox="-4 -5 319 136" width="100%" aria-label="Body weight trend">
+  const chart=values.length>1?`<svg viewBox="-4 -5 319 136" width="100%" aria-label="Body weight trend">
+    <defs><linearGradient id="weight-fade" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".18"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0,120 ${points.join(' ')} 268,120" fill="url(#weight-fade)"/>
     ${[0,1,2,3,4].map(i=>`<path d="M0 ${i*30}H273" stroke="#ffffff22"/><text x="281" y="${i*30+4}" fill="#acacb7" font-size="11">${fmt(Math.round((high-(high-low)*i/4)*10)/10)}</text>`).join('')}
     <polyline points="${points.join(' ')}" stroke="var(--accent)" stroke-width="2.6" fill="none"/>
-    ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--accent)"/>`).join('')}</svg>`;
+    ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--accent)"/>`).join('')}</svg>
+    <div class="between">${[recentWeights[0],recentWeights.at(-1)].map(e=>`<small>${dayLabel(localDate(e),{month:'short',day:'numeric'})}</small>`).join('')}</div>`:
+    '<p>Add two weigh-ins in the last 30 days to see your trend.</p>';
   const dates=Array.from({length:7},(_,i)=>shift(new Date(),i-6));
   const volumes=dates.map(d=>total(recent(7).filter(e=>asDate(e)===dateKey(d))));
-  const best=new Map();
-  for(const e of rows('workout')) for(const x of e.data.exercises) for(const s of x.sets){
-    if(s.seconds!=null)continue;
-    const b=best.get(x.name);
-    if(!b||s.kg>b.kg||(s.kg===b.kg&&s.reps>b.reps))best.set(x.name,s);
-  }
+  const records=liftRecords();
   return header('Progress',button('goals','Goals','link','Edit goals')+round('weight','plus','Log weight'))+`<div class="stack">
-    <section class="card"><div class="between"><h3>Body weight</h3><small>Last 30 days</small></div>
+    <section class="card weight-trend"><div class="between"><h3>Body weight</h3><small>Last 30 days</small>${weights.length?button('weights',arrow,'','Weight history'):''}</div>
     <div class="between"><div class="metric">${weights.length?fmt(fromKg(weights[0].data.kg)):'—'} <span>${unit}</span></div>
     <p>${goals.targetWeightKg?'Goal '+mass(goals.targetWeightKg):''}</p></div>
-    ${values.length>1?chart:'<p>Add two weigh-ins to see your trend.</p>'}</section>
-    ${weights.length?button('weights','Weight history'+arrow,'card between'):''}
+    ${chart}</section>
     <section class="card"><div class="between"><h3>Volume lifted</h3><small>Last 7 days</small></div>
     <div class="metric">${fmt(Math.round(fromKg(total(recent(7)))))} <span>${unit}</span></div>
     <div class="row bars">${volumes.map((v,i)=>`<div title="${mass(v)}"><i style="height:${Math.max(4,84*v/Math.max(1,...volumes))}px;background:${v?'var(--accent)':'#ffffff30'}"></i>${dayLabel(dates[i],{weekday:'narrow'})}</div>`).join('')}</div></section></div>
-    ${heading('Personal bests')}${best.size?`<div class="card list">${[...best].sort().map(([name,s])=>`<div class="item">${esc(name)}<p>${s.kg?mass(s.kg)+' × ':''}${s.reps}${s.kg?'':' reps'}</p></div>`).join('')}</div>`:'<p>Finish a workout to see your best sets.</p>'}`;
+    ${heading('Personal bests')}${records.length?`<div class="card list">${records.map((r,i)=>
+      button('lift:'+i,label(r.name,setSummary(r.best))+liftChart(r,true).html+arrow,'item')).join('')}</div>`:'<p>Finish a workout to see your best sets.</p>'}`;
+}
+function liftRecords(){
+  return exerciseHistory(rows('workout')).filter(r=>r.best).map(r=>({
+    ...r, sessions:r.sessions.filter(s=>s.top)
+  })).sort((a,b)=>a.name.localeCompare(b.name));
+}
+const setSummary = s => s.kg?mass(s.kg)+' × '+s.reps:s.reps+(s.reps===1?' rep':' reps');
+const liftDate = s => dayLabel(localDate(s),{day:'numeric',month:'short',year:'numeric'});
+function liftChart(record,compact=false){
+  const sessions=record.sessions.slice(0,compact?12:record.sessions.length).reverse();
+  if(sessions.length<2)return {html:''};
+  const values=sessions.map(s=>record.best.kg?fromKg(s.top.kg):s.top.reps);
+  const min=Math.min(...values), max=Math.max(...values);
+  const pad=Math.max(1,(max-min)*0.15), low=min-pad, high=max+pad;
+  const width=compact?74:272, height=compact?28:130;
+  const points=values.map((v,i)=>[i*width/(values.length-1),height*(high-v)/(high-low)]);
+  const line=`<polyline points="${points.join(' ')}" stroke="var(--accent)" stroke-width="${compact?1.8:2.5}" stroke-linejoin="round" fill="none"/>`;
+  if(compact)return {html:`<svg width="74" height="28" aria-hidden="true">${line}</svg>`};
+  return {points,html:`<div class="between"><small>${record.best.kg?'Top weight':'Most reps'}</small><small id="lift-date"></small></div>
+    <div class="lift-chart">
+      <svg viewBox="0 0 272 130" aria-hidden="true">
+        <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        <polygon points="0,130 ${points.join(' ')} 272,130" fill="url(#fade)"/>${line}
+        <path id="guide" stroke="var(--accent)" opacity=".4"/><circle id="marker" fill="var(--accent)" r="5"/>
+      </svg>
+      <input aria-label="Session" type="range" min="0" max="${sessions.length-1}" value="${sessions.length-1}">
+    </div><h3 id="lift-set"></h3>`};
+}
+function liftHistory(record){
+  const sessions=record.sessions, {html,points}=liftChart(record);
+  show('Exercise history',`<div class="stack"><h1>${esc(record.name)}</h1>
+    <section class="card"><div class="between"><h3>Personal best</h3><small>${sessions.length} session${sessions.length===1?'':'s'}</small></div>
+    <div class="metric">${setSummary(record.best)}</div>${html}</section>
+    <h2>Sessions</h2><div class="card list">${sessions.map(s=>`<div class="item"><div class="grow">
+      <div class="between"><h3>${esc(s.workout)}</h3><small>${liftDate(s)}</small></div>
+      <p>${s.sets.filter(set=>set.seconds==null).map(setSummary).join(' · ')}</p></div></div>`).join('')}</div></div>`,'close','',true);
+  const range=$('.lift-chart input');
+  if(!range)return;
+  range.oninput=()=>{
+    const s=sessions[sessions.length-1-range.value];
+    const [x,y]=points[range.value];
+    $('#guide').setAttribute('d',`M${x} 0V130`);
+    $('#marker').setAttribute('cx',x);
+    $('#marker').setAttribute('cy',y);
+    $('#lift-date').textContent=liftDate(s);
+    $('#lift-set').textContent=setSummary(s.top);
+    range.setAttribute('aria-valuetext',liftDate(s)+', '+setSummary(s.top));
+  };
+  range.oninput();
 }
 function render(reset=false) {
   page.innerHTML=[workouts,meals,calendarView,progress][tab]();
@@ -615,6 +665,9 @@ function drawEditor(scrollTop=0) {
   if(live){
     $('.toolbar h3').innerHTML=`<span class="elapsed"></span>${button('manual',icon('timer',18),'link','Start rest timer')}`;
     $('.toolbar>button').setAttribute('aria-label','Minimize workout');
+    const sets=editor.exercises.flatMap(x=>x.sets), done=sets.filter(s=>s.done).length;
+    if(sets.length)$('.toolbar').insertAdjacentHTML('afterend',`<div class="set-progress row">
+      <progress class="grow" aria-label="Completed sets" value="${done}" max="${sets.length}"></progress><small>${done} / ${sets.length} sets</small></div>`);
     $('.sheet').insertAdjacentHTML('beforeend','<div id="rest"></div>');
     tick();
   }
@@ -714,6 +767,7 @@ async function action(command){
       history=dateKey(d);return render();
     }
     case 'today':case 'day':history=id||today();if($('.ring-history'))close();return render(true);
+    case 'lift':return liftHistory(liftRecords()[id]);
     case 'weights':return show('Weight history','<div class="stack">'+rows('weight').map(weightCard).join('')+'</div>');
     case 'reset':
       if(!await ask('Clear the sample journal and active test workout?', 'Reset preview'))return;
@@ -861,6 +915,7 @@ try{
   const query=new URLSearchParams(location.search);
   if(query.has('nutrition'))tab=1;
   if(query.has('calendar'))tab=2;
+  if(query.has('progress'))tab=3;
   render();
   if(query.get('calendar')==='overview')ringHistory();
   else if(query.has('setup'))initGoals(true);

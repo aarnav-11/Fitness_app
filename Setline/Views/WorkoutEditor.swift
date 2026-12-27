@@ -12,6 +12,22 @@ struct WorkoutScreen: View {
                 Button("Discard workout", role: .destructive) { confirmDiscard = true }
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if draft.totalSets > 0 {
+                    HStack(spacing: 12) {
+                        Capsule().fill(Color.line).frame(height: 4)
+                            .overlay {
+                                Capsule().fill(Color.lime)
+                                    .scaleEffect(x: CGFloat(draft.doneCount) / CGFloat(draft.totalSets), anchor: .leading)
+                            }
+                            .accessibilityHidden(true)
+                        Text("\(draft.doneCount) / \(draft.totalSets) sets")
+                            .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
+                            .contentTransition(.numericText())
+                    }
+                    .padding(.horizontal, 19).padding(.vertical, 6).background(Color.canvas)
+                }
+            }
             .safeAreaInset(edge: .bottom) {
                 if draft.restUntil != nil || draft.timedSetID != nil {
                     RestBar(draft: $draft)
