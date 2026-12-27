@@ -6,6 +6,22 @@ func usualMinute(_ minutes: [Int]) -> Int? {
     return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
 }
 
+// Each local day gets one vote. Keep the latest version of each choice.
+private func frequentChoices<Value>(_ samples: [(name: String, at: Date, value: Value)], calendar: Calendar) -> [Value] {
+    let groups = Dictionary(grouping: samples) { $0.name.trimmed.lowercased() }
+    var ranked: [(days: Int, at: Date, key: String, value: Value)] = []
+    for (key, items) in groups {
+        let days = Set(items.map { calendar.startOfDay(for: $0.at) })
+        guard days.count >= 2, let latest = items.max(by: { $0.at < $1.at }) else { continue }
+        ranked.append((days.count, latest.at, key, latest.value))
+    }
+    return ranked.sorted {
+        if $0.days != $1.days { return $0.days > $1.days }
+        if $0.at != $1.at { return $0.at > $1.at }
+        return $0.key < $1.key
+    }.prefix(3).map(\.value)
+}
+
 extension Array where Element == Entry {
     var workouts: [Entry] { filter { $0.workout != nil } }
     var meals: [Entry] { filter { $0.meal != nil } }
@@ -17,33 +33,72 @@ extension Array where Element == Entry {
         let today = calendar.startOfDay(for: now)
         let recent = workouts.lastDays(29, through: now, calendar: calendar)
         let byDay = Dictionary(grouping: recent) { calendar.startOfDay(for: $0.at) }
-        guard byDay[today] == nil, byDay.count >= 4 else { return nil }
+        guard byDay[today] == nil, byDay.count >= 3 else { return nil }
         let days = byDay.keys.sorted(by: >)
+        let elapsed = calendar.dateComponents([.day], from: days[0], to: today).day!
+        guard elapsed <= 7 else { return nil }
         let sessions = days.compactMap { byDay[$0]?.min { $0.at < $1.at } }
         let keys = sessions.map { entry -> String in
             if let id = entry.workout?.routineID { return "id:" + id }
             return "name:" + (entry.workout?.name.trimmed.lowercased() ?? "")
         }
-        // Two matching rotations distinguish a split from a one-off pair of sessions.
-        guard let length = (2...Swift.min(7, keys.count / 2)).first(where: { size in
+        let rotation = (2...7).first { size in
             let cycle = keys.prefix(size)
             return Set(cycle).count > 1 && cycle.elementsEqual(keys.dropFirst(size).prefix(size))
-        }) else { return nil }
+        }
+        let weekday = calendar.component(.weekday, from: today)
+        let matches = days.indices.filter { calendar.component(.weekday, from: days[$0]) == weekday }
+        let index: Int
+        if let length = rotation {
+            let gap = calendar.dateComponents([.day], from: days[length], to: days[length - 1]).day!
+            guard elapsed >= gap else { return nil }
+            index = length - 1
+        } else {
+            guard let latest = matches.first, keys[latest] != "name:workout" else { return nil }
+            index = latest
+        }
 
-        let gap = calendar.dateComponents([.day], from: days[length], to: days[length - 1]).day!
-        let elapsed = calendar.dateComponents([.day], from: days[0], to: today).day!
-        guard elapsed >= gap, elapsed <= 7 else { return nil }
-
+        // Use the weekday's own start times before falling back to the split's overall timing.
+        let weekly = matches.filter { keys[$0] == keys[index] }.map { sessions[$0] }
+        let timedSessions = weekly.count < 3 && rotation != nil ? sessions : weekly
         let minute: (Date) -> Int = { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
-        let starts = sessions.map { minute($0.at) }
+        let starts = timedSessions.map { minute($0.at) }
         guard let usual = usualMinute(starts), abs(minute(now) - usual) <= 90,
               starts.filter({ abs($0 - usual) <= 90 }).count >= 3 else { return nil }
 
-        let next = sessions[length - 1]
+        let next = sessions[index]
         if let id = next.workout?.routineID, let saved = first(where: { $0.id == id && $0.routine != nil }) {
             return saved
         }
         return next
+    }
+
+    func suggestedMeals(at date: Date, calendar: Calendar = .current) -> [Meal] {
+        guard let slot = ReminderKind.meal(at: calendar.component(.hour, from: date)) else { return [] }
+        let today = calendar.startOfDay(for: date)
+        let start = calendar.date(byAdding: .day, value: -28, to: today)!
+        let end = calendar.date(byAdding: .day, value: 1, to: today)!
+        var logged = Set<String>()
+        var history: [(name: String, at: Date, value: Meal)] = []
+        for entry in self where entry.at >= start && entry.at < end {
+            guard let meal = entry.meal, ReminderKind.meal(at: calendar.component(.hour, from: entry.at)) == slot else { continue }
+            if entry.at >= today { logged.insert(meal.name.trimmed.lowercased()) }
+            else { history.append((meal.name, entry.at, meal)) }
+        }
+        return frequentChoices(history.filter { !logged.contains($0.name.trimmed.lowercased()) }, calendar: calendar)
+    }
+
+    func suggestedExercises(after selected: [String], at date: Date, calendar: Calendar = .current) -> [String] {
+        let keys = selected.map { $0.trimmed.lowercased() }
+        var history: [(name: String, at: Date, value: String)] = []
+        for entry in workouts.lastDays(28, through: date, calendar: calendar) {
+            guard let moves = entry.workout?.exercises else { continue }
+            for (index, move) in moves.enumerated() where !keys.contains(move.key) {
+                let previous = index == 0 ? nil : moves[index - 1].key
+                if previous == keys.last { history.append((move.name, entry.at, move.name)) }
+            }
+        }
+        return frequentChoices(history, calendar: calendar)
     }
 
     func workoutDays(calendar: Calendar = .current) -> Set<Date> {

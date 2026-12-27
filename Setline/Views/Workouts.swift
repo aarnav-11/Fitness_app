@@ -224,7 +224,7 @@ private struct WorkoutActions: View {
             if !planned.isEmpty {
                 ScheduledList(entries: planned)
             } else if next != nil {
-                Text("Next in your split").font(.subheadline.weight(.medium)).foregroundStyle(Color.muted)
+                Text("Based on your recent workouts").font(.subheadline.weight(.medium)).foregroundStyle(Color.muted)
             }
             if let next, let plan = next.routine ?? next.workout {
                 let suffix = plan.name.lowercased().hasSuffix("workout") ? "" : " workout"
@@ -238,7 +238,8 @@ private struct WorkoutActions: View {
                 if next != nil || !planned.isEmpty {
                     Button("Start an empty workout") { store.start() }.foregroundStyle(Color.muted).frame(minHeight: 44)
                 }
-                if planned.isEmpty, let last = store.entries.first(where: { $0.workout != nil })?.workout {
+                if planned.isEmpty, let recent = store.entries.first(where: { $0.workout != nil }),
+                   recent.id != next?.id, let last = recent.workout {
                     Button("Repeat \(last.name)") { store.start(last) }.foregroundStyle(Color.lime).lineLimit(1).frame(minHeight: 44)
                 }
             }

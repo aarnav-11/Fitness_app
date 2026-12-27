@@ -206,6 +206,8 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 #creator-list .heading h2{color:white;font-weight:610;font-size:18px;letter-spacing:-.35px}
 .demo.link{font-size:14px;gap:6px;flex:none;font-variant-numeric:tabular-nums;min-height:42px}
 .form-link{font-size:14px;gap:5px;flex:none;min-height:44px}
+#matches>p,#meal-picks>p{margin:0 0 8px 4px}
+#matches .list+p{margin-top:18px}
 #matches .row .item{justify-content:flex-start;overflow-wrap:anywhere}
 .form-sheet{z-index:9;background:#000a}
 .form-sheet .sheet{height:90%}

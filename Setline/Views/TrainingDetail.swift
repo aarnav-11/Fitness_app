@@ -232,14 +232,24 @@ struct ExercisePicker: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    let selected: [String]
     var add: (Exercise) -> Void
 
     var body: some View {
         let recent = store.entries.flatMap { ($0.workout ?? $0.routine)?.exercises.map(\.name) ?? [] }
         let options = Training.exerciseNames.union(recent)
-        let filtered = options.filter { query.trimmed.isEmpty || $0.localizedCaseInsensitiveContains(query.trimmed) }.sorted()
+        let picks = query.trimmed.isEmpty ? store.entries.suggestedExercises(after: selected, at: Date()) : []
+        let suggested = Set(picks.map { $0.trimmed.lowercased() })
+        let filtered = options.filter {
+            query.trimmed.isEmpty ? !suggested.contains($0.trimmed.lowercased()) : $0.localizedCaseInsensitiveContains(query.trimmed)
+        }.sorted()
         NavigationStack {
             List {
+                if !picks.isEmpty {
+                    Section(selected.last.map { "Often after " + $0 } ?? "Often first") {
+                        ForEach(picks, id: \.self) { exerciseRow($0) }
+                    }
+                }
                 if let name = query.nonempty, name.utf16.count <= 120,
                    !options.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
                     exerciseRow(name, create: true)

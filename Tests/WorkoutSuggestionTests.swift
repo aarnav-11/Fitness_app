@@ -62,4 +62,43 @@ final class WorkoutSuggestionTests: XCTestCase {
         XCTAssertNil(suggest([session("Push", 5, hour: 6), session("Pull", 6),
                               session("Push", 7, hour: 6), session("Pull", 8)], date(9, 12)))
     }
+
+    func testWeeklyWorkoutUsesItsOwnTimeAndRequiresThreeMatchingWeekdays() {
+        let mondays = [2, 9, 16].map { session("Swim", $0, hour: 7) }
+        let varied = [session("Push", 4), session("Yoga", 13), session("Pull", 19)]
+        let history = mondays + varied
+        XCTAssertEqual(suggest(history, date(23, 7)), mondays.last)
+        XCTAssertNil(suggest(history, date(23, 18)))
+        XCTAssertNil(suggest(history, date(24, 7)))
+        XCTAssertNil(suggest(Array(mondays.dropLast()) + varied, date(23, 7)))
+        XCTAssertNil(suggest(history + [session("Swim", 23, hour: 6)], date(23, 7)))
+        XCTAssertNil(suggest([2, 9, 16].map { session("Workout", $0) }, date(23)))
+    }
+
+    func testSplitKeepsMorningAndEveningSessionsSeparate() {
+        let mornings = [2, 9, 16].map { session("Push", $0, hour: 7) }
+        let evenings = [5, 12, 19].map { session("Pull", $0, hour: 18) }
+        let history = mornings + evenings
+        XCTAssertEqual(suggest(history, date(23, 7)), mornings.last)
+        XCTAssertNil(suggest(history, date(23, 12)))
+        XCTAssertEqual(suggest(history + [session("Push", 23, hour: 7)], date(26)), evenings.last)
+    }
+
+    func testExerciseSuggestionsLearnStartsAndTransitionsFromDistinctWorkoutDays() {
+        func workout(_ day: Int, _ names: [String]) -> Entry {
+            let moves = names.map { Exercise(name: $0, sets: [LiftSet(kg: 10, reps: 8)]) }
+            return Entry(.workout(Training(name: "Upper", exercises: moves)), at: date(day))
+        }
+        let history = [workout(2, ["Bench", "Row", "Curl"]), workout(5, ["bench", "ROW", "Curl"]),
+                       workout(8, ["Bench", "Fly"]), workout(8, ["Bench", "Fly"]),
+                       workout(11, ["Bench", "Fly"])]
+        func picks(_ current: [String]) -> [String] {
+            history.suggestedExercises(after: current, at: date(10), calendar: calendar)
+        }
+        XCTAssertEqual(picks([]), ["Bench"])
+        XCTAssertEqual(picks([" BENCH "]), ["ROW"])
+        XCTAssertEqual(picks(["Bench", "Row"]), ["Curl"])
+        XCTAssertTrue(picks(["row", "Bench"]).isEmpty)
+        XCTAssertTrue(picks(["Squat"]).isEmpty)
+    }
 }

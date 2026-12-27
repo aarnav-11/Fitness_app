@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { suggestedWorkout } from '../preview/history.js';
+import { suggestedExercises, suggestedMeals, suggestedWorkout } from '../preview/history.js';
 
 const date = (day, hour = 18, minute = 0) => new Date(2026, 2, day, hour, minute);
 const session = (day, name, routineID, hour) => ({ at: date(day, hour) / 1000, data: { name, routineID } });
@@ -35,4 +35,52 @@ test('explicit plans take precedence and uneven training does not invent a split
   for (const extra of [[], [session(7, 'Pull', null, 20)], [session(8, 'Legs')], [session(10, 'Pull')]]) {
     assert.equal(suggestedWorkout([...incomplete, ...extra], [], [], date(9)), null);
   }
+});
+
+test('recurring weekday sessions use their own time when there is no repeating split', () => {
+  const mondays = [2, 9, 16].map(d => session(d, 'Swim', null, 7));
+  const other = [session(4, 'Push'), session(13, 'Yoga'), session(19, 'Pull')];
+  const history = [...mondays, ...other];
+  const suggest = (time, source = history) => suggestedWorkout(source, [], [], time);
+  assert.equal(suggest(date(23, 7)), mondays.at(-1));
+  assert.equal(suggest(date(23, 18)), null);
+  assert.equal(suggest(date(24, 7)), null);
+  assert.equal(suggest(date(23, 7), [...mondays.slice(0, 2), ...other]), null);
+  assert.equal(suggest(date(23, 7), [...history, session(23, 'Swim', null, 6)]), null);
+  assert.equal(suggest(date(23), [2, 9, 16].map(d => session(d, 'Workout'))), null);
+});
+
+test('exercise choices learn starts and transitions, excluding already selected moves', () => {
+  const workout = (d, ...names) => ({ at: date(d) / 1000, data: { exercises: names.map(name => ({ name })) } });
+  const history = [workout(2, 'Bench', 'Row', 'Curl'), workout(5, 'bench', 'ROW', 'Curl'),
+    workout(8, 'Bench', 'Fly'), workout(8, 'Bench', 'Fly'), workout(11, 'Bench', 'Fly')];
+  const picks = names => suggestedExercises(history, names, date(10));
+  assert.deepEqual(picks([]), ['Bench']);
+  assert.deepEqual(picks([' BENCH ']), ['ROW']);
+  assert.deepEqual(picks(['Bench', 'Row']), ['Curl']);
+  assert.deepEqual(picks(['row', 'Bench']), []);
+  assert.deepEqual(picks(['Squat']), []);
+});
+
+test('a split can alternate between morning and evening training', () => {
+  const mornings = [2, 9, 16].map(d => session(d, 'Push', null, 7));
+  const evenings = [5, 12, 19].map(d => session(d, 'Pull', null, 18));
+  const history = [...mornings, ...evenings];
+  assert.equal(suggestedWorkout(history, [], [], date(23, 7)), mornings.at(-1));
+  assert.equal(suggestedWorkout(history, [], [], date(23, 12)), null);
+  history.push(session(23, 'Push', null, 7));
+  assert.equal(suggestedWorkout(history, [], [], date(26)), evenings.at(-1));
+});
+
+test('meal choices use distinct days in the chosen window and the latest matching portion', () => {
+  const meal = (d, name, hour = 12, calories = 200) => ({ at: date(d, hour) / 1000, data: { name, calories } });
+  const latest = meal(6, 'Rice', 12, 425);
+  const history = [latest, meal(4, ' rice '), meal(5, 'Rice'), meal(7, 'Soup'), meal(8, 'Soup'),
+    meal(8, 'Tea'), meal(8, 'Tea'), meal(-21, 'Tea'), meal(12, 'Tea'), meal(8, 'Oats', 8), meal(9, 'Oats', 9)];
+  const picks = hour => suggestedMeals(history, date(10, hour));
+  assert.deepEqual(picks(13), [latest, history[4]]);
+  assert.deepEqual(picks(9), [history[10]]);
+  assert.deepEqual(picks(2), []);
+  history.push(meal(10, 'RICE'));
+  assert.deepEqual(picks(13), [history[4]]);
 });

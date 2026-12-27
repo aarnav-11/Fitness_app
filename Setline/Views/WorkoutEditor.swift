@@ -226,7 +226,9 @@ struct TrainingEditor<Footer: View>: View {
             .scrollDismissesKeyboard(.interactively)
             .keyboardDone()
             .sheet(isPresented: $choosing) {
-                ExercisePicker { item in draft.exercises.append(DraftExercise(item, unit: draft.unit)) }
+                ExercisePicker(selected: draft.exercises.map(\.name)) { item in
+                    draft.exercises.append(DraftExercise(item, unit: draft.unit))
+                }
             }
             .onChange(of: draft.exercises.count) { old, new in
                 if new > old, let last = draft.exercises.last {

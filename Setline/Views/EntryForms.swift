@@ -20,6 +20,22 @@ struct MealForm: View {
     var body: some View {
         EntryForm(title: entry == nil ? "Log meal" : "Edit meal", entry: entry,
                   value: meal.value.map(Entry.Content.meal), date: date) {
+            if entry == nil, let slot = ReminderKind.meal(at: Calendar.current.component(.hour, from: date)) {
+                let suggestions = store.entries.suggestedMeals(at: date)
+                if !suggestions.isEmpty {
+                    Section("Often at \(slot.rawValue)") {
+                        ForEach(suggestions, id: \.name) { item in
+                            Button { meal = MealFields(item) } label: {
+                                HStack {
+                                    Text(item.name).multilineTextAlignment(.leading)
+                                    Spacer()
+                                    Text(item.calories.number + " kcal").font(.subheadline).foregroundStyle(Color.muted)
+                                }
+                            }.accessibilityHint("Fill in the meal for review")
+                        }
+                    }
+                }
+            }
             Section {
                 if entry == nil && !recent.isEmpty {
                     Menu("Use a recent meal") {

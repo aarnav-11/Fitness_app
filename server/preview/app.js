@@ -1,4 +1,4 @@
-import { exerciseHistory, suggestedWorkout } from './history.js';
+import { exerciseHistory, mealSlot, suggestedExercises, suggestedMeals, suggestedWorkout } from './history.js';
 import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from './presets.js';
 
 const $ = s => document.querySelector(s);
@@ -106,8 +106,8 @@ function workoutActions(now) {
   const name=next?.data.name;
   const title=next?'Start your '+esc(name)+(/workout$/i.test(name)?'':' workout'):'Start workout';
   const empty=next||planned.length?button('start','Start an empty workout','muted'):'';
-  const repeat=!planned.length&&history.length?button('start:'+history[0].id,'<span>Repeat '+esc(history[0].data.name)+'</span>','link repeat'):'';
-  return `${planned.length?`<h2>Planned for today</h2><div class="card list">${planned.map(routineItem).join('')}</div>`:next?'<p>Next in your split</p>':''}
+  const repeat=!planned.length&&history.length&&history[0].id!==next?.id?button('start:'+history[0].id,'<span>Repeat '+esc(history[0].data.name)+'</span>','link repeat'):'';
+  return `${planned.length?`<h2>Planned for today</h2><div class="card list">${planned.map(routineItem).join('')}</div>`:next?'<p>Based on your recent workouts</p>':''}
     ${next||!planned.length?button(next?'start:'+next.id:'start',title,'primary'):''}
     ${empty||repeat?`<div class="row">${empty}${repeat}</div>`:''}`;
 }
@@ -570,6 +570,20 @@ const targets=[['calories','Calories','kcal'],['protein','Protein','g'],['carbs'
 const foodFields = data => targets.map(([key,name,u])=>field(key,name,data[key]??'','number',u,'max="'+(key==='calories'?100000:10000)+'"')).join('');
 const nutrition = data => Object.fromEntries(targets.filter(([k])=>data[k]!=='').map(([k])=>[k,+data[k]]));
 const editingForm = () => Object.fromEntries(new FormData($('#entry')));
+function mealPicks(date){
+  const items=suggestedMeals(rows('meal'),date);
+  const section=$('#meal-picks');
+  section.hidden=!items.length;
+  section.innerHTML=items.length?`<p>Often at ${mealSlot(date)}</p>`+list(items.map(({id,data})=>
+    button('use-meal:'+id,label(data.name)+`<small>${fmt(data.calories)} kcal</small>`,'item')).join('')):'';
+}
+function useMeal(id){
+  const form=$('#entry'), meal=byId(id).data;
+  for(const [key,value] of Object.entries(meal)){
+    if(key==='estimated')form.elements[key].checked=value;
+    else form.elements[key].value=value;
+  }
+}
 function entry(kind,id,k){
   editing=byId(id);
   formDay=editing?asDate(editing):k;
@@ -578,11 +592,15 @@ function entry(kind,id,k){
   const meals=rows('meal').filter((e,i,a)=>a.findIndex(x=>x.data.name===e.data.name)===i).slice(0,8);
   const reusable=meals.length&&!id?`<label class="item">Recent<select id="recent-meal"><option value="">Choose meal</option>${meals.map(e=>`<option value="${e.id}">${esc(e.data.name)}</option>`).join('')}</select></label>`:'';
   show((editing?'Edit ':'Log ')+kind,`<form id="entry" data-kind="${kind}" class="stack">
+  ${kind==='meal'&&!editing?'<div id="meal-picks"></div>':''}
   ${kind==='meal'?list(reusable+field('name','Meal name',m.name,'text','','required maxlength="120" placeholder="Name"')):units(unit,'form-unit')}
   ${list((kind==='weight'?field('weight','Body weight',m.kg?fix(fromKg(m.kg)):'','number',unit,'required max="5000"'):'')+field('time','Time',localTime(d),'datetime-local','','required min="1970-01-02T00:00" max="'+localTime(new Date())+'"'))}
   ${kind==='meal'?list(foodFields(m)+`<label class="item">Estimated<input type="checkbox" name="estimated" ${m.estimated?'checked':''}></label>`)+'<p>Enter a name and calories. Blank macros count as zero.</p>':''}
   ${id?button('delete:'+id,'Delete entry','destructive'):''}</form>`,'',saveBtn());
-  if(kind==='meal')$('#entry input[name="calories"]').required=true;
+  if(kind==='meal'){
+    $('#entry input[name="calories"]').required=true;
+    if(!editing)mealPicks(d);
+  }
 }
 const trainingGoals = (g,u) => field('target','Goal weight',g.target,'number',u,'max="5000"')+field('weekly','Workouts per week',g.weekly,'number','','max="21"');
 function initGoals(walk=false){
@@ -911,20 +929,29 @@ function drawEditor(scrollTop=0) {
   }
   $('.sheetbody').scrollTop=scrollTop;
 }
+let pickerNames=[];
 function picker(){
-  show('Add exercise',`<input type="search" id="find" placeholder="Find or create an exercise" aria-label="Find or create an exercise"><div class="card list" id="matches"></div>`,'return-editor','',true);
+  const history=rows('workout').flatMap(e=>e.data.exercises.map(x=>x.name));
+  pickerNames=[...new Set([...movements,...history])].sort();
+  show('Add exercise',`<input type="search" id="find" placeholder="Find or create an exercise" aria-label="Find or create an exercise"><div id="matches"></div>`,'return-editor','',true);
   matches('');$('#find').focus();
 }
 function matches(q){
   const query=q.toLowerCase();
-  const names=movements.filter(n=>n.toLowerCase().includes(query));
+  const selected=editor.exercises.map(x=>x.name);
+  const picks=q?[]:suggestedExercises(rows('workout'),selected,new Date());
+  const suggested=new Set(picks.map(n=>n.trim().toLowerCase()));
+  const names=pickerNames.filter(n=>n.toLowerCase().includes(query)&&!suggested.has(n.trim().toLowerCase()));
   if(q&&!names.some(n=>n.toLowerCase()===query))names.unshift(q);
-  $('#matches').innerHTML=names.map(n=>{
-    const index=movements.indexOf(n);
+  const exerciseRow=n=>{
+    const index=pickerNames.indexOf(n);
     const add=index<0?'create-ex':'exercise-add:'+index;
     const title=index<0?'Add “'+n+'”':n;
     return `<div class="row">${button(add,icon('plus',16)+esc(title),'item')}${formButton(n,'pick:'+index)}</div>`;
-  }).join('');
+  };
+  const title=selected.length?'Often after '+esc(selected.at(-1)):'Often first';
+  const section=picks.length?`<p>${title}</p>${list(picks.map(exerciseRow).join(''))}<p>Exercises</p>`:'';
+  $('#matches').innerHTML=section+list(names.map(exerciseRow).join(''));
 }
 function addExercise(name){
   if(!name||name.length>120)throw Error('Use an exercise name up to 120 characters.');
@@ -1016,6 +1043,9 @@ async function action(command){
     case 'setup-back':Object.assign(setup,editingForm());setup.step--;return goalSheet();
     case 'save':return saveEntry();
     case 'add':case 'add-history':return addMenu(a==='add-history');
+    case 'use-meal':
+      $('#recent-meal').value='';
+      return useMeal(id);
     case 'weight':case 'meal':return entry(a,id,a==='meal'?day:today());
     case 'add-weight':case 'add-meal':return entry(a.slice(4),null,formDay);
     case 'day-prev':case 'day-next':day=dateKey(shift(date(day),a==='day-prev'?-1:1));return render();
@@ -1045,7 +1075,7 @@ async function action(command){
     case 'schedule-split':return scheduleSplit(id);
     case 'muscles':return showMuscles(id,j);
     case 'form':
-      if(id==='pick')return showForm(movements[j]??$('#find').value.trim());
+      if(id==='pick')return showForm(pickerNames[j]??$('#find').value.trim());
       return showForm((id==='edit'?editor:selected.data).exercises[j].name);
     case 'back-creators':return library(true);
     case 'demo':{
@@ -1073,7 +1103,7 @@ async function action(command){
     case 'return-editor':return drawEditor();
     case 'exercise':return picker();
     case 'create-ex':return addExercise($('#find').value.trim());
-    case 'exercise-add':return addExercise(movements[id]);
+    case 'exercise-add':return addExercise(pickerNames[id]);
     case 'discard':
       if(await ask('Discard this workout?', 'Discard workout')){active=null;persist();close();}return;
     case 'finish':return finish();
@@ -1141,10 +1171,8 @@ document.addEventListener('input',({target:t})=>{
 });
 document.addEventListener('change',({target:t})=>{
   if(t.id==='food-date'&&t.value&&t.reportValidity()){day=t.value;render();}
-  if(t.id==='recent-meal'&&t.value){
-    const m=byId(t.value).data;
-    for(const [k,v] of Object.entries(m))if(k==='estimated')t.form.elements[k].checked=v;else t.form.elements[k].value=v;
-  }
+  if(t.id==='recent-meal'&&t.value)useMeal(t.value);
+  if(t.name==='time'&&$('#meal-picks'))mealPicks(new Date(t.value));
 });
 let busy=false;
 async function run(command){

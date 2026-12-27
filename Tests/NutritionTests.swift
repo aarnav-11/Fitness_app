@@ -2,6 +2,30 @@ import XCTest
 @testable import Setline
 
 final class NutritionTests: XCTestCase {
+    func testUsualMealsRankDaysWithinTheSelectedMealAndReuseTheLatestPortion() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))
+        func date(_ day: Int, _ hour: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour))!
+        }
+        func food(_ name: String, _ day: Int, hour: Int = 12, kcal: Double = 200) -> Entry {
+            Entry(.meal(Meal(name: name, calories: kcal, protein: 12, carbs: 10, fat: 4, estimated: true)),
+                  at: date(day, hour))
+        }
+        let latest = food("Rice", 6, kcal: 425)
+        let history = [latest, food(" rice ", 4), food("Rice", 5), food("Soup", 7), food("Soup", 8),
+                       food("Tea", 8), food("Tea", 8), food("Tea", -21), food("Tea", 12),
+                       food("Oats", 8, hour: 8), food("Oats", 9, hour: 9)]
+        let lunch = date(10, 13)
+        let picks = history.suggestedMeals(at: lunch, calendar: calendar)
+        XCTAssertEqual(picks.map(\.name), ["Rice", "Soup"])
+        XCTAssertEqual(picks.first, latest.meal)
+        XCTAssertEqual(history.suggestedMeals(at: date(10, 9), calendar: calendar).map(\.name), ["Oats"])
+        XCTAssertTrue(history.suggestedMeals(at: date(10, 2), calendar: calendar).isEmpty)
+        let logged = history + [food("RICE", 10)]
+        XCTAssertEqual(logged.suggestedMeals(at: lunch, calendar: calendar).map(\.name), ["Soup"])
+    }
+
     func testExerciseHalvesAreIndependentAndCappedPerLocalDay() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))

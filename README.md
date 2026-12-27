@@ -62,13 +62,16 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 
 - Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.
 - A scheduled routine gets a start button for the day. If you planned several, choose one from **Planned for today**.
-- On an unplanned day, **Next in your split** can offer **Start your Push workout** or the next session in another repeating sequence. Setline looks for two matching rounds of 2–7 workouts in the last four weeks, using the first session each day. It waits for the same gap between sessions as last time and shows the suggestion within 90 minutes of your usual start. Training today or taking more than a week off hides the suggestion.
+- On an unplanned day, Workouts can offer **Start your Push workout**. Setline looks for two matching rounds of 2–7 workouts in the last four weeks, using the first session each day. It waits for the same gap between sessions as last time. Without a repeating split, it can still recognize a workout you do on the same weekday, such as a Monday swim.
+- Suggestions appear within 90 minutes of your usual start. Three matching sessions on the same weekday let Setline learn that day’s timing separately. Training today or taking more than a week off hides the suggestion.
+- **Add exercise** shows movements you often start with or do right after the last exercise in your draft. Search still opens the full list, including movements you’ve already added.
 - Tap **Repeat** on an unplanned day to reuse your last completed session. It keeps each set’s weight, reps or interval and the exercise’s rest setting. The timer and checkmarks start fresh.
 - To plan a preset, open it and tap **Save as routine → Save**. Go back to **Workouts**, open the saved copy, select **Schedule**, pick a day and tap **Schedule workout**. Once synced, that copy is available to your assistants too.
 - Enter each load directly in its set row under **Weight (kg)** or **Weight (lb)**. Leave the field blank or use zero for bodyweight.
 - Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.
 - Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
-- **Nutrition → +** accepts calories, macros and an estimated flag. Reuse a recent meal from the form. Tap a saved meal to correct an estimate.
+- **Nutrition → +** offers meals you often log at the selected time. Tap one to fill in its latest calories, macros and estimated flag, adjust the portion and tap **Save**. Changing the time updates the suggestions. Meals already logged in that window stay out of the suggestions.
+- Meal and exercise suggestions need two separate days of history in the last four weeks. The top three appear in order of frequency, with the most recent first for ties.
 - Tap **Body weight** in [Progress](http://localhost:4173/?progress) to open your weigh-ins. Volume is external weight multiplied by completed reps. The three-month grid counts distinct workout days.
 - In **Personal bests**, tap a lift and drag across the chart to see each session’s top set. The heaviest load wins, with reps breaking ties. Bodyweight movements track reps. Timed intervals stay in your workout log.
 
