@@ -457,6 +457,24 @@
     ]
   },
   {
+    "id": "the-tren-twins",
+    "creator": "The Tren Twins",
+    "title": "Back & biceps · December 2026",
+    "video": "CRdp94jXqpc",
+    "source": "https://www.youtube.com/watch?v=CRdp94jXqpc&t=367s",
+    "category": "bodybuilding",
+    "published": "2026-12-04",
+    "loggingDefaults": true,
+    "notes": "Michael and Christian’s pull session from “Back where it all began.” The video cuts between the twins. Times are approximate, and the full set and rep counts are unconfirmed. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Lat pulldown", "start": 367, "end": 429, "notes": "The gym sequence opens at the pulldown station. Both twins take a turn.", "reps": [8], "restSeconds": 0},
+      {"name": "T-bar row", "start": 466, "end": 599, "notes": "Chest-supported, plate-loaded T-bar. The twins alternate at the same station.", "reps": [8], "restSeconds": 0},
+      {"name": "Pull-up", "start": 665, "end": 696, "notes": "Overhand grip on the straight bar.", "reps": [8], "restSeconds": 0},
+      {"name": "Alternating dumbbell curl", "start": 698, "end": 796, "notes": "Standing curls in front of the dumbbell rack.", "reps": [8], "restSeconds": 0},
+      {"name": "Seated cable row", "start": 835, "end": 892, "notes": "Two-handed close-grip rows at the low cable, followed by posing.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
     "id": "calisthenics-family-day-2",
     "creator": "Calisthenics Family",
     "title": "Full body 2",
@@ -500,6 +518,45 @@
       {"name": "Shoulder taps", "start": 290, "end": 320, "seconds": [30], "restSeconds": 20},
       {"name": "Squat twists", "start": 340, "end": 370, "seconds": [30], "restSeconds": 20},
       {"name": "Bicycle crunch", "start": 390, "end": 420, "seconds": [30], "restSeconds": 20}
+    ]
+  },
+  {
+    "id": "alex-eubank",
+    "creator": "Alex Eubank",
+    "title": "Push day · Chest & shoulders",
+    "video": "lGb1EmzWtMw",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=lGb1EmzWtMw&t=30s",
+    "category": "bodybuilding",
+    "published": "2026-12-01",
+    "loggingDefaults": true,
+    "notes": "Eubank coaches two family members through his push workout and joins them on the presses and raises. They rotate between the shoulder stations. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Plate-loaded chest press", "start": 30, "end": 184, "notes": "Eubank demonstrates his own set at 1:30.", "reps": [8], "restSeconds": 0},
+      {"name": "Cable fly", "start": 189, "end": 234, "notes": "Standing, with a forward lean.", "reps": [8], "restSeconds": 0},
+      {"name": "Upright row", "start": 342, "end": 365, "notes": "EZ-bar. Eubank returns to the bar at 8:10.", "reps": [8], "restSeconds": 0},
+      {"name": "Dumbbell front raise", "start": 398, "end": 409, "notes": "Alternating arms. His set resumes at 8:40.", "reps": [8], "restSeconds": 0},
+      {"name": "Dumbbell lateral raise", "start": 410, "end": 428, "notes": "Standing, both arms together.", "reps": [8], "restSeconds": 0},
+      {"name": "Smith machine shoulder press", "start": 429, "end": 594, "notes": "Seated on a steep bench. His own set begins around 9:10.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "urs-kalecinski",
+    "creator": "Urs Kalecinski",
+    "title": "Chest & triceps with Dorian Yates",
+    "video": "AM8LmxT1v6I",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=AM8LmxT1v6I&t=297s",
+    "category": "bodybuilding",
+    "published": "2026-11-29",
+    "loggingDefaults": true,
+    "notes": "Kalecinski’s second training day in Marbella. Dorian Yates coaches three chest movements and two triceps exercises, with hands-on spotting during the hard sets. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Bench press", "start": 297, "end": 492, "notes": "Barbell. Yates spots the heavier sets.", "reps": [8], "restSeconds": 0},
+      {"name": "Plate-loaded chest press", "start": 595, "end": 697, "notes": "The machine press follows the barbell work.", "reps": [8], "restSeconds": 0},
+      {"name": "Pec deck", "start": 746, "end": 927, "notes": "Seated fly with upright handles.", "reps": [8], "restSeconds": 0},
+      {"name": "Cable triceps pushdown", "start": 1148, "end": 1305, "notes": "Straight bar.", "reps": [8], "restSeconds": 0},
+      {"name": "Lying triceps extension", "start": 1347, "end": 1504, "notes": "EZ-bar on a flat bench, with Yates spotting.", "reps": [8], "restSeconds": 0}
     ]
   },
   {
@@ -722,6 +779,23 @@
       {"name": "Hip thrust", "start": 295, "end": 303, "reps": [6, 9], "notes": "6–9 reps, then 9–12 with about 20% less weight.", "restSeconds": 0},
       {"name": "Seated calf raise", "start": 297, "end": 305, "reps": [8, 8, 8], "notes": "3 sets of 8–12.", "restSeconds": 0},
       {"name": "Hanging leg raise", "start": 297, "end": 307, "reps": [8, 8, 8], "notes": "3 sets of 8–12. Bent-knee variation.", "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "james-english",
+    "creator": "James English",
+    "title": "Leg day with Anton Ratushnyi",
+    "video": "ANp8v-7Y16A",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=ANp8v-7Y16A&t=947s",
+    "category": "bodybuilding",
+    "published": "2026-11-19",
+    "loggingDefaults": true,
+    "notes": "English and Ratushnyi alternate sets on three machines in this quad-focused session. The video opens with a house tour. The lifting follows their warm-up. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Leg extension", "start": 947, "end": 1201, "notes": "Seated extensions. English takes his turn around 16:10.", "reps": [8], "restSeconds": 0},
+      {"name": "Single-leg press", "start": 1456, "end": 1601, "notes": "One leg at a time on a plate-loaded press.", "reps": [8], "restSeconds": 0},
+      {"name": "Pendulum squat", "start": 1619, "end": 1967, "notes": "Atlantis squat machine. Both lifters use the same station.", "reps": [8], "restSeconds": 0}
     ]
   },
   {
@@ -1690,6 +1764,124 @@
     ]
   },
   {
+    "id": "kisha-alejandra-1",
+    "creator": "Kisha Alejandra",
+    "title": "Glutes & quads",
+    "video": "eNy1wPK_WPg",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg&t=216s",
+    "category": "bodybuilding",
+    "published": "2026-03-29",
+    "loggingDefaults": true,
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Barbell hip thrust", "start": 216, "end": 253, "notes": "She increases the weight between sets.", "reps": [8], "restSeconds": 0},
+      {"name": "Single-leg Romanian deadlift", "start": 257, "end": 275, "notes": "3 sets of 10–12. Staggered stance.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Leg press", "start": 277, "end": 286, "notes": "Seated machine.", "reps": [8], "restSeconds": 0},
+      {"name": "Cable pull-through", "start": 287, "end": 304, "notes": "3 sets of 10–12.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Leg extension", "start": 306, "end": 315, "notes": "Seated.", "reps": [8], "restSeconds": 0},
+      {"name": "Treadmill walk", "start": 317, "end": 327, "notes": "5–10 minutes.", "seconds": [300], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "kisha-alejandra-2",
+    "creator": "Kisha Alejandra",
+    "title": "Stairs, back & biceps",
+    "video": "eNy1wPK_WPg",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg&t=898s",
+    "category": "bodybuilding",
+    "published": "2026-03-29",
+    "loggingDefaults": true,
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Stair climber", "start": 898, "end": 922, "notes": "15–20 minutes.", "seconds": [900], "restSeconds": 0},
+      {"name": "Dumbbell curl", "start": 936, "end": 944, "notes": "3 sets of 10–12.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Dumbbell hammer curl", "start": 947, "end": 964, "notes": "3 sets of 10–12.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Dumbbell row", "start": 967, "end": 977, "notes": "Bent forward with the dumbbells.", "reps": [8], "restSeconds": 0},
+      {"name": "Machine row", "start": 978, "end": 997, "notes": "3 sets of 12.", "reps": [12, 12, 12], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "kisha-alejandra-3",
+    "creator": "Kisha Alejandra",
+    "title": "Stairs & core",
+    "video": "eNy1wPK_WPg",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg&t=1268s",
+    "category": "bodybuilding",
+    "published": "2026-03-29",
+    "loggingDefaults": true,
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Stair climber", "start": 1268, "end": 1296, "notes": "30 minutes.", "seconds": [1800], "restSeconds": 0},
+      {"name": "Weighted cocoon crunch", "start": 1298, "end": 1316, "notes": "Holding a medicine ball.", "reps": [8], "restSeconds": 0},
+      {"name": "Weighted toe touch crunch", "start": 1318, "end": 1327, "notes": "Holding a medicine ball above the chest.", "reps": [8], "restSeconds": 0},
+      {"name": "Russian twist", "start": 1329, "end": 1345, "notes": "With a medicine ball.", "reps": [8], "restSeconds": 0},
+      {"name": "Plank", "start": 1348, "end": 1355, "notes": "3 one-minute holds.", "seconds": [60, 60, 60], "restSeconds": 0},
+      {"name": "Plank up-down", "start": 1357, "end": 1367, "notes": "Alternating the lead arm.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "kisha-alejandra-4",
+    "creator": "Kisha Alejandra",
+    "title": "Stairs, shoulders & triceps",
+    "video": "eNy1wPK_WPg",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg&t=1727s",
+    "category": "bodybuilding",
+    "published": "2026-03-29",
+    "loggingDefaults": true,
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Stair climber", "start": 1727, "end": 1745, "notes": "15–20 minutes.", "seconds": [900], "restSeconds": 0},
+      {"name": "Dumbbell shoulder press", "start": 1747, "end": 1755, "notes": "Seated.", "reps": [8], "restSeconds": 0},
+      {"name": "Dumbbell lateral raise", "start": 1757, "end": 1765, "notes": "3 sets of 10–12.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Dumbbell overhead triceps extension", "start": 1767, "end": 1775, "notes": "One dumbbell held in both hands.", "reps": [8], "restSeconds": 0},
+      {"name": "Rear delt fly", "start": 1777, "end": 1795, "notes": "Chest supported on an incline bench.", "reps": [8], "restSeconds": 0},
+      {"name": "Cable triceps pushdown", "start": 1797, "end": 1806, "notes": "Straight bar.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "kisha-alejandra-5",
+    "creator": "Kisha Alejandra",
+    "title": "Quads & glutes",
+    "video": "eNy1wPK_WPg",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg&t=1977s",
+    "category": "bodybuilding",
+    "published": "2026-03-29",
+    "loggingDefaults": true,
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Leg press", "start": 1977, "end": 1996, "notes": "4 sets of 12–15. She adds weight between sets.", "reps": [12, 12, 12, 12], "restSeconds": 0},
+      {"name": "Goblet squat", "start": 1998, "end": 2009, "notes": "Dumbbell.", "reps": [8], "restSeconds": 0},
+      {"name": "Dumbbell step-up", "start": 2011, "end": 2035, "notes": "On a bench.", "reps": [8], "restSeconds": 0},
+      {"name": "Cable hip abduction", "start": 2037, "end": 2056, "notes": "3 sets of 12 per leg.", "reps": [12, 12, 12], "restSeconds": 0},
+      {"name": "Leg extension", "start": 2058, "end": 2066, "notes": "Seated machine.", "reps": [8], "restSeconds": 0},
+      {"name": "Treadmill walk", "start": 2068, "end": 2076, "notes": "5–10 minutes.", "seconds": [300], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "kisha-alejandra-6",
+    "creator": "Kisha Alejandra",
+    "title": "Optional stairs & core",
+    "video": "eNy1wPK_WPg",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg&t=2398s",
+    "category": "bodybuilding",
+    "published": "2026-03-29",
+    "loggingDefaults": true,
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Stair climber", "start": 2398, "end": 2417, "seconds": [60], "restSeconds": 0},
+      {"name": "Weighted cocoon crunch", "start": 2418, "end": 2435, "notes": "With a medicine ball.", "reps": [8], "restSeconds": 0},
+      {"name": "Weighted toe touch crunch", "start": 2437, "end": 2445, "notes": "With a medicine ball.", "reps": [8], "restSeconds": 0},
+      {"name": "Russian twist", "start": 2447, "end": 2456, "notes": "With a medicine ball.", "reps": [8], "restSeconds": 0},
+      {"name": "Plank pull-through", "start": 2458, "end": 2467, "notes": "Pass the ball under the body.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
     "id": "eric-janicki-1",
     "creator": "Eric Janicki",
     "title": "Pull",
@@ -1784,6 +1976,26 @@
       {"name": "Lying leg curl", "start": 1021, "end": 1048, "notes": "Pad under the thighs.", "restSeconds": 0, "reps": [8, 8]},
       {"name": "Leg extension", "start": 1048, "end": 1063, "restSeconds": 0, "reps": [8, 8]},
       {"name": "Calf raise", "start": 1063, "end": 1072, "notes": "Five clusters again, or three hard sets.", "restSeconds": 0, "reps": [8, 8, 8]}
+    ]
+  },
+  {
+    "id": "diamond-gym-jesse-james-west",
+    "creator": "Jesse James West",
+    "title": "Diamond Gym · Chest & triceps with Unc",
+    "video": "aSV2zd-qch0",
+    "collection": "Diamond Gym",
+    "source": "https://www.youtube.com/watch?v=aSV2zd-qch0&t=153s",
+    "category": "bodybuilding",
+    "published": "2026-02-15",
+    "loggingDefaults": true,
+    "notes": "Shay “Unc” Fletcher and Haddy Abdel lead Jesse James West through a push day. The opening drills were penalties specific to this visit. The high counts describe the footage. Scale the volume, take breaks and stay hydrated. Log your own counts. The fields start with editable placeholders.",
+    "exercises": [
+      {"name": "Burpee with push-up", "start": 153, "end": 213, "notes": "Unc assigns 200 burpees at the door after Jesse arrives wearing jewelry.", "reps": [8], "restSeconds": 0},
+      {"name": "Hill run", "start": 267, "end": 300, "notes": "Jesse goes outside for five hill runs before the cable work. The edit shows a short section.", "seconds": [30], "restSeconds": 0},
+      {"name": "Cable triceps pushdown", "start": 303, "end": 354, "notes": "Straight-bar pushdowns at the high pulley. The group switches grips and returns to the cable after push-ups.", "reps": [8], "restSeconds": 0},
+      {"name": "Push-up", "start": 421, "end": 443, "notes": "On the wooden board between lifting sets. The baseline here is 35. Unc calls for 45 after an early bench set and 55 after a later set.", "reps": [8], "restSeconds": 0},
+      {"name": "Close-grip bench press", "start": 475, "end": 521, "notes": "Flat barbell bench with a narrow grip and a spotter. The later sets include a grip and foot-position change.", "reps": [8], "restSeconds": 0},
+      {"name": "Barbell curl", "start": 1136, "end": 1194, "notes": "Jesse finishes with a short set of curls using a thick bar after the last push-ups.", "reps": [8], "restSeconds": 0}
     ]
   },
   {
@@ -2016,6 +2228,24 @@
     ]
   },
   {
+    "id": "diamond-gym-ashton-hall",
+    "creator": "Ashton Hall",
+    "title": "Diamond Gym · Back with Unc",
+    "video": "LphyJSzwDz8",
+    "collection": "Diamond Gym",
+    "source": "https://www.youtube.com/watch?v=LphyJSzwDz8&t=78s",
+    "category": "bodybuilding",
+    "published": "2026-01-02",
+    "loggingDefaults": true,
+    "notes": "Ashton Hall trains with Shay “Unc” Fletcher and Haddy Abdel in Maplewood, New Jersey. They return to the wooden push-up board between cable sets before moving to the deadlift platform. Log your own counts. The fields start with editable placeholders.",
+    "exercises": [
+      {"name": "Cable pullover", "start": 78, "end": 101, "notes": "Standing at a high pulley with a short bar. He returns to this station around 5:20.", "reps": [8], "restSeconds": 0},
+      {"name": "Push-up", "start": 105, "end": 119, "notes": "On the board between rounds. Another set appears around 7:20.", "reps": [8], "restSeconds": 0},
+      {"name": "Neutral-grip cable row", "start": 257, "end": 296, "notes": "Reclined on the floor with his feet braced against the cable tower.", "reps": [8], "restSeconds": 0},
+      {"name": "Barbell deadlift", "start": 497, "end": 544, "notes": "Conventional stance. The group takes turns and adds weight across rounds.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
     "id": "merijn-schoeber-1",
     "creator": "Merijn Schoeber",
     "title": "Full body A",
@@ -2077,6 +2307,26 @@
       {"name": "Machine row", "reps": [10, 10], "restSeconds": 90, "start": 46, "end": 53},
       {"name": "EZ-bar preacher curl", "reps": [10, 10], "restSeconds": 75, "start": 52, "end": 59},
       {"name": "Triceps pushdown", "reps": [10, 10], "restSeconds": 75, "start": 52, "end": 59}
+    ]
+  },
+  {
+    "id": "vaughn-walker",
+    "creator": "Vaughn Walker",
+    "title": "Chest & back · Dialed",
+    "video": "RYAfn-9qNn8",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=RYAfn-9qNn8&t=279s",
+    "category": "bodybuilding",
+    "published": "2025-11-13",
+    "loggingDefaults": true,
+    "notes": "Episode 4 of Walker’s Dialed series. After the opening discussion, he trains chest first and then back. Posing follows the final row. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Pec deck", "start": 279, "end": 337, "notes": "Seated machine fly.", "reps": [8], "restSeconds": 0},
+      {"name": "Incline bench press", "start": 477, "end": 518, "notes": "Barbell with a spotter.", "reps": [8], "restSeconds": 0},
+      {"name": "Machine chest press", "start": 687, "end": 839, "notes": "Seated with a diagonal pressing path.", "reps": [8], "restSeconds": 0},
+      {"name": "Cable pullover", "start": 896, "end": 940, "notes": "Bent forward at the high cable.", "reps": [8], "restSeconds": 0},
+      {"name": "Chest-supported machine row", "start": 947, "end": 1085, "notes": "Seated at a plate-loaded machine.", "reps": [8], "restSeconds": 0},
+      {"name": "T-bar row", "start": 1145, "end": 1229, "notes": "Standing with his chest braced on an angled pad.", "reps": [8], "restSeconds": 0}
     ]
   },
   {
@@ -2260,6 +2510,24 @@
     ]
   },
   {
+    "id": "diamond-gym-will-tennyson",
+    "creator": "Will Tennyson",
+    "title": "Diamond Gym · Legs with Unc",
+    "video": "2HF7iS7M7Ls",
+    "collection": "Diamond Gym",
+    "source": "https://www.youtube.com/watch?v=2HF7iS7M7Ls&t=472s",
+    "category": "bodybuilding",
+    "published": "2025-08-31",
+    "loggingDefaults": true,
+    "notes": "Shay “Unc” Fletcher and Haddy Abdel lead Will Tennyson’s session in Maplewood, New Jersey. Unc calls the reps as they go. Push-ups recur between sets, then leg presses and squats alternate for several rounds. The counts describe this visit. Adjust the workload and rest as needed. Log your own counts. The fields start with editable placeholders.",
+    "exercises": [
+      {"name": "Cable pullover", "start": 472, "end": 612, "notes": "Standing rope pullovers at the high pulley. The opening targets are 100 reps, then 50.", "reps": [8], "restSeconds": 0},
+      {"name": "Push-up", "start": 849, "end": 874, "notes": "Wooden push-up board. Unc calls for at least 15 after each lifting set. This clip shows the board during the leg work.", "reps": [8], "restSeconds": 0},
+      {"name": "45 degree leg press", "start": 657, "end": 709, "notes": "The first leg station. They add plates over repeated rounds and return to the press after squats. The last press block starts around 27:40.", "reps": [8], "restSeconds": 0},
+      {"name": "Barbell back squat", "start": 707, "end": 777, "notes": "The bar has chains on each end. Will alternates these squats with the sled press and the push-ups. His last squat set appears around 28:40.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
     "id": "quinton-pulliam-1",
     "creator": "Quinton Pulliam",
     "title": "Legs · Hamstrings",
@@ -2404,6 +2672,45 @@
       {"name": "Deficit Pendlay row", "reps": [8, 8, 8], "restSeconds": 120, "start": 556, "end": 603},
       {"name": "Overhead cable triceps extension", "reps": [12, 12], "restSeconds": 75, "start": 657, "end": 705},
       {"name": "Bayesian cable curl", "reps": [12, 12], "restSeconds": 75, "start": 706, "end": 756}
+    ]
+  },
+  {
+    "id": "ashton-hall-morning",
+    "creator": "Ashton Hall",
+    "title": "Morning routine · Training highlights",
+    "video": "ec2NkaG9mnA",
+    "source": "https://www.youtube.com/watch?v=ec2NkaG9mnA&t=71s",
+    "category": "bodybuilding",
+    "published": "2025-04-27",
+    "loggingDefaults": true,
+    "notes": "The exercise highlights from Hall’s 3:50 a.m. routine. His video cuts quickly between movements and gives no full set list or treadmill duration. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Push-up", "start": 71, "end": 82, "notes": "Balcony push-ups before leaving for the gym.", "reps": [8], "restSeconds": 0},
+      {"name": "Treadmill run", "start": 248, "end": 264, "notes": "The treadmill segment is shown in short cuts. Enter your actual time.", "seconds": [60], "restSeconds": 0},
+      {"name": "Dumbbell lateral raise", "start": 265, "end": 273, "notes": "Standing dumbbell raises.", "reps": [8], "restSeconds": 0},
+      {"name": "Pull-up", "start": 282, "end": 289, "notes": "Overhand grip at the pull-up bar.", "reps": [8], "restSeconds": 0},
+      {"name": "Reverse pec deck", "start": 312, "end": 319, "notes": "Seated facing the machine for rear delts.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "will-tennyson-upper",
+    "creator": "Will Tennyson",
+    "title": "Upper body · 200-day transformation",
+    "video": "ZpbSZ3FtKXE",
+    "source": "https://www.youtube.com/watch?v=ZpbSZ3FtKXE&t=710s",
+    "category": "bodybuilding",
+    "published": "2025-04-20",
+    "loggingDefaults": true,
+    "notes": "Tennyson’s filmed upper-body workout during his 200-day transformation. He trains chest, back and biceps in order. Times are approximate, and the video edit leaves full working-set counts unconfirmed. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Incline dumbbell press", "start": 710, "end": 834, "notes": "Low incline. He starts with lighter dumbbells and works up to a heavier pair.", "reps": [8], "restSeconds": 0},
+      {"name": "Plate-loaded chest press", "start": 836, "end": 928, "notes": "Seated on a converging press with independent handles.", "reps": [8], "restSeconds": 0},
+      {"name": "Pec deck", "start": 936, "end": 966, "notes": "He uses the upright handles of the chest fly machine.", "reps": [8], "restSeconds": 0},
+      {"name": "Chest supported dumbbell row", "start": 996, "end": 1079, "notes": "Both arms together with his chest against an incline bench.", "reps": [8], "restSeconds": 0},
+      {"name": "Lat pulldown", "start": 1104, "end": 1159, "notes": "Two-handed cable pulldown with a short angled attachment.", "reps": [8], "restSeconds": 0},
+      {"name": "Seated cable row", "start": 1166, "end": 1226, "notes": "He uses a wide overhand grip on a straight bar.", "reps": [8], "restSeconds": 0},
+      {"name": "EZ-bar spider curl", "start": 1227, "end": 1246, "notes": "Chest braced on the pad with his upper arms hanging down. Another view appears at 22:50.", "reps": [8], "restSeconds": 0},
+      {"name": "Alternating dumbbell curl", "start": 1247, "end": 1289, "notes": "Standing curls. He turns the palms up as he lifts.", "reps": [8], "restSeconds": 0}
     ]
   },
   {
@@ -2811,6 +3118,81 @@
     ]
   },
   {
+    "id": "leanbeefpatty-2024-1",
+    "creator": "LeanBeefPatty",
+    "title": "Legs · Squat & deadlift",
+    "video": "nO2vsC1aM78",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=nO2vsC1aM78&t=83s",
+    "category": "bodybuilding",
+    "published": "2024-10-27",
+    "loggingDefaults": true,
+    "notes": "Patty shows six days in this October 2024 training block. She rests on days four and six. The exercise notes include the targets shown on screen. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Barbell back squat", "start": 83, "end": 118, "notes": "Belted back squats in the rack.", "reps": [8], "restSeconds": 0},
+      {"name": "Barbell deadlift", "start": 119, "end": 134, "notes": "She switches to the platform after squats.", "reps": [8], "restSeconds": 0},
+      {"name": "Machine hip thrust", "start": 134, "end": 153, "notes": "3 sets of 10–12 with a belt across the hips.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Seated leg curl", "start": 153, "end": 171, "notes": "3 sets of 12–15.", "reps": [12, 12, 12], "restSeconds": 0},
+      {"name": "Standing calf raise", "start": 181, "end": 200, "notes": "Uses the raised edge at the cable station.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "leanbeefpatty-2024-2",
+    "creator": "LeanBeefPatty",
+    "title": "Back & biceps",
+    "video": "nO2vsC1aM78",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=nO2vsC1aM78&t=229s",
+    "category": "bodybuilding",
+    "published": "2024-10-27",
+    "loggingDefaults": true,
+    "notes": "Patty shows six days in this October 2024 training block. She rests on days four and six. The exercise notes include the targets shown on screen. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Cable rear delt fly", "start": 229, "end": 266, "notes": "3 sets of 10–12 per side.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Standing single-arm cable row", "start": 266, "end": 289, "notes": "3 sets of 10–12 per side from a high pulley.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Lat pulldown", "start": 289, "end": 313, "notes": "3 sets of 10–12 with a wide grip.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Incline dumbbell curl", "start": 313, "end": 329, "notes": "3 sets of 10.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Zottman curl", "start": 329, "end": 342, "notes": "3 sets of 10.", "reps": [10, 10, 10], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "leanbeefpatty-2024-3",
+    "creator": "LeanBeefPatty",
+    "title": "Legs · Split squat & hinge",
+    "video": "nO2vsC1aM78",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=nO2vsC1aM78&t=368s",
+    "category": "bodybuilding",
+    "published": "2024-10-27",
+    "loggingDefaults": true,
+    "notes": "Patty shows six days in this October 2024 training block. She rests on days four and six. The exercise notes include the targets shown on screen. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Barbell back squat", "start": 368, "end": 385, "notes": "She starts in the rack before switching to dumbbells.", "reps": [8], "restSeconds": 0},
+      {"name": "Dumbbell stiff-legged deadlift", "start": 405, "end": 432, "notes": "3 sets of 12.", "reps": [12, 12, 12], "restSeconds": 0},
+      {"name": "Dumbbell deficit split squat", "start": 437, "end": 483, "notes": "2 sets of 15 per side with each foot on a separate platform.", "reps": [15, 15], "restSeconds": 0},
+      {"name": "Goblet squat", "start": 493, "end": 521, "notes": "Heels elevated. She lists three sets of roughly 15 with partial reps.", "reps": [15, 15, 15], "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "leanbeefpatty-2024-5",
+    "creator": "LeanBeefPatty",
+    "title": "Push",
+    "video": "nO2vsC1aM78",
+    "collection": "YoungLA",
+    "source": "https://www.youtube.com/watch?v=nO2vsC1aM78&t=563s",
+    "category": "bodybuilding",
+    "published": "2024-10-27",
+    "loggingDefaults": true,
+    "notes": "Patty shows six days in this October 2024 training block. She rests on days four and six. The exercise notes include the targets shown on screen. Times are approximate. Unspecified counts are editable placeholders.",
+    "exercises": [
+      {"name": "Cable chest fly", "start": 563, "end": 578, "notes": "3 sets of 12–15.", "reps": [12, 12, 12], "restSeconds": 0},
+      {"name": "Dumbbell shoulder press", "start": 578, "end": 590, "notes": "3 sets of 8–10 seated.", "reps": [8, 8, 8], "restSeconds": 0},
+      {"name": "Dumbbell lateral raise", "start": 592, "end": 604, "notes": "3 sets of 10–12. She also mentions 15 or reaching failure.", "reps": [10, 10, 10], "restSeconds": 0},
+      {"name": "Single arm triceps pushdown", "start": 605, "end": 618, "notes": "One arm at the high cable.", "reps": [8], "restSeconds": 0},
+      {"name": "Push-up", "start": 618, "end": 638, "notes": "Floor push-ups finish the session.", "reps": [8], "restSeconds": 0}
+    ]
+  },
+  {
     "id": "bumstead-chest-shoulders",
     "creator": "Chris Bumstead",
     "title": "Chest & shoulders",
@@ -2983,6 +3365,81 @@
       {"name": "Triceps pushdown", "reps": [8, 8, 8], "restSeconds": 0, "start": 585, "end": 612, "notes": "Superset · 1 of 2. Squeeze half."},
       {"name": "Overhead triceps extension", "reps": [8, 8, 8], "restSeconds": 75, "start": 607, "end": 652, "notes": "Superset · 2 of 2. Stretched half."},
       {"name": "Cross-body triceps extension", "reps": [10, 10], "restSeconds": 60, "start": 655, "end": 689, "notes": "10–12 reps per side"}
+    ]
+  },
+  {
+    "id": "will-tennyson-upper-lower-1",
+    "creator": "Will Tennyson",
+    "title": "Upper 1",
+    "video": "zi36FsaPsBY",
+    "source": "https://www.youtube.com/watch?v=zi36FsaPsBY&t=327s",
+    "category": "bodybuilding",
+    "published": "2022-03-10",
+    "loggingDefaults": true,
+    "notes": "Tennyson lists all four workouts in the original video description and films Upper 1. He pairs the D exercises and the E exercises on both lower days. The rest day placement is suggested. Ranges start at the low end in the log.",
+    "exercises": [
+      {"name": "Incline bench press", "reps": [6, 6], "notes": "2–3 top sets of 6–8 reps.", "start": 327, "end": 369, "restSeconds": 0},
+      {"name": "T-bar row", "reps": [10, 10], "notes": "2–3 top sets of 10–12 reps. He uses a landmine setup.", "start": 378, "end": 395, "restSeconds": 0},
+      {"name": "Dumbbell shoulder press", "reps": [10, 10], "notes": "Standing. 2–3 top sets of 10–12 reps.", "start": 396, "end": 407, "restSeconds": 0},
+      {"name": "Lat pulldown", "reps": [12, 10, 8], "notes": "Three sets of 12–15, 10–12 and 8–10 reps.", "start": 467, "end": 476, "restSeconds": 0},
+      {"name": "Cable chest fly", "reps": [12, 10, 8], "notes": "Three sets of 12–15, 10–12 and 8–10 reps.", "start": 477, "end": 485, "restSeconds": 0},
+      {"name": "Machine lateral raise", "reps": [12, 12, 12], "notes": "3 × 12–15 reps. Optional drop set.", "start": 486, "end": 496, "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "will-tennyson-upper-lower-2",
+    "creator": "Will Tennyson",
+    "title": "Lower 1 & arms",
+    "source": "https://www.youtube.com/watch?v=zi36FsaPsBY#day-2",
+    "category": "bodybuilding",
+    "published": "2022-03-10",
+    "loggingDefaults": true,
+    "notes": "Tennyson lists all four workouts in the original video description and films Upper 1. He pairs the D exercises and the E exercises on both lower days. The rest day placement is suggested. This day comes from the written program in the video description. Ranges start at the low end in the log.",
+    "exercises": [
+      {"name": "Hack squat", "reps": [8, 8], "notes": "2–3 top sets of 8–10 reps.", "restSeconds": 0},
+      {"name": "Leg press", "reps": [10, 10], "notes": "2–3 top sets of 10–12 reps.", "restSeconds": 0},
+      {"name": "Seated leg curl", "reps": [12, 12, 12], "notes": "3 × 12–15 reps.", "restSeconds": 0},
+      {"name": "Cable curl", "reps": [10, 10, 10], "notes": "D1 · 3 × 10–12 reps.", "restSeconds": 0},
+      {"name": "Overhead triceps extension", "reps": [10, 10, 10], "notes": "D2 · Rope attachment. 3 × 10–12 reps.", "restSeconds": 0},
+      {"name": "Seated hammer curl", "reps": [10, 10, 10], "notes": "E1 · 3 × 10–12 reps.", "restSeconds": 0},
+      {"name": "Triceps pushdown", "reps": [12, 12, 12], "notes": "E2 · 3 × 12–15 reps.", "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "will-tennyson-upper-lower-4",
+    "creator": "Will Tennyson",
+    "title": "Upper 2",
+    "source": "https://www.youtube.com/watch?v=zi36FsaPsBY#day-4",
+    "category": "bodybuilding",
+    "published": "2022-03-10",
+    "loggingDefaults": true,
+    "notes": "Tennyson lists all four workouts in the original video description and films Upper 1. He pairs the D exercises and the E exercises on both lower days. The rest day placement is suggested. This day comes from the written program in the video description. Ranges start at the low end in the log.",
+    "exercises": [
+      {"name": "Smith machine bench press", "reps": [10, 10], "notes": "Flat bench. 2–3 top sets of 10–12 reps.", "restSeconds": 0},
+      {"name": "Chest-supported machine row", "reps": [10, 10], "notes": "2–3 top sets of 10–12 reps. He specifies chest support and leaves equipment open.", "restSeconds": 0},
+      {"name": "Seated Arnold press", "reps": [10, 10], "notes": "Dumbbells. 2–3 top sets of 10–12 reps.", "restSeconds": 0},
+      {"name": "Neutral-grip lat pulldown", "reps": [10, 10, 10], "notes": "3 × 10–12 reps. Optional drop set.", "restSeconds": 0},
+      {"name": "Incline dumbbell press", "reps": [10, 10], "notes": "2–3 top sets of 10–12 reps.", "restSeconds": 0},
+      {"name": "Cable lateral raise", "reps": [15, 15, 15], "notes": "Both arms together. 3 × 15–20 reps.", "restSeconds": 0}
+    ]
+  },
+  {
+    "id": "will-tennyson-upper-lower-5",
+    "creator": "Will Tennyson",
+    "title": "Lower 2 & arms",
+    "source": "https://www.youtube.com/watch?v=zi36FsaPsBY#day-5",
+    "category": "bodybuilding",
+    "published": "2022-03-10",
+    "loggingDefaults": true,
+    "notes": "Tennyson lists all four workouts in the original video description and films Upper 1. He pairs the D exercises and the E exercises on both lower days. The rest day placement is suggested. This day comes from the written program in the video description. Ranges start at the low end in the log.",
+    "exercises": [
+      {"name": "Belt squat", "reps": [12, 12], "notes": "2–3 top sets of 12–15 reps.", "restSeconds": 0},
+      {"name": "Dumbbell split squat", "reps": [10, 10], "notes": "2–3 top sets of 10–12 reps. He slows the lowering phase.", "restSeconds": 0},
+      {"name": "Leg extension", "reps": [12, 12, 12], "notes": "3 × 12–15 reps.", "restSeconds": 0},
+      {"name": "Seated dumbbell curl", "reps": [10, 10, 10], "notes": "D1 · 3 × 10–12 reps.", "restSeconds": 0},
+      {"name": "Dumbbell Romanian deadlift", "reps": [10, 10, 10], "notes": "D2 · 3 × 10–12 reps.", "restSeconds": 0},
+      {"name": "Overhead triceps extension", "reps": [12, 12, 12], "notes": "E1 · Dumbbell. 3 × 12–15 reps.", "restSeconds": 0},
+      {"name": "Calf raise", "reps": [1, 1, 1], "notes": "E2 · Three sets to failure, standing or seated. Enter completed reps.", "restSeconds": 0}
     ]
   },
   {

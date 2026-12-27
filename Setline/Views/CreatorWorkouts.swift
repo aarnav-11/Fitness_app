@@ -11,6 +11,21 @@ struct CreatorWorkouts: View {
         return TrainingSplit.all.first { $0.days.contains(preset.id) }
     }
 
+    private var categoryPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                ForEach(CreatorPreset.categories, id: \.self) { item in
+                    Button { category = item } label: {
+                        Text(item).font(.subheadline.weight(.medium))
+                            .foregroundStyle(category == item ? Color.black : .white)
+                            .padding(.horizontal, 13).frame(height: 36)
+                            .background(category == item ? Color.lime : .panel, in: Capsule())
+                    }.accessibilityAddTraits(category == item ? .isSelected : [])
+                }
+            }
+        }
+    }
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
@@ -18,9 +33,8 @@ struct CreatorWorkouts: View {
                     Text("Latest").tag(false)
                     Text("Training splits").tag(true)
                 }.pickerStyle(.segmented)
-                if showSplits {
-                    let filtered = TrainingSplit.all.filter { $0.matches(query) }
-                    if filtered.isEmpty { ContentUnavailableView.search(text: query) }
+                let filtered = showSplits ? TrainingSplit.all.filter { $0.matches(query) } : []
+                if !filtered.isEmpty {
                     ForEach(filtered) { split in
                         NavigationLink { SplitDetail(split: split) } label: {
                             VStack(alignment: .leading, spacing: 9) {
@@ -42,21 +56,14 @@ struct CreatorWorkouts: View {
                     }
                 } else {
                     let results = CreatorPreset.all.filter {
-                        guard $0.published != nil, category == "All" || $0.category == category.lowercased() else { return false }
+                        guard $0.published != nil, showSplits || $0.matchesCategory(category) else { return false }
                         if let split = featuredSplit($0) { return split.days.first(where: { $0 != "Rest" }) == $0.id }
                         return $0.matches(query)
                     }
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 7) {
-                            ForEach(CreatorPreset.categories, id: \.self) { item in
-                                Button { category = item } label: {
-                                    Text(item).font(.subheadline.weight(.medium))
-                                        .foregroundStyle(category == item ? Color.black : .white)
-                                        .padding(.horizontal, 13).frame(height: 36)
-                                        .background(category == item ? Color.lime : .panel, in: Capsule())
-                                }.accessibilityAddTraits(category == item ? .isSelected : [])
-                            }
-                        }
+                    if showSplits {
+                        if !results.isEmpty { Hint(text: "Individual workouts") }
+                    } else {
+                        categoryPicker
                     }
                     if results.isEmpty { ContentUnavailableView.search(text: query) }
                     ForEach(results) { preset in

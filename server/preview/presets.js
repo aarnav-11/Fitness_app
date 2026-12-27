@@ -10,18 +10,23 @@ export function muscleTargets(names, rules) {
   return { primary: [...primary], support: [...support].filter(group => !primary.has(group)) };
 }
 
+function creatorQuery(query) {
+  return query.trim().toLowerCase().replace(/['’]s\b/g, '').replace('terenician','tennyson').replace('trent twins','tren twins');
+}
+
 export function matchesSplit(split, query, workouts = []) {
   const alias = split.creator === 'Chris Bumstead' ? 'cbum' : '';
   const text = [split.creator, split.published, alias, split.title, split.id, ...workouts, 'training splits'].join(' ').toLowerCase();
-  return query.trim().toLowerCase().replace(/['’]s\b/g, '').split(/\s+/).every(word => text.includes(word));
+  return creatorQuery(query).split(/\s+/).every(word => text.includes(word));
 }
 
 export function matchesPreset(preset, query, targets = []) {
   const alias = preset.creator === 'Chris Bumstead' ? 'CBum' : '';
-  const text = [preset.creator, alias, preset.title, preset.category, preset.id, 'day workout', ...targets,
+  const text = [preset.creator, alias, preset.collection, preset.title, preset.category, preset.id, 'day workout', ...targets,
     ...preset.exercises.map(x => x.name)].join(' ').toLowerCase().replaceAll('-', ' ');
-  const words = query.trim().toLowerCase().replace(/['’]s\b/g, '').split(/[\s-]+/);
+  const words = creatorQuery(query).split(/[\s-]+/);
   return words.every(word => {
+    if (word === 'unc') return preset.collection === 'Diamond Gym';
     if (word === 'a' || word === 'b') return preset.title.toLowerCase().endsWith(' ' + word);
     if (alias && ['push', 'pull', 'legs'].includes(word) && !words.includes('up')) return preset.id === 'bumstead-' + word;
     return text.includes(word);

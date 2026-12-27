@@ -78,9 +78,9 @@ final class ModelTests: XCTestCase {
     }
 
     func testCreatorLibraryAndExerciseVideos() throws {
-        XCTAssertEqual(CreatorPreset.all.count, 244)
-        XCTAssertEqual(CreatorPreset.creators.count, 60)
-        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 1498)
+        XCTAssertEqual(CreatorPreset.all.count, 268)
+        XCTAssertEqual(CreatorPreset.creators.count, 69)
+        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 1629)
         XCTAssertEqual(CreatorPreset.all.filter { $0.matches("CBum   Pull") }.map(\.id), ["bumstead-pull"])
         XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Chris Bumstead's push day") }.map(\.id), ["bumstead-push"])
         XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Jeff Nippard Pull B") }.map(\.id), ["nippard-pull-b"])
@@ -94,7 +94,13 @@ final class ModelTests: XCTestCase {
                 XCTAssertFalse(MuscleTargets([exercise.name]).primary.isEmpty)
                 XCTAssertTrue(exercise.sets.allSatisfy { $0.kg == 0 && ($0.seconds ?? $0.reps) > 0 })
                 guard let video = preset.video else {
-                    XCTAssertEqual(URL(string: preset.sourceURL)?.host, "www.boostcamp.app")
+                    let source = try XCTUnwrap(URL(string: preset.sourceURL))
+                    if preset.id.hasPrefix("will-tennyson-upper-lower-") {
+                        XCTAssertEqual(ExerciseDemo.source(source, name: preset.title)?.video, "zi36FsaPsBY")
+                        XCTAssertNotNil(source.fragment)
+                    } else {
+                        XCTAssertEqual(source.host, "www.boostcamp.app")
+                    }
                     XCTAssertNil(preset.demo(for: exercise.name))
                     continue
                 }
@@ -161,6 +167,19 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(bulk.plans(starting: start, existing: plans).isEmpty)
         XCTAssertTrue(MuscleTargets(["Rower"]).primary.contains("Quads"))
         XCTAssertTrue(MuscleTargets(["Diamond push-up"]).support.contains("Chest"))
+    }
+
+    func testGymCollectionsAndDocumentedPrograms() throws {
+        let gym = CreatorPreset.all.filter { $0.matchesCategory("Diamond Gym") }
+        XCTAssertEqual(gym.map(\.creator), ["Jesse James West", "Ashton Hall", "Will Tennyson"])
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Unc") }.map(\.id), gym.map(\.id))
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Trent Twins") }.map(\.creator), ["The Tren Twins"])
+        XCTAssertEqual(Set(CreatorPreset.all.filter { $0.matchesCategory("YoungLA") }.map(\.creator)).count, 6)
+        let will = try XCTUnwrap(TrainingSplit.all.first { $0.matches("Will Terenician") })
+        XCTAssertEqual(will.plans(starting: Date()).map { $0.exercises.count }, [6, 7, 6, 7])
+        let patty = try XCTUnwrap(TrainingSplit.all.first { $0.matches("Lean Beef Patty") })
+        XCTAssertEqual(patty.plans(starting: Date()).map { $0.exercises.count }, [5, 5, 4, 5])
+        XCTAssertTrue(patty.matches("YoungLA"))
     }
 
     func testSharedSourcesKeepEachTrainingDayAndReuseOnlyRepeatedSessions() throws {

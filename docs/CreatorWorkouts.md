@@ -1,6 +1,6 @@
 # Creator workouts
 
-Browse 244 sessions from 60 creators. The [split catalog](../server/preview/splits.json) gives the original source for every schedule. The tables below document selected videos.
+Browse 268 sessions from 69 creators. The [split catalog](../server/preview/splits.json) gives the original source for every schedule. The tables below document selected videos.
 
 [Bodybuilding (27)](#bodybuilding) · [Calisthenics (6)](#calisthenics) · [Cardio (4)](#cardio) · [Abs (3)](#abs)
 
@@ -8,14 +8,21 @@ In **Workouts → Routines → Creator workouts**, choose **Latest** and filter 
 
 Start a workout or save an editable copy. A single video can cover several days. Each day keeps its own source link when saved. Adjust the sets, reps, interval lengths and rest times. Setline supplies starting values where the creator gives a range or leaves a count open. Weights start blank. The iPhone can log offline. Video playback needs internet access.
 
+**Diamond Gym** collects three separate visits with Shay “Unc” Fletcher. [Will Tennyson](https://www.youtube.com/watch?v=2HF7iS7M7Ls) trains legs, [Jesse James West](https://www.youtube.com/watch?v=aSV2zd-qch0) trains chest and triceps, and [Ashton Hall](https://www.youtube.com/watch?v=LphyJSzwDz8) trains back. The high counts in the footage describe each visit. Logging fields start with editable placeholders.
+
+**YoungLA** groups workouts from creators who linked YoungLA in those uploads. The label refers to the video’s publication date. Video timestamps are approximate, especially in short montages.
+
 ## Training splits
 
-Choose **Training splits** for 56 schedules. New video splits include 21 uploads from 2026 and eight from 2025. A creator may show a personal routine, teach a sample plan or present the exercise list on screen. The 21 written **Week 1** schedules cover the first week of public coach programs on Boostcamp. Suggested rest dates are labeled in the notes.
+Choose **Training splits** for 59 schedules. Search for a creator to see their programs. If no schedule matches, the app shows individual workouts. A creator may show a personal routine, teach a sample plan or present the exercise list on screen. The 21 written **Week 1** schedules cover the first week of public coach programs on Boostcamp. Suggested rest dates are labeled in the notes.
 
 Linked days open matching presets. **Rest** leaves a day free. Other unlinked days show the creator’s schedule without a preset. For schedules with all listed training days linked, select **First day → Schedule these days**. This adds one pass through the listed days. For partial schedules, save and schedule the linked sessions individually.
 
 | Schedule and source | Days in order | Coverage |
 | --- | --- | --- |
+| [Kisha Alejandra · 2026](https://www.youtube.com/watch?v=eNy1wPK_WPg) | Lower → Pull → Core → Shoulders and triceps → Lower → Cardio and core → Rest | Includes the optional Saturday session. |
+| [LeanBeefPatty · 2024](https://www.youtube.com/watch?v=nO2vsC1aM78) | Legs → Back and biceps → Legs → Rest → Push → Rest | All six days in the video. |
+| [Will Tennyson · 2022](https://www.youtube.com/watch?v=zi36FsaPsBY) | Upper 1 → Lower 1 → Rest → Upper 2 → Lower 2 → Rest → Rest | Upper 1 is filmed. The original description supplies the other workouts. Rest day placement is suggested. |
 | [Chris Bumstead · Olympia prep · 2020](https://www.youtube.com/watch?v=yFdbirlDYsY&t=911s) | Chest & triceps → Quads & calves → Back & biceps → Rest → Shoulders & upper chest → Hamstrings & lats → Arms → Rest | All six prep sessions from November and December 2020. |
 | [Jeff Nippard · Transformation · 2025](https://www.youtube.com/watch?v=PiYSbR2B85w&t=257s) | [Upper](https://www.youtube.com/watch?v=928aRhhPP8I) → [Lower](https://www.youtube.com/watch?v=hRZ5MM6gmlE) → Rest → Push → Pull → Legs | Upper and lower are available. Nippard describes Monday through Saturday and leaves Sunday unspecified. |
 | [Jeff Nippard · Push, pull, legs · 2023](https://jeffnippard.com/products/the-ultimate-push-pull-legs-system) | [Push A](https://www.youtube.com/watch?v=c3pbe3qzatQ) → [Pull A](https://www.youtube.com/watch?v=spKGN0XzErU) → [Legs A](https://www.youtube.com/watch?v=H6mRkx1x77k) → [Push B](https://www.youtube.com/watch?v=b6ouj88iBZs) → [Pull B](https://www.youtube.com/watch?v=DXL18E7QRbk) → [Legs B](https://www.youtube.com/watch?v=8zWDuWKdBZU) → Rest | All six workouts plus a rest day. |

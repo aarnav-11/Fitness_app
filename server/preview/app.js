@@ -647,7 +647,7 @@ async function saveEntry(){
 
 let libraryQuery='', libraryTop=0, category='All', splitMode=false, splits=[], atlas;
 const mappedMuscles=names=>muscleTargets(names,atlas.rules);
-const categories=['All','Bodybuilding','Calisthenics','Cardio','Abs'];
+const categories=['All','Diamond Gym','YoungLA','Bodybuilding','Calisthenics','Cardio','Abs'];
 function diagram(m){
   const tint=name=>m.primary.includes(name)?'var(--accent)':m.support.includes(name)?'var(--assist)':'#525252';
   return `<svg class="anatomy" viewBox="0 0 270 298" aria-hidden="true">${['front','back'].map((face,i)=>{
@@ -725,11 +725,15 @@ function library(back=false){
 const splitByline = s => esc(s.creator)+(s.published?' · '+esc(s.published):'');
 function filterLibrary(q){
   libraryQuery=q;
-  const matches=splitMode?splits.filter(s=>matchesSplit(s,q,s.days.map(day=>byId(day)?.info?.title||day))).map(s=>{
+  const cycles=splitMode?splits.filter(s=>matchesSplit(s,q,s.days.map(day=>{
+    const info=byId(day)?.info;
+    return info?[info.title,info.collection].join(' '):day;
+  }))):[];
+  const matches=cycles.length?cycles.map(s=>{
     const bars=s.days.map(d=>`<i class="${d==='Rest'?'off':''}"></i>`).join('');
     const names=s.days.map(day=>byId(day)?.info?.title||day).map(esc).join(' · ');
     return button('split:'+s.id,`<p>${splitByline(s)}</p><div class="between"><h3>${esc(s.title)}</h3>${arrow}</div><div class="cycle">${bars}</div><p>${names}</p>`,'card split-card');
-  }):creatorPlans.filter(p=>p.info.published&&(category==='All'||p.info.category===category.toLowerCase())&&matchesPreset(p.info,q,p.targets.primary)).map(p=>{
+  }):creatorPlans.filter(p=>p.info.published&&(splitMode||category==='All'||category===p.info.collection||p.info.category===category.toLowerCase())&&matchesPreset(p.info,q,p.targets.primary)).map(p=>{
     const {creator,title,published,exercises}=p.info;
     if(!q.trim()&&p.info.source){
       const split=splits.find(s=>s.days.includes(p.id));
@@ -738,6 +742,7 @@ function filterLibrary(q){
     }
     return button('detail:'+p.id,diagram(p.targets)+`<div class="grow"><p>${esc(creator)}</p><h3>${esc(title)}</h3><small>${published} · ${exercises.length} exercises</small></div>`+arrow,'card row creator-session');
   });
+  if(splitMode&&!cycles.length&&matches.length)matches.unshift('<p>Individual workouts</p>');
   $('#creator-list').innerHTML=matches.join('')||'<p>No matches. Try a different search.</p>';
 }
 function trainingSource(url,title,splitID=''){

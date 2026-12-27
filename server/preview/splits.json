@@ -312,6 +312,23 @@
     "published": "2026-04-26"
   },
   {
+    "id": "kisha-alejandra",
+    "creator": "Kisha Alejandra",
+    "title": "Lower, upper & core · Filmed week",
+    "days": [
+      "kisha-alejandra-1",
+      "kisha-alejandra-2",
+      "kisha-alejandra-3",
+      "kisha-alejandra-4",
+      "kisha-alejandra-5",
+      "kisha-alejandra-6",
+      "Rest"
+    ],
+    "source": "https://www.youtube.com/watch?v=eNy1wPK_WPg",
+    "notes": "Alejandra shows five regular days and an optional Saturday cardio and core session, included here as filmed. Sunday is left open. This follows the visible exercises in her short montages. Warm-ups appear at 2:50, 15:30, 28:30 and 32:20.",
+    "published": "2026-03-29"
+  },
+  {
     "id": "eric-janicki",
     "creator": "Eric Janicki",
     "title": "Five-day split · 2026",
@@ -563,6 +580,22 @@
     "published": "2025-01-05"
   },
   {
+    "id": "leanbeefpatty-2024",
+    "creator": "LeanBeefPatty",
+    "title": "Two leg days, pull & push · 2024",
+    "days": [
+      "leanbeefpatty-2024-1",
+      "leanbeefpatty-2024-2",
+      "leanbeefpatty-2024-3",
+      "Rest",
+      "leanbeefpatty-2024-5",
+      "Rest"
+    ],
+    "source": "https://www.youtube.com/watch?v=nO2vsC1aM78",
+    "notes": "Patty shows six days in this October 2024 training block. She rests on days four and six. The exercise notes include the targets shown on screen.",
+    "published": "2024-10-27"
+  },
+  {
     "id": "nippard-ppl",
     "creator": "Jeff Nippard",
     "title": "Push, pull, legs · 2023",
@@ -577,6 +610,23 @@
     ],
     "source": "https://jeffnippard.com/products/the-ultimate-push-pull-legs-system",
     "notes": "Six sessions from the public series in the order of Nippard’s six-day split. The seventh day stays free."
+  },
+  {
+    "id": "will-tennyson-upper-lower",
+    "creator": "Will Tennyson",
+    "title": "Upper / lower · March 2022",
+    "days": [
+      "will-tennyson-upper-lower-1",
+      "will-tennyson-upper-lower-2",
+      "Rest",
+      "will-tennyson-upper-lower-4",
+      "will-tennyson-upper-lower-5",
+      "Rest",
+      "Rest"
+    ],
+    "source": "https://www.youtube.com/watch?v=zi36FsaPsBY",
+    "notes": "Tennyson lists all four workouts in the original video description and films Upper 1. He pairs the D exercises and the E exercises on both lower days. The rest day placement is suggested.",
+    "published": "2022-03-10"
   },
   {
     "id": "bumstead-olympia",

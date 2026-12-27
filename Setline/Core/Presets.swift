@@ -1,5 +1,11 @@
 import Foundation
 
+private func creatorQuery(_ query: String) -> String {
+    query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
+        .replacingOccurrences(of: "terenician", with: "tennyson")
+        .replacingOccurrences(of: "trent twins", with: "tren twins")
+}
+
 struct CreatorPreset: Decodable, Identifiable, Sendable {
     struct Movement: Decodable, Sendable {
         let name: String
@@ -17,6 +23,7 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     let creator: String
     let title: String
     let category: String
+    let collection: String?
     let published: String?
     let video: String?
     let source: String?
@@ -26,7 +33,7 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     let loggingDefaults: Bool?
 
     static let all: [CreatorPreset] = Catalog.load("creators") ?? []
-    static let categories = ["All", "Bodybuilding", "Calisthenics", "Cardio", "Abs"]
+    static let categories = ["All", "Diamond Gym", "YoungLA", "Bodybuilding", "Calisthenics", "Cardio", "Abs"]
 
     var targets: MuscleTargets { MuscleTargets(exercises.map(\.name)) }
 
@@ -49,14 +56,19 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
                         exercises: lifts, scheduledDays: [])
     }
 
+    func matchesCategory(_ filter: String) -> Bool {
+        filter == "All" || collection == filter || category == filter.lowercased()
+    }
+
     func matches(_ query: String) -> Bool {
         if query.trimmed.isEmpty || query.lowercased() == id { return true }
         let alias = creator == "Chris Bumstead" ? "CBum" : ""
-        let text = ([creator, alias, category, title, id, "day workout"] + exercises.map(\.name) + targets.primary)
+        let text = ([creator, alias, collection ?? "", category, title, id, "day workout"] + exercises.map(\.name) + targets.primary)
             .joined(separator: " ").lowercased().replacingOccurrences(of: "-", with: " ")
-        let words = query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
+        let words = creatorQuery(query)
             .split { $0.isWhitespace || $0 == "-" }
         return words.allSatisfy { word in
+            if word == "unc" { return collection == "Diamond Gym" }
             if !alias.isEmpty && ["push", "pull", "legs"].contains(word) && !words.contains("up") {
                 return id == "bumstead-" + word
             }
@@ -95,8 +107,9 @@ struct TrainingSplit: Decodable, Identifiable, Sendable {
     func matches(_ query: String) -> Bool {
         let alias = creator == "Chris Bumstead" ? "cbum" : ""
         let workouts = days.map { session($0)?.title ?? $0 }.joined(separator: " ")
-        let text = "\(byline) \(alias) \(title) \(id) \(workouts) training splits".lowercased()
-        return query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
+        let collection = days.compactMap { session($0)?.collection }.first ?? ""
+        let text = "\(byline) \(alias) \(collection) \(title) \(id) \(workouts) training splits".lowercased()
+        return creatorQuery(query)
             .split(whereSeparator: \.isWhitespace).allSatisfy { text.contains($0) }
     }
     var complete: Bool { days.allSatisfy { $0 == "Rest" || session($0) != nil } }

@@ -119,7 +119,7 @@ After any facial exercise, tap **Mark face done** on the Face tab or under the v
 
 ### Creator workouts
 
-Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 244 sessions from 60 creators. **Latest** groups each new split video into a single card, newest first. Searching shows individual workouts. Filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).
+Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 268 sessions from 69 creators. **Latest** groups each new split video into a single card, newest first. Searching shows individual workouts. Choose **Diamond Gym** for individual visits with Shay “Unc” Fletcher, or **YoungLA** for workouts whose upload descriptions link the brand. You can also filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).
 
 Tap **Muscles worked** or an exercise name. [Front and back views](docs/Muscles.png) highlight primary muscles in lime and supporting muscles in muted green. The maps use common exercise names and typical involvement. Technique and equipment can change the emphasis. An unrecognized movement can still be logged.
 
@@ -129,7 +129,7 @@ Try [Training splits](http://localhost:4173/?splits). Choose the first day and t
 
 [Sulek’s four-day split](http://localhost:4173/?splits=sulek-return) includes [Back is Back](https://www.youtube.com/watch?v=TFcyHiQt52k&t=948s). His earlier [Bulk Rebirth](http://localhost:4173/?splits=sulek-rebirth) has different chest and arm sessions separated by the rest day he describes on [day 81](https://www.youtube.com/watch?v=V7n76v2pTQ0&t=754s).
 
-The 56 schedules include [Armstrong Reid’s rotation](http://localhost:4173/?splits=armstrong-reid) and [Brandon Campbell’s PHUL](http://localhost:4173/?splits=brandon-campbell). New video schedules show the upload date. Some creators describe an example plan or show an exercise list. **Week 1** identifies the first week of a published program. Suggested rest days are labeled, and the exercise notes preserve rep ranges and effort targets.
+The 59 schedules include [Armstrong Reid’s rotation](http://localhost:4173/?splits=armstrong-reid) and [Brandon Campbell’s PHUL](http://localhost:4173/?splits=brandon-campbell). New video schedules show the upload date. Some creators describe an example plan or show an exercise list. **Week 1** identifies the first week of a published program. Suggested rest days are labeled, and the exercise notes preserve rep ranges and effort targets.
 
 In a **Filmed session**, the exercise notes describe the footage and identify confirmed counts. **Watch at** plays the movement inside Setline. The log uses editable entries where the video omits sets or reps. Rest timers start off for these sessions.
 

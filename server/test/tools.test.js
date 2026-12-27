@@ -56,12 +56,15 @@ test('creator library has unique day links and valid timestamps for video sessio
   const { call } = await connect(t);
   assert.equal(new Set(presets.map(p => p.id)).size, presets.length);
   assert.equal(new Set(presets.map(p => p.source ?? p.video)).size, presets.length);
-  assert.equal(presets.flatMap(p => p.exercises).length, 1498);
+  assert.equal(presets.flatMap(p => p.exercises).length, 1629);
   assert.equal((await call('list_presets', {})).presets.length, presets.length);
   for (const p of presets) {
     assert.match(p.id, /^[a-z0-9-]+$/);
     if (p.video) assert.match(p.video, /^[a-zA-Z0-9_-]{11}$/);
-    else assert.equal(new URL(p.source).host, 'www.boostcamp.app');
+    else if (p.id.startsWith('will-tennyson-upper-lower-')) {
+      assert.equal(new URL(p.source).searchParams.get('v'), 'zi36FsaPsBY');
+      assert.match(new URL(p.source).hash, /^#day-[245]$/);
+    } else assert.equal(new URL(p.source).host, 'www.boostcamp.app');
     assert.equal(new Set(p.exercises.map(x => x.name.toLowerCase())).size, p.exercises.length);
     const results = (await call('list_presets', { query: p.id })).presets;
     assert.deepEqual(results.map(r => r.preset_id), [p.id]);
@@ -285,7 +288,7 @@ test('each additional creator has one complete split, with distinct workouts and
   const { splits } = await call('list_presets', {});
   const byId = new Map(presets.map(p => [p.id, p]));
   const additions = splits.filter(s => s.days.some(id => byId.get(id)?.source));
-  assert.equal(additions.length, 50);
+  assert.equal(additions.length, 53);
   assert.equal(new Set(additions.map(s => s.creator)).size, additions.length);
   assert.equal(new Set(additions.map(s => s.source)).size, additions.length);
   const days = new Set();
@@ -297,12 +300,15 @@ test('each additional creator has one complete split, with distinct workouts and
       assert.equal(day?.creator, split.creator, id);
       assert.ok(day.exercises.length);
       if (day.video) {
-        assert.match(day.published, /^202[56]-[0-9]{2}-[0-9]{2}$/);
+        if (split.id==='leanbeefpatty-2024') assert.equal(day.published,'2024-10-27');
+        else if (split.id==='will-tennyson-upper-lower') assert.equal(day.published,'2022-03-10');
+        else assert.match(day.published, /^202[56]-[0-9]{2}-[0-9]{2}$/);
         assert.equal(new URL(day.source).searchParams.get('v'), day.video);
         assert.equal(new URL(day.source).searchParams.get('t'), day.exercises[0].start + 's');
       } else {
         assert.ok(day.source.startsWith(split.source + '#day-'));
-        assert.match(split.title, /Week 1/);
+        if (split.id==='will-tennyson-upper-lower') assert.match(day.notes,/video description/);
+        else assert.match(split.title, /Week 1/);
       }
       const key = JSON.stringify(day.exercises.map(({start, end, ...move}) => move));
       assert.ok(!sessions.has(key), id);
@@ -310,14 +316,32 @@ test('each additional creator has one complete split, with distinct workouts and
       days.add(id);
     }
   }
-  assert.equal(days.size, presets.filter(p => p.source).length);
+  const standalone = presets.filter(p => p.source && !days.has(p.id));
+  assert.equal(standalone.length, 10);
+  assert.ok(standalone.every(p => p.video && p.source === 'https://www.youtube.com/watch?v=' + p.video + '&t=' + p.exercises[0].start + 's'));
+});
+
+test('gym searches find individual visits and never schedule unrelated creators together', async t => {
+  const { call } = await connect(t);
+  const gym = await call('list_presets', { query: 'Diamond Gym' });
+  assert.deepEqual(gym.splits, []);
+  assert.deepEqual(gym.presets.map(p=>p.channel), ['Jesse James West','Ashton Hall','Will Tennyson']);
+  assert.equal(new Set(gym.presets.map(p=>p.source_url)).size, 3);
+  const { presets: twins } = await call('list_presets', { query: 'Trent Twins' });
+  assert.deepEqual(twins.map(p=>p.preset_id), ['the-tren-twins']);
+  const { presets: young, splits } = await call('list_presets', { query:'Young LA' });
+  assert.equal(new Set(young.map(p=>p.channel)).size, 6);
+  assert.deepEqual(splits.map(s=>s.id), ['kisha-alejandra','leanbeefpatty-2024']);
+  const will = await call('list_presets',{query:'Will Terenician'});
+  assert.equal(will.presets.length,6);
+  assert.deepEqual(will.splits.map(s=>s.id),['will-tennyson-upper-lower']);
 });
 
 test('latest first, creator-only Olympia videos, category, muscle and split searches', async t => {
   const { call } = await connect(t);
   const all = await call('list_presets', {});
   assert.ok(all.presets.every((p, i) => !i || (p.published ?? '') <= (all.presets[i-1].published ?? '')));
-  assert.equal(all.splits.length, 56);
+  assert.equal(all.splits.length, 59);
   const chris = await call('list_presets', { query: 'CBum' });
   assert.ok(chris.presets.every(x => x.channel === 'Chris Bumstead'));
   assert.equal(chris.presets[0].source_url, 'https://www.youtube.com/watch?v=ZQPVYJc1cpM');

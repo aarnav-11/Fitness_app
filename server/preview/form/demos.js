@@ -1,6 +1,21 @@
 // YouTube ID and publisher, optionally followed by the start and end of
 // an exercise-specific chapter in seconds. Exact variants precede aliases.
 const demonstrations = new Map([
+  ['Dumbbell deficit split squat',['kBQ3NlMq9so','Train With Cuz']],
+  ['Dumbbell split squat',['Wcmg-3iHwjQ','OPEX Fitness']],
+  ['EZ-bar spider curl',['WG3vdcq__I0','Renaissance Periodization']],
+  ['Hill run',['VzHQUh5jzsI','TaylorMade Coaching & Events']],
+  ['Machine hip thrust',['nO2vsC1aM78','LeanBeefPatty',134,153]],
+  ['Neutral-grip lat pulldown',['kVB6SlEyjQM','Physique Development']],
+  ['Plank pull-through',['aFrXv1bdioY','TrainFTW']],
+  ['Smith machine bench press',['z1Oao5-R-k4','MyTrainingPRO']],
+  ['Smith machine shoulder press',['w_yHQ_fs1lo','Fitness Fraternity']],
+  ['Standing single-arm cable row',['cI6Aab5Vhag','Fitway - Workout Trainer']],
+  ['Treadmill run',['aKfJJ1TuyE4','The Run Experience']],
+  ['Treadmill walk',['lUg2VYhVOHY','eHowFitness']],
+  ['Weighted cocoon crunch',['eNy1wPK_WPg','Kisha Alejandra',1298,1316]],
+  ['Weighted toe touch crunch',['WQ4azL4gMrE','John Chase']],
+  ['Zottman curl',['nO2vsC1aM78','LeanBeefPatty',329,342]],
   ['A-frame leg lift',['6KMd4IDzIrQ','ChancyFit',718,739]],
   ['Alternating toe touch crunch',['fjJgNiHVT5Q','Rundle Fit']],
   ['Anterior delt press',['9K4DrSyKe4A','Enkiri Elite Fitness']],
