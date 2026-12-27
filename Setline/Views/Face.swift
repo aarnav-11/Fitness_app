@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct FaceScreen: View {
-    @Environment(AppStore.self) private var store
-    @Environment(AppNotifications.self) private var notifications
     @State private var area = "All"
     @State private var query = ""
     @State private var selected: FaceLibrary.Move?
@@ -17,19 +15,8 @@ struct FaceScreen: View {
                         Button { showSafety = true } label: { RoundIcon(system: "info") }
                             .accessibilityLabel("Before you start")
                     }
+                    FaceCheckIn()
                     featured(library)
-                    if notifications.enabled.contains(.face) {
-                        let day = store.today.dayKey()
-                        let done = notifications.faceDone == day
-                        Button {
-                            notifications.faceDone = done ? "" : day
-                        } label: {
-                            Label(done ? "Done today" : "Mark facial routine done",
-                                  systemImage: done ? "checkmark.circle.fill" : "circle")
-                                .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime)
-                                .frame(minHeight: 44)
-                        }.accessibilityHint(done ? "Undo today’s completion" : "Skip today’s reminder")
-                    }
                     Hint(text: "Use a light touch. Avoid your eyes and stop if it hurts.")
                     HStack {
                         SectionTitle(title: "Exercises")
@@ -61,7 +48,7 @@ struct FaceScreen: View {
             } message: { Text(library.safety) }
             .sheet(item: $selected) { move in
                 if let demo = move.youtube.demo(for: move.name, channel: library.instructor) {
-                    DemoSheet(demo: demo, cue: move.cue)
+                    DemoSheet(demo: demo, faceCue: move.cue)
                 }
             }
         } else {
@@ -121,5 +108,46 @@ struct FaceScreen: View {
             context.stroke(contour(move.highlight), with: .color(.lime),
                            style: StrokeStyle(lineWidth: large ? 3.3 : 6, lineCap: .round, lineJoin: .round))
         }.aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
+    }
+}
+
+struct FaceCheckIn: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        let entries = store.entries.on(store.today)
+        let trained = entries.contains { $0.workout != nil }
+        let done = entries.contains { $0.content == .face }
+        let status = HStack(spacing: 10) {
+            MacroRings(macros: [], workout: trained, face: done).frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Today’s exercise").font(.headline)
+                HStack(spacing: 8) {
+                    Label("Workout", systemImage: trained ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(Color.workoutRing)
+                    Label("Face", systemImage: done ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(Color.faceRing)
+                }.font(.caption.weight(.medium))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Today’s exercise")
+            .accessibilityValue((trained ? "Workout done" : "Workout pending") + (done ? ", face done" : ", face pending"))
+        }
+        let action = Button(done ? "Undo face" : "Mark face done") {
+            store.setFaceCompleted(!done)
+        }
+        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.lime)
+        .frame(minHeight: 44).buttonStyle(.plain)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                status.fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                action
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                status.frame(maxWidth: .infinity, alignment: .leading)
+                action
+            }
+        }.padding(.horizontal, 14).padding(.vertical, 8).card(radius: 20)
     }
 }

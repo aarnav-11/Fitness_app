@@ -2,6 +2,27 @@ import XCTest
 @testable import Setline
 
 final class AppStoreTests: XCTestCase {
+    @MainActor func testFaceCompletionPersistsAndUndoLeavesWorkoutsAlone() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = AppStore(folder: folder)
+        let day = Calendar.current.startOfDay(for: Date())
+        let yesterday = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: day))
+        first.setFaceCompleted(true, on: yesterday)
+        first.setFaceCompleted(true, on: day)
+        first.setFaceCompleted(true, on: day)
+        XCTAssertEqual(first.entries.count, 2)
+        XCTAssertTrue(first.entries.workouts.isEmpty)
+        XCTAssertTrue(first.save(Entry(.workout(Training.presets[0]), at: day)))
+        let reopened = AppStore(folder: folder)
+        XCTAssertEqual(reopened.entries.faceDays(), [yesterday, day])
+        reopened.setFaceCompleted(false, on: day)
+        let final = AppStore(folder: folder)
+        XCTAssertEqual(final.entries.faceDays(), [yesterday])
+        XCTAssertEqual(final.entries.workoutDays(), [day])
+        XCTAssertEqual(final.journal.request.changes.filter { $0.content == .deleted }.count, 1)
+    }
+
     @MainActor func testAccountSurvivesRelaunchBeforeServerSetup() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

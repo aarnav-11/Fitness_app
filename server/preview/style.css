@@ -83,7 +83,7 @@ header h1,.grow{flex:1;min-width:0}
 .metric span{font-size:17px}.food{padding:14px 19px 18px}.food .metric{font-size:44px;margin:1px 0}
 .track{height:5px;background:#ffffff24;border-radius:6px;overflow:hidden;margin:9px 0}
 .track>div{height:100%;border-radius:6px;background:var(--accent)}
-:root{--workout:#65d7ff;--protein:#d3fa72;--carbs:#b6a1ff;--fat:#ffa778}
+:root{--workout:#65d7ff;--face:#ff8bbf;--protein:#d3fa72;--carbs:#b6a1ff;--fat:#ffa778}
 .macro-block{margin-top:18px;padding-top:19px}
 .macro{display:flex;align-items:center;gap:7%}
 .macro-rings{aspect-ratio:1;width:48%}
@@ -91,6 +91,7 @@ header h1,.grow{flex:1;min-width:0}
 .macro b{font-size:14px;font-weight:550}
 .macro strong{display:block;font-size:20px;font-weight:610;letter-spacing:-.45px}
 .macro strong span{font-size:15px;color:var(--muted);font-weight:470}
+.exercise-key{display:grid;gap:4px}
 .calcard .between .link{width:auto;gap:4px;font-size:13px}
 .food-grid,.weekday-row,.month-marker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;row-gap:5px}
 .food-grid button{flex-direction:column;width:100%;gap:3px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -237,6 +238,12 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 .categories button{padding:9px 12px;border-radius:25px;font-size:14px;font-weight:520;background:var(--tile);flex:none}
 .categories .picked{background:var(--accent);color:var(--bg)}
 .face-map{width:48px;stroke:var(--muted);stroke-width:3.5}
+.face-check{padding:8px 14px;gap:10px;border-radius:20px;margin-bottom:12px}
+.face-check .macro-rings{width:40px}
+.face-check span{font-size:12px;white-space:nowrap}
+.face-check .link{font-size:15px;min-height:44px;text-align:center}
+.demo-sheet .face-check{margin:0 18px;width:auto}
+@media(max-width:360px){.face-check .link{max-width:84px}}
 .face-map path+path{stroke:var(--accent);stroke-width:6}
 .face-feature .face-map{width:36%;stroke:#ffffffd1;stroke-width:2}
 .face-feature .face-map path+path{stroke-width:3.3}

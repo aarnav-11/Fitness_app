@@ -2,6 +2,21 @@ import XCTest
 @testable import Setline
 
 final class NutritionTests: XCTestCase {
+    func testExerciseHalvesAreIndependentAndCappedPerLocalDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))
+        let day = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)))
+        let second = day.addingTimeInterval(86400), third = second.addingTimeInterval(86400)
+        let workout = Training.presets[0]
+        let entries = [Entry(.routine(workout), at: day.addingTimeInterval(-1)),
+                       Entry(.face, at: day), Entry(.face, at: second.addingTimeInterval(-1)),
+                       Entry(.workout(workout), at: second), Entry(.workout(workout), at: second.addingTimeInterval(1)),
+                       Entry(.workout(workout), at: third), Entry(.face, at: third)]
+        XCTAssertEqual(entries.workoutDays(calendar: calendar), [second, third])
+        XCTAssertEqual(entries.faceDays(calendar: calendar), [day, third])
+        XCTAssertTrue(entries.nutritionByDay(calendar: calendar).isEmpty)
+    }
+
     func testWorkoutRingCountsOnlyFinishedSessionsOncePerLocalDay() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))

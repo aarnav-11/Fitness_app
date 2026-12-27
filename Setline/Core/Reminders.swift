@@ -62,7 +62,7 @@ struct Reminder: Equatable, Identifiable {
     let date: Date
     let id: String
 
-    static func schedule(entries: [Entry], enabled: Set<ReminderKind>, faceDone: String,
+    static func schedule(entries: [Entry], enabled: Set<ReminderKind>,
                          activeStart: Date?, now: Date, zone: TimeZone = .current) -> [Reminder] {
         guard !enabled.isEmpty else { return [] }
         var calendar = Calendar(identifier: .gregorian)
@@ -84,6 +84,8 @@ struct Reminder: Equatable, Identifiable {
             if let workout = entry.workout {
                 kind = .workout
                 if entry.at >= today, let id = workout.routineID { completed.insert(id) }
+            } else if entry.content == .face, entry.at >= today {
+                kind = .face
             } else if entry.meal != nil, let meal = ReminderKind.meal(at: hour) {
                 kind = meal
             } else {
@@ -117,7 +119,6 @@ struct Reminder: Equatable, Identifiable {
                     }
                     if routines.isEmpty { continue }
                 }
-                if kind == .face && faceDone == key { continue }
                 if offset == 0 && logged.contains(kind) { continue }
 
                 // Give workouts priority and keep neighboring prompts at least 20 minutes apart.

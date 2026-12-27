@@ -83,6 +83,17 @@ final class AppStore {
         return commit(next)
     }
 
+    func setFaceCompleted(_ completed: Bool, on date: Date = Date()) {
+        let marks = entries.filter { $0.content == .face && Calendar.current.isDate($0.at, inSameDayAs: date) }
+        if completed {
+            if marks.isEmpty { save(Entry(.face, at: date)) }
+        } else if !marks.isEmpty {
+            var next = journal
+            for mark in marks { next.remove(mark) }
+            commit(next)
+        }
+    }
+
     func schedule(_ split: TrainingSplit, starting date: Date) -> Bool {
         guard split.complete else { return false }
         let plans = split.plans(starting: date, existing: journal.entries.compactMap(\.routine))

@@ -254,7 +254,7 @@ struct ConnectionSection: View {
         VStack(alignment: .leading, spacing: 7) {
             Text(label).font(.caption).foregroundStyle(Color.muted)
             Text(summary(entry))
-            if entry.weight != nil || entry.meal != nil || entry.workout != nil {
+            if entry.weight != nil || entry.meal != nil || entry.workout != nil || entry.content == .face {
                 Text(entry.at.formatted(date: .abbreviated, time: .shortened))
                     .font(.subheadline).foregroundStyle(Color.muted)
             }
@@ -273,6 +273,7 @@ struct ConnectionSection: View {
     private func summary(_ entry: Entry) -> String {
         switch entry.content {
         case .deleted: return "Deleted"
+        case .face: return "Facial exercise"
         case .weight(let weight): return store.unit.text(weight.kg) + " " + store.unit.rawValue
         case .meal(let meal):
             return meal.name + " · " + meal.calories.number + " kcal\n" +

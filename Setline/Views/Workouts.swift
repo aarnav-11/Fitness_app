@@ -161,13 +161,14 @@ struct ActivityGrid: View {
         let months = (-2...0).map { calendar.date(byAdding: .month, value: $0, to: month)! }
         let recent = entries.filter { $0.at >= months[0] && $0.at <= now }
         let active = recent.workoutDays()
+        let faceDays = recent.faceDays()
         let daily = recent.nutritionByDay()
         VStack(spacing: 17) {
             HStack(alignment: .top, spacing: 10) {
                 ForEach(months, id: \.self) { start in
                     VStack(spacing: 12) {
                         Text(start, format: .dateTime.month(.abbreviated)).font(.caption.weight(.semibold))
-                        MonthRings(start: start, active: active, daily: daily, goals: goals, now: now)
+                        MonthRings(start: start, active: active, faceDays: faceDays, daily: daily, goals: goals, now: now)
                     }
                 }
             }
@@ -192,6 +193,7 @@ struct ActivityGrid: View {
 private struct MonthRings: View {
     let start: Date
     let active: Set<Date>
+    let faceDays: Set<Date>
     let daily: [Date: Nutrition]
     let goals: Goals
     let now: Date
@@ -206,9 +208,10 @@ private struct MonthRings: View {
                 let date = calendar.date(byAdding: .day, value: index, to: start)!
                 let slot = offset + index
                 let trained = active.contains(date)
+                let face = faceDays.contains(date)
                 Group {
-                    if trained || daily[date] != nil {
-                        MacroRings(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained)
+                    if trained || face || daily[date] != nil {
+                        MacroRings(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained, face: face)
                             .frame(width: min(14, step * 0.91))
                     } else {
                         Circle().fill(.white.opacity(date > now ? 0.055 : 0.2)).frame(width: 4.5, height: 4.5)

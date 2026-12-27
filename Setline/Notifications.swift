@@ -19,12 +19,6 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
             refresh()
         }
     }
-    var faceDone = UserDefaults.standard.string(forKey: "faceDone") ?? "" {
-        didSet {
-            UserDefaults.standard.set(faceDone, forKey: "faceDone")
-            refresh()
-        }
-    }
 
     init(store: AppStore) {
         self.store = store
@@ -68,7 +62,7 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         guard !needsUpdate else { return }
         failed = false
         upcoming = allowed && !store.loadFailed
-            ? Reminder.schedule(entries: store.entries, enabled: enabled, faceDone: faceDone,
+            ? Reminder.schedule(entries: store.entries, enabled: enabled,
                                 activeStart: store.active?.start, now: Date()).filter { !delivered.contains($0.id) } : []
         let ids = Set(upcoming.map(\.id))
         let stale = pending.map(\.identifier).filter { !ids.contains($0) }

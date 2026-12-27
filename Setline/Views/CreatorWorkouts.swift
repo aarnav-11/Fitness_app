@@ -155,7 +155,7 @@ struct DemoButton: View {
 
 struct DemoSheet: View {
     let demo: ExerciseDemo
-    var cue: String?
+    var faceCue: String?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -186,13 +186,14 @@ struct DemoSheet: View {
                         Link("Open on YouTube ↗", destination: demo.watchURL)
                     }
                 }.font(.subheadline.weight(.medium)).padding(.horizontal, 18)
-                if let cue {
-                    Text(cue).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18)
+                if let faceCue {
+                    Text(faceCue).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18)
+                    FaceCheckIn().padding(.horizontal, 18)
                 }
             }.padding(.vertical, 24)
         }
         .background(Color.canvas)
-        .presentationDetents(demo.short == nil ? [cue == nil ? .medium : .fraction(0.68), .large] : [.large])
+        .presentationDetents(demo.short == nil ? [faceCue == nil ? .medium : .fraction(0.78), .large] : [.large])
         .presentationDragIndicator(.visible)
     }
 }

@@ -59,6 +59,7 @@ import Foundation
             workout.exercises[0].sets[0].done = true
             workout.exercises[0].sets[0].reps = "11"
             journal.save(Entry(.workout(workout.completed(at: date.addingTimeInterval(1200))!), at: date))
+            journal.save(Entry(.face, at: date))
             var meal = entries.meals.first!
             var nutrition = meal.meal!
             nutrition.calories = 620
@@ -68,6 +69,7 @@ import Foundation
             precondition(journal.planned(on: date).isEmpty)
             precondition(journal.entries.workoutDays() == [Calendar.current.startOfDay(for: date)])
         case "final":
+            precondition(journal.entries.faceDays() == [Calendar.current.startOfDay(for: date)])
             let openedRoutine = journal.entries.routines.first { $0.routine?.name == "Pull" }!
             var goals = journal.goals
             goals.calories = 2150

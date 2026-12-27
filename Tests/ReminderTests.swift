@@ -20,8 +20,8 @@ final class ReminderTests: XCTestCase {
     }
 
     private func schedule(_ entries: [Entry], _ kinds: Set<ReminderKind>, now: Date? = nil,
-                          faceDone: String = "", active: Date? = nil) -> [Reminder] {
-        Reminder.schedule(entries: entries, enabled: kinds, faceDone: faceDone,
+                          active: Date? = nil) -> [Reminder] {
+        Reminder.schedule(entries: entries, enabled: kinds,
                           activeStart: active, now: now ?? date(7, 6), zone: zone)
     }
 
@@ -45,7 +45,8 @@ final class ReminderTests: XCTestCase {
 
     func testLoggingEditingAndMarkingDoneOnlyCancelTheMatchingReminder() {
         let kinds: Set<ReminderKind> = [.face, .breakfast, .lunch, .dinner]
-        let result = schedule([meal(7, 5)], kinds, faceDone: "2026-03-07")
+        let result = schedule([meal(7, 5), Entry(.face, at: date(7, 5))], kinds)
+        XCTAssertEqual(schedule([Entry(.face, at: date(6, 23))], kinds).first?.kind, .face)
         XCTAssertEqual(result.prefix(4).map(\.kind), [.lunch, .dinner, .face, .breakfast])
         XCTAssertEqual(schedule([meal(7, 11, 30)], kinds, now: date(7, 12)).first?.kind, .dinner)
         XCTAssertEqual(schedule([], kinds, now: date(7, 12)).first?.kind, .lunch)

@@ -10,6 +10,8 @@ struct HistoryScreen: View {
         let planned = store.journal.planned(on: day)
         let daily = store.entries.nutritionByDay()
         let calendarDay = Calendar.current.startOfDay(for: day)
+        let faceDays = store.entries.faceDays()
+        let face = faceDays.contains(calendarDay)
         let canLog = Date.logRange.contains(day) || Calendar.current.isDateInToday(day)
         NavigationStack {
             ScrollView {
@@ -22,13 +24,16 @@ struct HistoryScreen: View {
                                 Button("Log workout", systemImage: "dumbbell") {
                                     store.panel = .editWorkout(Entry(.workout(Training(name: "Workout", exercises: [])), at: min(day, Date())))
                                 }
+                                Button(face ? "Undo face exercise" : "Mark face done", systemImage: "face.smiling") {
+                                    store.setFaceCompleted(!face, on: min(day, Date()))
+                                }
                                 Button("Log meal", systemImage: "fork.knife") { store.panel = .meal(nil, day) }
                                 Button("Log weight", systemImage: "scalemass") { store.panel = .weight(nil, day) }
                             } label: { RoundIcon(system: "plus") }
                             .accessibilityLabel("Add an entry")
                         }
                     }
-                    MonthCalendar(day: $store.historyDate, entries: store.entries,
+                    MonthCalendar(day: $store.historyDate, entries: store.entries, faceDays: faceDays,
                                   daily: daily, goals: store.journal.goals)
                     HStack {
                         SectionTitle(title: day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
@@ -37,11 +42,11 @@ struct HistoryScreen: View {
                         }
                     }.padding(.top, 8)
                     let completed = entries.workouts.count
-                    if let totals = daily[calendarDay] ?? (completed > 0 ? Nutrition([]) : nil) {
-                        MacroSummary(macros: totals.macros(toward: store.journal.goals), workouts: completed)
+                    if let totals = daily[calendarDay] ?? (completed > 0 || face ? Nutrition([]) : nil) {
+                        MacroSummary(macros: totals.macros(toward: store.journal.goals), workouts: completed, face: face)
                             .padding(18).card()
                     }
-                    if entries.isEmpty && planned.isEmpty {
+                    if entries.isEmpty && planned.isEmpty && !face {
                         Hint(text: "No entries for this day.")
                     }
                     ForEach(planned) { entry in
@@ -79,6 +84,7 @@ struct MonthCalendar: View {
     @Binding var day: Date
     @State private var overview = false
     let entries: [Entry]
+    let faceDays: Set<Date>
     let daily: [Date: Nutrition]
     let goals: Goals
     private var calendar: Calendar {
@@ -106,7 +112,7 @@ struct MonthCalendar: View {
             }
             grid(start) { date in
                 RingDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
-                        trained: training.contains(date), totals: daily[date], goals: goals, size: 30,
+                        trained: training.contains(date), face: faceDays.contains(date), totals: daily[date], goals: goals, size: 30,
                         planned: planned.contains(date.dayKey())) {
                     day = date
                 }
@@ -114,7 +120,7 @@ struct MonthCalendar: View {
         }
         .padding(.horizontal, 12).padding(.top, 5).padding(.bottom, 15).card()
         .sheet(isPresented: $overview) {
-            RingHistory(day: $day, training: training, daily: daily, goals: goals)
+            RingHistory(day: $day, training: training, faceDays: faceDays, daily: daily, goals: goals)
         }
     }
 
@@ -155,6 +161,7 @@ private struct RingDay: View {
     let date: Date
     let selected: Bool
     let trained: Bool
+    let face: Bool
     let totals: Nutrition?
     let goals: Goals
     let size: CGFloat
@@ -171,8 +178,8 @@ private struct RingDay: View {
                     .foregroundStyle(selected ? Color.black : .white).frame(width: 21, height: 21)
                     .background(selected ? Color.lime : .clear, in: Circle())
                 Group {
-                    if trained || totals != nil {
-                        MacroRings(macros: macros, workout: trained)
+                    if trained || face || totals != nil {
+                        MacroRings(macros: macros, workout: trained, face: face)
                     } else {
                         Circle().fill(Color.muted.opacity(0.4)).frame(width: 5, height: 5)
                     }
@@ -186,7 +193,8 @@ private struct RingDay: View {
         }
         .opacity(date > Date() && !planned ? 0.42 : 1)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-        .accessibilityValue((trained ? "Workout completed, " : planned ? "Workout planned, " : "") + description)
+        .accessibilityValue((trained ? "Workout completed, " : planned ? "Workout planned, " : "") +
+                            (face ? "Facial exercise completed, " : "") + description)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -194,6 +202,7 @@ private struct RingDay: View {
 struct RingHistory: View {
     @Binding var day: Date
     let training: Set<Date>
+    let faceDays: Set<Date>
     let daily: [Date: Nutrition]
     let goals: Goals
     @Environment(\.dismiss) private var dismiss
@@ -207,7 +216,7 @@ struct RingHistory: View {
     var body: some View {
         let today = calendar.startOfDay(for: Date())
         let yearAgo = calendar.date(byAdding: .year, value: -1, to: today)!
-        let first = min(training.min() ?? today, daily.keys.min() ?? today, yearAgo, day)
+        let first = min(training.min() ?? today, faceDays.min() ?? today, daily.keys.min() ?? today, yearAgo, day)
         let start = monday(calendar.dateInterval(of: .month, for: first)!.start)
         let count = calendar.dateComponents([.day], from: start, to: today).day! / 7
         ScrollViewReader { proxy in
@@ -261,7 +270,7 @@ struct RingHistory: View {
             HStack(spacing: 0) {
                 ForEach(dates, id: \.self) { date in
                     RingDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
-                            trained: training.contains(date), totals: daily[date], goals: goals, size: size) {
+                            trained: training.contains(date), face: faceDays.contains(date), totals: daily[date], goals: goals, size: size) {
                         day = date
                         dismiss()
                     }.opacity(date <= today ? 1 : 0)

@@ -79,7 +79,7 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 Open **Workouts → sliders → Notifications** and turn on just the alerts you want. Tap a reminder to open Workouts, Face or today’s Nutrition log. Rest alerts work independently.
 
 - Scheduled workouts get one reminder on the planned day, about 30 minutes before your usual start. The initial reminder is at 5:30 pm. Starting or completing a plan updates the queue.
-- The facial routine reminder starts at 7:30 am. On **Face**, tap **Mark facial routine done** to skip it today.
+- The facial routine reminder starts at 7:30 am. **Mark face done** fills the pink half of your ring and cancels today’s pending reminder.
 - Breakfast, lunch and dinner start at 8:30 am, 12:30 pm and 7 pm. Setline groups logs by local time, from 5 am to 11 am, 11 am to 4 pm and 4 pm to 11 pm. Logging in a window cancels its reminder for the day.
 
 After three days of logs, Setline uses the median first log time for each meal or workout over the past four weeks. Daily reminders stay between 7 am and 9 pm, at least 20 minutes apart. The phone queues up to 60 reminders over the next 60 days and refreshes them when you open the app or change the journal. Assistant edits take effect after sync. Timing and preferences stay on this device.
@@ -88,7 +88,9 @@ After three days of logs, Setline uses the median first log time for each meal o
 
 [Open Nutrition](http://localhost:4173/?nutrition). Each meal updates the daily calories and three rings. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each ring closes at its target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
 
-Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable ring history](http://localhost:4173/?calendar=overview). Dates sit above the rings. A blue outer ring marks a completed workout. A lime dot marks a planned session without closing the workout ring. A gray dot means no workouts or meals were logged. Tap a date to see its workout count and macro totals together, plus plans, meals, weigh-ins and completed sessions. Past days use your current targets, so changing a goal also changes how earlier days look.
+Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable ring history](http://localhost:4173/?calendar=overview). The outer exercise ring has two equal halves. A completed workout fills the right half in blue. Marking a facial exercise done fills the left half in pink. Each half fills once per day. A lime dot marks a planned session. A gray dot means no exercise or meals were logged.
+
+Tap a date to see both halves, workout count and macro totals, plus plans, meals, weigh-ins and completed sessions. Use **+** to mark or undo a facial exercise for that day. Past days use your current targets, so changing a goal also changes how earlier days look.
 
 ![Nutrition, calendar and ring history](docs/Nutrition.png)
 
@@ -102,9 +104,11 @@ The five starter routines emphasize controlled repetitions and supported exercis
 
 ### Facial exercises
 
-Open **Face** or [try the laptop preview](http://localhost:4173/?face). Start with **Morning puffiness**, a 1 minute 50 second massage, or browse 76 exercises across eight categories. [Filter by area or search](docs/Face.png) for **fascia**, **bloating** or **hands-free**.
+Open **Face** or [try the laptop preview](http://localhost:4173/?face). Start with **Morning puffiness**, a guided massage that takes 1 minute 50 seconds, or browse 76 exercises across eight categories. [Filter by area or search](docs/Face.png) for **fascia**, **bloating** or **hands-free**.
 
 Every demonstration opens at the relevant point in one of [Danielle Collins’s original videos](https://www.youtube.com/@FaceYogaExpert). Videos need internet access. The diagrams and written instructions work offline on iPhone. Opening a demo leaves your workout and journal unchanged.
+
+After any facial exercise, tap **Mark face done** on the Face tab or under the video. **Undo face** clears only today’s pink half. The journal saves a daily check-in without the video title. It leaves workout counts and lifting totals unchanged. If you sync, update the server and all paired apps before recording the first check-in.
 
 [Gentle massage](https://health.clevelandclinic.org/can-doing-facial-exercises-help-you-look-younger-face-yoga) may briefly ease mild puffiness. [Fascia](https://my.clevelandclinic.org/health/body/23251-fascia) is normal connective tissue that supports your face. Tap the info button for precautions and [when to seek care for swelling](https://medlineplus.gov/ency/article/003105.htm).
 

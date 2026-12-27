@@ -41,6 +41,7 @@ const meta = { id: z.uuid(), at: z.number().min(0).max(253402300799) };
 export const entry = z.discriminatedUnion('kind', [
   z.strictObject({ ...meta, kind: z.literal('routine'), data: routine }),
   z.strictObject({ ...meta, kind: z.literal('workout'), data: workout }),
+  z.strictObject({ ...meta, kind: z.literal('face') }),
   z.strictObject({ ...meta, kind: z.literal('meal'), data: meal }),
   z.strictObject({ ...meta, kind: z.literal('weight'), data: z.strictObject({ kg: bodyWeight }) }),
   z.strictObject({ ...meta, id: z.literal('goals'), kind: z.literal('goals'), data: goals }),

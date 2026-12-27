@@ -55,6 +55,8 @@ try {
   await call('set_goals', { protein: 130, weekly_workouts: 3 });
   await call('log_weight', { weight: 175, unit: 'lb', at });
   await phone('reopen');
+  assert.equal(journal.list('face').length, 1);
+  assert.equal(journal.list('workout').length, 1);
   const history = await call('get_exercise_history', { exercise: 'Row' });
   assert.equal(history.total_sessions, 1);
   assert.deepEqual(history.best, { kg: 42.5, reps: 11 });

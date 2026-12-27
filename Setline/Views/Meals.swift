@@ -97,6 +97,7 @@ extension MacroProgress {
 
 extension Color {
     static let workoutRing = Color(red: 101 / 255, green: 215 / 255, blue: 1)
+    static let faceRing = Color(red: 1, green: 139 / 255, blue: 191 / 255)
 }
 
 private let ringColors = [
@@ -108,17 +109,22 @@ private let ringColors = [
 struct MacroSummary: View {
     let macros: [MacroProgress]
     var workouts: Int? = nil
+    var face = false
 
     var body: some View {
         HStack(spacing: 20) {
-            MacroRings(macros: macros, workout: workouts.map { $0 > 0 })
+            MacroRings(macros: macros, workout: workouts.map { $0 > 0 }, face: face)
                 .frame(minWidth: 80, maxWidth: workouts == nil ? 126 : 150)
             VStack(alignment: .leading, spacing: 11) {
                 if let workouts {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Exercise").font(.subheadline.weight(.semibold)).foregroundStyle(Color.workoutRing)
-                        Text(workouts.counted("workout")).font(.headline)
-                    }.accessibilityElement(children: .combine)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Exercise").font(.headline)
+                        Label(workouts.counted("workout"), systemImage: "circle.righthalf.filled")
+                            .foregroundStyle(Color.workoutRing)
+                        Label(face ? "Face done" : "Face pending", systemImage: "circle.lefthalf.filled")
+                            .foregroundStyle(Color.faceRing)
+                    }.font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.9)
+                        .accessibilityElement(children: .combine)
                 }
                 ForEach(macros.indices, id: \.self) { index in
                     let macro = macros[index]
@@ -138,6 +144,7 @@ struct MacroSummary: View {
 struct MacroRings: View {
     let macros: [MacroProgress]
     var workout: Bool? = nil
+    var face = false
 
     var body: some View {
         Canvas { context, size in
@@ -145,9 +152,12 @@ struct MacroRings: View {
             let line = side * (workout == nil ? 0.105 : 0.09)
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             if let workout {
-                let frame = CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
-                let ring = Path(ellipseIn: frame.insetBy(dx: line / 2, dy: line / 2))
-                context.stroke(ring, with: .color(.workoutRing.opacity(workout ? 1 : 0.15)), lineWidth: line)
+                for (start, color, done) in [(-90.0, Color.workoutRing, workout), (90.0, Color.faceRing, face)] {
+                    var half = Path()
+                    half.addArc(center: center, radius: (side - line) / 2,
+                                startAngle: .degrees(start + 2), endAngle: .degrees(start + 178), clockwise: false)
+                    context.stroke(half, with: .color(color.opacity(done ? 1 : 0.18)), lineWidth: line)
+                }
             }
             for index in macros.indices {
                 let level = index + (workout == nil ? 0 : 1)

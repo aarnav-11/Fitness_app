@@ -121,7 +121,7 @@ struct Goals: Codable, Equatable {
 
 struct Entry: Identifiable, Codable, Equatable {
     enum Content: Equatable {
-        case routine(Training), workout(Training), meal(Meal), weight(WeighIn), goals(Goals), deleted
+        case routine(Training), workout(Training), face, meal(Meal), weight(WeighIn), goals(Goals), deleted
     }
 
     var id: String
@@ -140,7 +140,7 @@ struct Entry: Identifiable, Codable, Equatable {
     var weight: Double? { if case .weight(let value) = content { return value.kg }; return nil }
 
     private enum Keys: CodingKey { case id, at, kind, data }
-    private enum Kind: String, Codable { case routine, workout, meal, weight, goals, deleted }
+    private enum Kind: String, Codable { case routine, workout, face, meal, weight, goals, deleted }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: Keys.self)
@@ -149,6 +149,7 @@ struct Entry: Identifiable, Codable, Equatable {
         switch try values.decode(Kind.self, forKey: .kind) {
         case .routine: content = .routine(try values.decode(Training.self, forKey: .data))
         case .workout: content = .workout(try values.decode(Training.self, forKey: .data))
+        case .face: content = .face
         case .meal: content = .meal(try values.decode(Meal.self, forKey: .data))
         case .weight: content = .weight(try values.decode(WeighIn.self, forKey: .data))
         case .goals: content = .goals(try values.decode(Goals.self, forKey: .data))
@@ -168,6 +169,8 @@ struct Entry: Identifiable, Codable, Equatable {
         case .workout(let workout):
             kind = .workout
             try values.encode(workout, forKey: .data)
+        case .face:
+            kind = .face
         case .meal(let meal):
             kind = .meal
             try values.encode(meal, forKey: .data)

@@ -10,6 +10,10 @@ extension Array where Element == Entry {
         Set(workouts.map { calendar.startOfDay(for: $0.at) })
     }
 
+    func faceDays(calendar: Calendar = .current) -> Set<Date> {
+        Set(compactMap { $0.content == .face ? calendar.startOfDay(for: $0.at) : nil })
+    }
+
     func nutritionByDay(calendar: Calendar = .current) -> [Date: Nutrition] {
         Dictionary(grouping: meals) { calendar.startOfDay(for: $0.at) }
             .mapValues { Nutrition($0.compactMap(\.meal)) }
