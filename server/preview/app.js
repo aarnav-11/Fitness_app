@@ -39,12 +39,14 @@ const volume = w => w.exercises.reduce((n,x)=>n+x.sets.reduce((m,s)=>m+s.kg*s.re
 const seconds = n => Math.floor(n/60)+':'+pad(n%60);
 const tabs = ['Workouts','Nutrition','Calendar','Progress'];
 const presets = [
-  ['Full body',['Squat',8],['Bench press',8],['Dumbbell row',10],['Romanian deadlift',10]],
-  ['Push',['Bench press',8],['Incline dumbbell press',10],['Shoulder press',10],['Lateral raise',12],['Triceps pushdown',12]],
-  ['Pull',['Lat pulldown',10],['Barbell row',8],['Seated cable row',10],['Face pull',12],['Dumbbell curl',12]],
-  ['Legs',['Squat',8],['Romanian deadlift',10],['Leg press',10],['Leg curl',12],['Calf raise',15]],
-  ['Bodyweight',['Bodyweight squat',12],['Push-up',10],['Reverse lunge',10],['Glute bridge',12]]
-].map(([name,...ex],i)=>({id:'preset'+i,kind:'preset',data:{name,exercises:ex.map(([name,reps])=>({name,restSeconds:90,sets:Array.from({length:3},()=>({kg:0,reps}))}))}}));
+  ['Full body',['Leg press',8],['Machine chest press',10],['Chest-supported machine row',10],['Seated leg curl',12],['Lat pulldown',10]],
+  ['Push',['Machine chest press',10],['Machine shoulder press',10],['Pec deck',12],['Lateral raise',12],['Rope triceps pushdown',12]],
+  ['Pull',['Lat pulldown',10],['Chest-supported machine row',10],['Reverse pec deck',12],['Dumbbell curl',12]],
+  ['Legs',['Leg press',10],['Hip thrust',10],['Seated leg curl',12],['Leg extension',12],['Seated calf raise',15]],
+  ['Bodyweight',['Bodyweight squat',12],['Push-up',8],['Glute bridge',12],['Prone W pull',10],['Dead bug',10]]
+].map(([name,...ex],i)=>({id:'preset'+i,kind:'preset',data:{name,
+  notes:'Warm up first. Choose a load or variation that leaves 2–3 good reps in reserve. Use a comfortable range and stop if you feel pain.',
+  exercises:ex.map(([name,reps])=>({name,restSeconds:90,sets:Array.from({length:3},()=>({kg:0,reps}))}))}}));
 
 let entries=[], cursor=0, goals={}, tab=0, day=today(), history=today(), unit=localStorage.getItem('unit')||'kg';
 let active=JSON.parse(localStorage.getItem('session')||'null'), editing=null, selected=null, toastTimeout;
@@ -627,7 +629,15 @@ function schedule(){
   ${button('schedule-save','Schedule workout','primary')}
   ${selected.data.scheduledDays.filter(k=>k>=today()).map(k=>list(line('unschedule:'+k,dayLabel(date(k)),'<span class="danger">Remove</span>'))).join('')}</div>`);
 }
-const movements = [...new Set(presets.flatMap(e=>e.data.exercises.map(x=>x.name)).concat(['Deadlift','Pull-up','Dip','Overhead press','Dumbbell bench press','Hammer curl','Crunch','Sit-up','Chin-up','Front squat','Leg extension','Barbell curl','Cable fly','Calf raise','Glute bridge','Back extension','Skull crusher','Side plank','Hip thrust','Walking lunge','Lunge','Shrug','Arnold press','Seated row','Reverse fly','Bulgarian split squat','Triceps extension']))].sort();
+const movements = [...new Set(presets.flatMap(e=>e.data.exercises.map(x=>x.name)).concat([
+  'Arnold press','Back extension','Barbell curl','Barbell row','Bench press','Bodyweight triceps extension',
+  'Bulgarian split squat','Cable curl','Cable fly','Calf raise','Chin-up','Crunch',
+  'Deadlift','Dip','Dumbbell bench press','Dumbbell row','Face pull','Front squat',
+  'Goblet squat','Hammer curl','Hanging leg raise','Incline bench press','Incline dumbbell press','Lunge',
+  'Overhead press','Overhead triceps extension','Pull-up','Rear delt fly','Reverse lunge','Romanian deadlift',
+  'Seated cable row','Shoulder press','Shrug','Side plank','Sit-up','Skull crusher',
+  'Squat','Triceps pushdown','Walking lunge'
+]))].sort();
 const previous = (name,timed) => rows('workout').flatMap(e=>e.data.exercises)
   .find(x=>x.name.trim().toLowerCase()===name.trim().toLowerCase()&&(timed==null||(x.sets[0].seconds!=null)===timed))?.sets;
 function setValues(s,u=unit) {

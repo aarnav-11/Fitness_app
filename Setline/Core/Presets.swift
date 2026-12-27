@@ -143,28 +143,34 @@ struct ExerciseDemo {
 
 extension Training {
     static let presets: [Training] = [
-        preset("Full body", [("Squat", 8), ("Bench press", 8), ("Dumbbell row", 10), ("Romanian deadlift", 10)]),
-        preset("Push", [("Bench press", 8), ("Incline dumbbell press", 10), ("Shoulder press", 10),
-                        ("Lateral raise", 12), ("Triceps pushdown", 12)]),
-        preset("Pull", [("Lat pulldown", 10), ("Barbell row", 8), ("Seated cable row", 10),
-                        ("Face pull", 12), ("Dumbbell curl", 12)]),
-        preset("Legs", [("Squat", 8), ("Romanian deadlift", 10), ("Leg press", 10),
-                        ("Leg curl", 12), ("Calf raise", 15)]),
-        preset("Bodyweight", [("Bodyweight squat", 12), ("Push-up", 10), ("Reverse lunge", 10), ("Glute bridge", 12)])
+        preset("Full body", [("Leg press", 8), ("Machine chest press", 10), ("Chest-supported machine row", 10),
+                        ("Seated leg curl", 12), ("Lat pulldown", 10)]),
+        preset("Push", [("Machine chest press", 10), ("Machine shoulder press", 10), ("Pec deck", 12),
+                        ("Lateral raise", 12), ("Rope triceps pushdown", 12)]),
+        preset("Pull", [("Lat pulldown", 10), ("Chest-supported machine row", 10), ("Reverse pec deck", 12),
+                        ("Dumbbell curl", 12)]),
+        preset("Legs", [("Leg press", 10), ("Hip thrust", 10), ("Seated leg curl", 12),
+                        ("Leg extension", 12), ("Seated calf raise", 15)]),
+        preset("Bodyweight", [("Bodyweight squat", 12), ("Push-up", 8), ("Glute bridge", 12),
+                        ("Prone W pull", 10), ("Dead bug", 10)])
     ]
 
     private static func preset(_ name: String, _ moves: [(String, Int)]) -> Training {
         let exercises = moves.map { movement, reps in
             Exercise(name: movement, sets: Array(repeating: LiftSet(kg: 0, reps: reps), count: 3))
         }
-        return Training(name: name, exercises: exercises, scheduledDays: [])
+        return Training(name: name, notes: "Warm up first. Choose a load or variation that leaves 2–3 good reps in reserve. Use a comfortable range and stop if you feel pain.",
+                        exercises: exercises, scheduledDays: [])
     }
 
     static let exerciseNames = Set(presets.flatMap { $0.exercises.map(\.name) } + [
-        "Arnold press", "Back extension", "Barbell curl", "Bulgarian split squat", "Cable curl", "Cable fly",
-        "Chest press", "Chin-up", "Crunch", "Deadlift", "Dip", "Dumbbell bench press", "Front squat",
-        "Goblet squat", "Hammer curl", "Hanging leg raise", "Hip thrust", "Incline bench press", "Leg extension",
-        "Lunge", "Overhead press", "Pull-up", "Rear delt fly", "Reverse fly", "Shrug", "Sit-up",
-        "Skull crusher", "Triceps extension", "Walking lunge"
+        "Arnold press", "Back extension", "Barbell curl", "Barbell row", "Bench press",
+        "Bodyweight triceps extension", "Bulgarian split squat", "Cable curl", "Cable fly", "Calf raise",
+        "Chin-up", "Crunch", "Deadlift", "Dip", "Dumbbell bench press",
+        "Dumbbell row", "Face pull", "Front squat", "Goblet squat", "Hammer curl",
+        "Hanging leg raise", "Incline bench press", "Incline dumbbell press", "Lunge", "Overhead press",
+        "Overhead triceps extension", "Pull-up", "Rear delt fly", "Reverse lunge", "Romanian deadlift",
+        "Seated cable row", "Shoulder press", "Shrug", "Side plank", "Sit-up",
+        "Skull crusher", "Squat", "Triceps pushdown", "Walking lunge"
     ])
 }

@@ -25,6 +25,24 @@ test('all creator movements and both exercise pickers have form guides', () => {
   assert.equal(guides.has(keyFor('My custom press')),false);
 });
 
+test('the five starter plans and movement choices match on iPhone and web', () => {
+  const swift = read('../../Setline/Core/Presets.swift').split('extension Training {').at(-1);
+  const app = read('../preview/app.js');
+  const basic = app.split('const presets = [')[1].split('].map')[0];
+  const plans = [...swift.matchAll(/preset\("([^"]+)", \[([^\]]+)\]\)/g)].map(([,title,moves])=>
+    [title,...Array.from(moves.matchAll(/\("([^"]+)", (\d+)\)/g),([,name,reps])=>[name,Number(reps)])]);
+  assert.equal(plans.length,5);
+  assert.deepEqual(plans,JSON.parse('['+basic.replaceAll("'",'"')+']'));
+  for (const [title,...moves] of plans) {
+    const ids = moves.map(([name])=>guides.get(keyFor(name)).baseName);
+    assert.equal(new Set(ids).size,moves.length,title);
+  }
+  const extra = swift.split('static let exerciseNames = ')[1];
+  const picker = app.split('const movements = ')[1].split(';')[0];
+  assert.deepEqual(Array.from(extra.matchAll(/"([^"]+)"/g),m=>m[1]),
+    Array.from(picker.matchAll(/'([^']+)'/g),m=>m[1]));
+});
+
 test('every movement and alias has a local film or a playable YouTube reference', () => {
   const files = new Set();
   for (const item of guides.values()) {
