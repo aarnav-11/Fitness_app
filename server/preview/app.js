@@ -1,4 +1,4 @@
-import { exerciseHistory } from './history.js';
+import { exerciseHistory, suggestedWorkout } from './history.js';
 import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from './presets.js';
 
 const $ = s => document.querySelector(s);
@@ -100,13 +100,24 @@ function ago(e) {
   const minutes=Math.floor((Date.now()/1000-e.at)/60);
   return minutes<1?'Just now':minutes<60?minutes+'m ago':minutes<1440?Math.floor(minutes/60)+'h ago':dayLabel(localDate(e));
 }
+function workoutActions(now) {
+  const planned=plans(dateKey(now)), history=rows('workout');
+  const next=suggestedWorkout(history,rows('routine'),planned,now);
+  const name=next?.data.name;
+  const title=next?'Start your '+esc(name)+(/workout$/i.test(name)?'':' workout'):'Start workout';
+  const empty=next||planned.length?button('start','Start an empty workout','muted'):'';
+  const repeat=!planned.length&&history.length?button('start:'+history[0].id,'<span>Repeat '+esc(history[0].data.name)+'</span>','link repeat'):'';
+  return `${planned.length?`<h2>Planned for today</h2><div class="card list">${planned.map(routineItem).join('')}</div>`:next?'<p>Next in your split</p>':''}
+    ${next||!planned.length?button(next?'start:'+next.id:'start',title,'primary'):''}
+    ${empty||repeat?`<div class="row">${empty}${repeat}</div>`:''}`;
+}
 function workouts() {
   const now=new Date(), latest=rows('weight')[0], target=goals.weeklyWorkouts;
   const count=recent((now.getDay()+6)%7+1).length;
   const first=dateKey(new Date(now.getFullYear(),now.getMonth()-2,1));
   const trained=new Set(rows('workout').map(asDate).filter(k=>k>=first&&k<=today())), meals=foodDays(), faces=faceDays();
   const ring=`<div class="ring"><svg width="66" height="66" viewBox="0 0 66 66" fill="none"><circle cx="33" cy="33" r="31" stroke="#414148" stroke-width="3.6"/><circle cx="33" cy="33" r="31" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${target&&count?194.78*Math.min(count/target,1):0} 195" transform="rotate(-90 33 33)"/></svg>${count}</div>`;
-  const planned=plans(today()), saved=rows('routine'), last=rows('workout')[0];
+  const saved=rows('routine');
   return header('Workouts',round('settings','settings','Settings')+round('add','plus','Add'))+`<div class="stack">
     <div class="tilegrid">
     ${button('goals',ring+label('This week',target?'Goal of '+target+' workout'+(target===1?'':'s'):'Set a weekly goal'),'tile card')}
@@ -114,9 +125,7 @@ function workouts() {
     </div>
     ${button('workout-calendar',`<div class="months">${[-2,-1,0].map(i=>workoutMonth(new Date(now.getFullYear(),now.getMonth()+i,1),meals,trained,faces)).join('')}</div><div class="row">${label('Workout days','Last 3 months')}<strong>${trained.size}</strong>${arrow}</div>`,'activity card')}
     ${button('tab:3',label('Volume lifted','Last 7 days')+`<strong>${fmt(Math.round(fromKg(total(recent(7)))))} <span>${unit}</span></strong>`+arrow,'volume card row')}
-    ${planned.length?`<h2>Planned for today</h2><div class="card list">${planned.map(routineItem).join('')}</div>`:''}
-    ${active?'':button('start',planned.length?'Start an empty workout':'Start workout','primary')}
-    ${!active&&!planned.length&&last?button('start:'+last.id,'<span>Repeat '+esc(last.data.name)+'</span>','link repeat'):''}
+    ${active?'':`<div id="workout-actions" class="stack" data-minute="${Math.floor(now/60000)}">${workoutActions(now)}</div>`}
   </div>
   ${heading('Routines',button('new','New','link'))}
   ${creatorPlans.length?button('creators',label('Creator workouts',creatorPlans.length+' presets · '+creators().length+' channels')+arrow,'card row creator-entry'):''}
@@ -409,6 +418,12 @@ function ask(question, action, destructive=true){
 function tick(){
   if(tab===4&&$('.face-check')?.dataset.day!==today())refreshFaceCheck();
   $('#clock').textContent=timeLabel(new Date()).split(' ')[0];
+  const actions=$('#workout-actions'), minute=Math.floor(Date.now()/60000);
+  if(actions&&!active&&+actions.dataset.minute!==minute){
+    actions.dataset.minute=minute;
+    const html=workoutActions(new Date());
+    if(actions.innerHTML!==html)actions.innerHTML=html;
+  }
   if(!active)return;
   const left=Math.max(0,Math.ceil((active.deadline-Date.now())/1000));
   const elapsed=seconds(Math.max(0,Math.floor((Date.now()-active.start)/1000)));

@@ -39,13 +39,7 @@ enum ReminderKind: String, CaseIterable {
     }
 
     func minute(history: [Int]) -> Int {
-        let usual: Int?
-        if history.count >= 3 {
-            let sorted = history.sorted()
-            usual = (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
-        } else {
-            usual = nil
-        }
+        let usual = usualMinute(history)
         switch self {
         case .workout: return (usual ?? 18 * 60) - 30
         case .face: return 7 * 60 + 30

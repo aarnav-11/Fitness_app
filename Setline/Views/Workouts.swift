@@ -33,18 +33,8 @@ struct WorkoutsScreen: View {
                                          progress: { store.tab = .progress })
                     }
                     if store.active == nil {
-                        let today = store.journal.planned(on: store.today)
-                        if today.isEmpty {
-                            MainAction(title: "Start workout") { store.start() }
-                            if let last = store.entries.first(where: { $0.workout != nil })?.workout {
-                                Button("Repeat \(last.name)") { store.start(last) }
-                                    .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime)
-                                    .lineLimit(1).frame(minHeight: 44).padding(.vertical, -8)
-                            }
-                        } else {
-                            ScheduledList(entries: today)
-                            Button("Start an empty workout") { store.start() }
-                                .font(.subheadline.weight(.medium)).foregroundStyle(Color.muted)
+                        TimelineView(.everyMinute) { _ in
+                            WorkoutActions(now: Date())
                         }
                     }
                     RoutineList(routines: store.entries.routines, newRoutine: newRoutine)
@@ -223,6 +213,41 @@ private struct MonthRings: View {
     }
 }
 
+private struct WorkoutActions: View {
+    @Environment(AppStore.self) private var store
+    let now: Date
+
+    var body: some View {
+        let planned = store.journal.planned(on: now)
+        let next = store.entries.suggestedWorkout(at: now, planned: planned)
+        VStack(spacing: 12) {
+            if !planned.isEmpty {
+                ScheduledList(entries: planned)
+            } else if next != nil {
+                Text("Next in your split").font(.subheadline.weight(.medium)).foregroundStyle(Color.muted)
+            }
+            if let next, let plan = next.routine ?? next.workout {
+                let suffix = plan.name.lowercased().hasSuffix("workout") ? "" : " workout"
+                MainAction(title: "Start your \(plan.name)\(suffix)") {
+                    store.start(plan, routineID: next.routine == nil ? nil : next.id)
+                }.lineLimit(2).multilineTextAlignment(.center)
+            } else if planned.isEmpty {
+                MainAction(title: "Start workout") { store.start() }
+            }
+            HStack(spacing: 20) {
+                if next != nil || !planned.isEmpty {
+                    Button("Start an empty workout") { store.start() }.foregroundStyle(Color.muted).frame(minHeight: 44)
+                }
+                if planned.isEmpty, let last = store.entries.first(where: { $0.workout != nil })?.workout {
+                    Button("Repeat \(last.name)") { store.start(last) }.foregroundStyle(Color.lime).lineLimit(1).frame(minHeight: 44)
+                }
+            }
+            .font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+            .padding(.vertical, -6)
+        }
+    }
+}
+
 struct ScheduledList: View {
     @Environment(AppStore.self) private var store
     var entries: [Entry]
@@ -234,11 +259,13 @@ struct ScheduledList: View {
                 if let plan = entry.routine {
                     HStack {
                         NavigationLink { TrainingDetail(entry: entry, training: plan) } label: {
-                            TrainingRow(training: plan, showChevron: false)
+                            TrainingRow(training: plan, showChevron: entries.count == 1)
                         }
-                        Button { store.start(plan, routineID: entry.id) } label: {
-                            RoundIcon(system: "play.fill", active: true)
-                        }.accessibilityLabel("Start " + plan.name)
+                        if entries.count > 1 {
+                            Button { store.start(plan, routineID: entry.id) } label: {
+                                RoundIcon(system: "play.fill", active: true)
+                            }.accessibilityLabel("Start " + plan.name)
+                        }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 10).card(radius: 21)
                 }

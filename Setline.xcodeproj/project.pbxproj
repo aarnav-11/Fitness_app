@@ -47,6 +47,7 @@
 		CFAFE3245D483114B7FF7C4E /* Statistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E918843248C6D3E61971F9 /* Statistics.swift */; };
 		D7E0C46783C47EF83C939AEE /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A31174189A604BC13134C6C /* ModelTests.swift */; };
 		FCF583F566CD48DE9D3754DC /* ReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4F9C941E8204FA7B0C887BB /* ReminderTests.swift */; };
+		11EA0510C2D54DF4AAC97675 /* WorkoutSuggestionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C984E52BE284117B60FAD14 /* WorkoutSuggestionTests.swift */; };
 		72DF0C83D4FC4929541E7C5B /* NutritionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FFEEA0AE9F53727B62A7BBE /* NutritionTests.swift */; };
 		DEA8FEB7E831AC846B6AB420 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F2C25DCD8965FB880EB7C3 /* AppStore.swift */; };
 		E0453018F3E9E9157EDC01F1 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FCF7BB6FAC9B7B56CE0F56D /* Connection.swift */; };
@@ -85,6 +86,7 @@
 		64520EBAD8779998D8519168 /* TrainingDetail.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainingDetail.swift; sourceTree = "<group>"; };
 		6A31174189A604BC13134C6C /* ModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		B4F9C941E8204FA7B0C887BB /* ReminderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReminderTests.swift; sourceTree = "<group>"; };
+		5C984E52BE284117B60FAD14 /* WorkoutSuggestionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutSuggestionTests.swift; sourceTree = "<group>"; };
 		4FFEEA0AE9F53727B62A7BBE /* NutritionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NutritionTests.swift; sourceTree = "<group>"; };
 		7E4228D0BD52BE97B4949441 /* Journal.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		7FCF7BB6FAC9B7B56CE0F56D /* Connection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 				8A07ECEC5DAE1495781525E3 /* JournalTests.swift */,
 				6A31174189A604BC13134C6C /* ModelTests.swift */,
 				B4F9C941E8204FA7B0C887BB /* ReminderTests.swift */,
+				5C984E52BE284117B60FAD14 /* WorkoutSuggestionTests.swift */,
 				4FFEEA0AE9F53727B62A7BBE /* NutritionTests.swift */,
 				B035C8B80AB2826F34C15042 /* SetupTests.swift */,
 				436719942E969781495C628E /* StorageTests.swift */,
@@ -376,6 +379,7 @@
 				3F0780A88C5B6B5EA885D488 /* JournalTests.swift in Sources */,
 				D7E0C46783C47EF83C939AEE /* ModelTests.swift in Sources */,
 				FCF583F566CD48DE9D3754DC /* ReminderTests.swift in Sources */,
+				11EA0510C2D54DF4AAC97675 /* WorkoutSuggestionTests.swift in Sources */,
 				72DF0C83D4FC4929541E7C5B /* NutritionTests.swift in Sources */,
 				32D6B589C6F01EFA336CFDC6 /* SetupTests.swift in Sources */,
 				8F50E522E64C8BD2B5223F6D /* StorageTests.swift in Sources */,

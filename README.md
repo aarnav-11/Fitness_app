@@ -61,7 +61,9 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 ### Use it at the gym
 
 - Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.
-- On a day with no scheduled routine, tap **Repeat** below **Start workout** to reuse your last completed session. It keeps each set’s weight, reps or interval and the exercise’s rest setting. The timer and checkmarks start fresh.
+- A scheduled routine gets a start button for the day. If you planned several, choose one from **Planned for today**.
+- On an unplanned day, **Next in your split** can offer **Start your Push workout** or the next session in another repeating sequence. Setline looks for two matching rounds of 2–7 workouts in the last four weeks, using the first session each day. It waits for the same gap between sessions as last time and shows the suggestion within 90 minutes of your usual start. Training today or taking more than a week off hides the suggestion.
+- Tap **Repeat** on an unplanned day to reuse your last completed session. It keeps each set’s weight, reps or interval and the exercise’s rest setting. The timer and checkmarks start fresh.
 - To plan a preset, open it and tap **Save as routine → Save**. Go back to **Workouts**, open the saved copy, select **Schedule**, pick a day and tap **Schedule workout**. Once synced, that copy is available to your assistants too.
 - Enter each load directly in its set row under **Weight (kg)** or **Weight (lb)**. Leave the field blank or use zero for bodyweight.
 - Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.

@@ -1,10 +1,50 @@
 import Foundation
 
+func usualMinute(_ minutes: [Int]) -> Int? {
+    guard minutes.count >= 3 else { return nil }
+    let sorted = minutes.sorted()
+    return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
+}
+
 extension Array where Element == Entry {
     var workouts: [Entry] { filter { $0.workout != nil } }
     var meals: [Entry] { filter { $0.meal != nil } }
     var weights: [Entry] { filter { $0.weight != nil } }
     var routines: [Entry] { filter { $0.routine != nil } }
+
+    func suggestedWorkout(at now: Date, planned: [Entry], calendar: Calendar = .current) -> Entry? {
+        if !planned.isEmpty { return planned.count == 1 ? planned.first : nil }
+        let today = calendar.startOfDay(for: now)
+        let recent = workouts.lastDays(29, through: now, calendar: calendar)
+        let byDay = Dictionary(grouping: recent) { calendar.startOfDay(for: $0.at) }
+        guard byDay[today] == nil, byDay.count >= 4 else { return nil }
+        let days = byDay.keys.sorted(by: >)
+        let sessions = days.compactMap { byDay[$0]?.min { $0.at < $1.at } }
+        let keys = sessions.map { entry -> String in
+            if let id = entry.workout?.routineID { return "id:" + id }
+            return "name:" + (entry.workout?.name.trimmed.lowercased() ?? "")
+        }
+        // Two matching rotations distinguish a split from a one-off pair of sessions.
+        guard let length = (2...Swift.min(7, keys.count / 2)).first(where: { size in
+            let cycle = keys.prefix(size)
+            return Set(cycle).count > 1 && cycle.elementsEqual(keys.dropFirst(size).prefix(size))
+        }) else { return nil }
+
+        let gap = calendar.dateComponents([.day], from: days[length], to: days[length - 1]).day!
+        let elapsed = calendar.dateComponents([.day], from: days[0], to: today).day!
+        guard elapsed >= gap, elapsed <= 7 else { return nil }
+
+        let minute: (Date) -> Int = { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
+        let starts = sessions.map { minute($0.at) }
+        guard let usual = usualMinute(starts), abs(minute(now) - usual) <= 90,
+              starts.filter({ abs($0 - usual) <= 90 }).count >= 3 else { return nil }
+
+        let next = sessions[length - 1]
+        if let id = next.workout?.routineID, let saved = first(where: { $0.id == id && $0.routine != nil }) {
+            return saved
+        }
+        return next
+    }
 
     func workoutDays(calendar: Calendar = .current) -> Set<Date> {
         Set(workouts.map { calendar.startOfDay(for: $0.at) })
