@@ -281,7 +281,8 @@ struct ExerciseEditor: View {
                     Image(systemName: "ellipsis").frame(width: 32, height: 40)
                 }.accessibilityLabel("Exercise options")
             }
-            HStack(spacing: 20) {
+            HStack(spacing: 12) {
+                FormGuideButton(name: exercise.name)
                 if let demo { DemoButton(demo: demo) }
                 MuscleButton(names: [exercise.name])
             }

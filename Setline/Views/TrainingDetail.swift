@@ -133,16 +133,14 @@ struct ExerciseSummary: View {
                     .accessibilityHint(mapped ? "Show muscles worked" : "")
                     .sheet(isPresented: $showMuscles) { MuscleDetail(names: [exercise.name]) }
                 Spacer()
-                if let demo {
-                    DemoButton(demo: demo).fixedSize(horizontal: true, vertical: false)
-                } else if exercise.restSeconds > 0 {
+                FormGuideButton(name: exercise.name)
+            }
+            HStack {
+                if let demo { DemoButton(demo: demo) }
+                if !compact, exercise.restSeconds > 0 {
                     Text("Rest " + exercise.restSeconds.clockText)
                         .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
                 }
-            }
-            if demo != nil, !compact, exercise.restSeconds > 0 {
-                Text("Rest " + exercise.restSeconds.clockText)
-                    .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
             }
             if let notes = exercise.notes?.nonempty { Hint(text: notes) }
             if !compact {
@@ -229,15 +227,11 @@ struct ExercisePicker: View {
             List {
                 if let name = query.nonempty, name.utf16.count <= 120,
                    !options.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
-                    Button { select(name) } label: {
-                        Label("Add “\(name)”", systemImage: "plus").foregroundStyle(Color.lime)
-                    }
+                    exerciseRow(name, create: true)
                 }
                 Section("Exercises") {
                     ForEach(filtered, id: \.self) { name in
-                        Button { select(name) } label: {
-                            Text(name).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                        exerciseRow(name)
                     }
                 }
             }
@@ -245,6 +239,18 @@ struct ExercisePicker: View {
             .searchable(text: $query, prompt: "Find or create an exercise")
             .pageTitle("Add exercise")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        }
+    }
+
+    private func exerciseRow(_ name: String, create: Bool = false) -> some View {
+        HStack {
+            Button { select(name) } label: {
+                Label(create ? "Add “\(name)”" : name, systemImage: "plus")
+                    .foregroundStyle(create ? Color.lime : .white)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            FormGuideButton(name: name)
         }
     }
 

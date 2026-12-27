@@ -1,0 +1,34 @@
+:host{display:block;overflow:auto;overscroll-behavior:contain;height:100dvh;color-scheme:dark;--accent:#cefa72;--muted:#aeafb9;font:16px/1.38 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#15151b;color:#fafafc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+main,section{max-width:540px;margin:0 auto;padding:2px 18px 20px;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;margin:0;padding:0;cursor:pointer;min-height:44px;accent-color:var(--accent)}
+button{font-weight:600}
+button:active{opacity:.65}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--accent)}
+[hidden]{display:none}
+h1,h2{font-size:24px;line-height:1.15;letter-spacing:-.7px;margin:0 0 14px}
+h2{margin:6px 0 7px;font-size:22px}
+p{margin:0;color:#d1d2da;line-height:1.45}
+.stage{border-radius:22px;background:radial-gradient(ellipse at 50% 60%,#3a4351,#222632 88%);box-shadow:inset 0 0 0 1px #ffffff12}
+#focus,#count{font-size:12px;letter-spacing:1.3px;font-weight:670;color:var(--accent);text-transform:uppercase}
+#focus{padding:15px 18px 0}
+#focus:before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;background:var(--accent);border-radius:50%;box-shadow:0 0 0 4px #cefa721a}
+canvas{width:100%;height:clamp(180px,36vh,328px);display:block}
+.controls,.buttons,#steps{display:flex;align-items:center}
+.controls{padding:0 18px 6px 6px;gap:6px}
+#play{flex:none;width:44px;display:grid;place-items:center}
+input[type=range]{flex:1;min-width:0}
+#steps{gap:5px}
+#steps button{flex:1}
+#steps button:after{content:"";display:block;height:4px;background:#393940;border-radius:6px}
+#steps button.done:after{background:#819c4d}
+#steps button[aria-current]:after{background:var(--accent)}
+.buttons{gap:10px;margin-top:18px}
+.buttons button{flex:1;border-radius:16px;min-height:50px;background:#313138}
+#next{background:var(--accent);color:#14150f;flex:1.8}
+.note{color:var(--muted);font-size:13px;margin:14px 0 0}
+#change{color:var(--accent);font-size:15px;margin-bottom:8px}
+input[type=search]{width:100%;padding:0 14px;margin:16px 0 10px;background:#28282e;border-radius:14px;cursor:text}
+#results button{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #ffffff18;font-weight:500}
+@media(max-height:560px){h1{font-size:21px;margin-bottom:8px}.buttons{margin-top:12px}canvas{height:142px}}

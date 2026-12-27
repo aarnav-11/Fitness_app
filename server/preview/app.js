@@ -4,6 +4,7 @@ import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from './pr
 const $ = s => document.querySelector(s);
 const page = $('#page'), overlay = $('#overlay');
 const paths = {
+  form:'M12 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2 6v4m20-4v4M2 8h4l1 3h10l1-3h4M12 11v5m-5 6 5-6 5 6',
   plus: 'M12 4v16M4 12h16', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12l5 5L20 6',
   next: 'M9 5l7 7-7 7', back: 'M15 5l-7 7 7 7', down: 'M5 9l7 7 7-7',
   settings: 'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M9 3v6m7 0v6m-8 0v6',
@@ -460,7 +461,26 @@ function previewMuscles(exercises){
 }
 function editLinks(plan,x,i){
   const map=mappedMuscles([x.name]).primary.length?button('muscles:edit:'+i,'Muscles','link muscle-link'):'';
-  return demoButton(plan,x,'edit:'+i)+map;
+  return formButton(x.name,'edit:'+i)+demoButton(plan,x,'edit:'+i)+map;
+}
+function formButton(name,position){
+  return name.trim()?button('form:'+position,icon('form',18)+'Form','link form-link','Form guide for '+name):'';
+}
+function showForm(name){
+  const mask=document.createElement('div'), origin=document.activeElement;
+  mask.className='shade form-sheet';
+  mask.innerHTML=`<section class="sheet" role="dialog" aria-modal="true" aria-label="Form guide">
+    <div class="between"><h3>Form guide</h3>${button('end-form',icon('close'),'round','Close form guide')}</div>
+    <form-guide exercise="${esc(name)}"></form-guide></section>`;
+  const done=mask.querySelector('button');
+  overlay.inert=true;
+  $('.screen').append(mask);
+  done.focus();
+  mask.onclick=e=>{
+    if(e.target!==mask&&!done.contains(e.target))return;
+    e.stopPropagation();
+    mask.remove();overlay.inert=false;origin?.focus({preventScroll:true});
+  };
 }
 function showMuscles(mode,index){
   const ex=(mode==='edit'?editor:selected.data).exercises;
@@ -582,7 +602,7 @@ function summary(x,plan,compact,i){
   const scheme=reps.every(n=>n===reps[0])?reps.length+' × '+reps[0]:reps.join(' / ');
   const info=compact?scheme+(x.sets[0].seconds?' sec · ':' reps · ')+rest:rest;
   const title=mappedMuscles([x.name]).primary.length?button('muscles:view:'+i,label(x.name,info),'muscle-title grow','Muscles for '+x.name):label(x.name,info);
-  return `<div class="card list"><div class="item">${title}${demoButton(plan,x,'view:'+i)}</div>${note}
+  return `<div class="card list"><div class="item">${title}${formButton(x.name,'view:'+i)}</div>${note}${demoButton(plan,x,'view:'+i)}
     ${compact?'':x.sets.map((s,i)=>`<div class="item"><p>Set ${i+1}</p><span>${s.kg?mass(s.kg)+' × ':''}${s.seconds?s.seconds+' sec':s.reps+' reps'}</span></div>`).join('')}</div>`;
 }
 function detail(id,split){
@@ -680,8 +700,13 @@ function picker(){
 function matches(q){
   const query=q.toLowerCase();
   const names=movements.filter(n=>n.toLowerCase().includes(query));
-  $('#matches').innerHTML=(q&&!names.some(n=>n.toLowerCase()===query)?line('create-ex','Add “'+q+'”',icon('plus')):'')+
-    names.map(n=>line('exercise-add:'+movements.indexOf(n),n,icon('plus',16))).join('');
+  if(q&&!names.some(n=>n.toLowerCase()===query))names.unshift(q);
+  $('#matches').innerHTML=names.map(n=>{
+    const index=movements.indexOf(n);
+    const add=index<0?'create-ex':'exercise-add:'+index;
+    const title=index<0?'Add “'+n+'”':n;
+    return `<div class="row">${button(add,icon('plus',16)+esc(title),'item')}${formButton(n,'pick:'+index)}</div>`;
+  }).join('');
 }
 function addExercise(name){
   if(!name||name.length>120)throw Error('Use an exercise name up to 120 characters.');
@@ -782,6 +807,9 @@ async function action(command){
     case 'split-day':return detail(j,id);
     case 'schedule-split':return scheduleSplit(id);
     case 'muscles':return showMuscles(id,j);
+    case 'form':
+      if(id==='pick')return showForm(movements[j]??$('#find').value.trim());
+      return showForm((id==='edit'?editor:selected.data).exercises[j].name);
     case 'back-creators':return library(true);
     case 'demo':{
       const plan=byId(id).info, move=plan.exercises[j];
@@ -900,6 +928,7 @@ document.addEventListener('securitypolicyviolation',e=>{
   $('.demo-sheet iframe')?.replaceWith(message);
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('.form-sheet'))return $('[data-go="end-form"]').click();
   if(e.key==='Escape'&&$('.muscle-sheet'))return $('[data-go="end-map"]').click();
   if(e.key==='Escape'&&$('.demo-sheet'))return $('[data-go="end-demo"]').click();
   if(e.key==='Escape'&&$('.confirm'))return $('[data-cancel]').click();
