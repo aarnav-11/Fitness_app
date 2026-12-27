@@ -7,8 +7,8 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
         let reps: [Int]?
         let seconds: [Int]?
         let restSeconds: Int
-        let start: Int
-        let end: Int
+        let start: Int?
+        let end: Int?
         let short: String?
         let shortSeconds: Int?
     }
@@ -17,8 +17,9 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     let creator: String
     let title: String
     let category: String
-    let published: String
-    let video: String
+    let published: String?
+    let video: String?
+    let source: String?
     let publisher: String?
     let notes: String
     let exercises: [Movement]
@@ -33,7 +34,9 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
         if !names.contains(preset.creator) { names.append(preset.creator) }
     }
 
-    var sourceURL: String { "https://www.youtube.com/watch?v=" + video }
+    // Several days can come from one upload. Keep the day link when saving a routine.
+    var sourceURL: String { source ?? "https://www.youtube.com/watch?v=" + (video ?? "") }
+    var sourceLabel: String { channel + " · " + (published ?? "Week 1") }
     var channel: String { publisher ?? creator }
 
     var training: Training {
@@ -68,10 +71,11 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
 
     // Matching by name keeps the right clip after a reorder or a partial workout.
     func demo(for name: String) -> ExerciseDemo? {
-        guard let move = exercises.first(where: { $0.name.lowercased() == name.trimmed.lowercased() }) else { return nil }
+        guard let video, let move = exercises.first(where: { $0.name.lowercased() == name.trimmed.lowercased() }),
+              let start = move.start, let end = move.end else { return nil }
         let shared = exercises.contains { $0.start == move.start && $0.name != move.name }
         return ExerciseDemo(video: video, name: move.name, channel: channel,
-                            start: move.start, end: move.end, shared: shared, short: move.short, shortSeconds: move.shortSeconds)
+                            start: start, end: end, shared: shared, short: move.short, shortSeconds: move.shortSeconds)
     }
 }
 
@@ -82,13 +86,16 @@ struct TrainingSplit: Decodable, Identifiable, Sendable {
     let source: String
     let notes: String
     let days: [String]
+    let published: String?
+
+    var byline: String { creator + (published.map { " · " + $0 } ?? "") }
 
     static let all: [TrainingSplit] = Catalog.load("splits") ?? []
     func session(_ day: String) -> CreatorPreset? { CreatorPreset.all.first { $0.id == day } }
     func matches(_ query: String) -> Bool {
         let alias = creator == "Chris Bumstead" ? "cbum" : ""
         let workouts = days.map { session($0)?.title ?? $0 }.joined(separator: " ")
-        let text = "\(creator) \(alias) \(title) \(id) \(workouts) training splits".lowercased()
+        let text = "\(byline) \(alias) \(title) \(id) \(workouts) training splits".lowercased()
         return query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
             .split(whereSeparator: \.isWhitespace).allSatisfy { text.contains($0) }
     }

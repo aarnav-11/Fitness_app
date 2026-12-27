@@ -6,6 +6,11 @@ struct CreatorWorkouts: View {
     @State private var category = "All"
     @State private var showSplits = false
 
+    private func featuredSplit(_ preset: CreatorPreset) -> TrainingSplit? {
+        guard query.trimmed.isEmpty, preset.source != nil else { return nil }
+        return TrainingSplit.all.first { $0.days.contains(preset.id) }
+    }
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
@@ -19,7 +24,7 @@ struct CreatorWorkouts: View {
                     ForEach(filtered) { split in
                         NavigationLink { SplitDetail(split: split) } label: {
                             VStack(alignment: .leading, spacing: 9) {
-                                Text(split.creator).font(.subheadline).foregroundStyle(Color.muted)
+                                Text(split.byline).font(.subheadline).foregroundStyle(Color.muted)
                                 HStack {
                                     Text(split.title).font(.headline)
                                     Spacer()
@@ -37,7 +42,9 @@ struct CreatorWorkouts: View {
                     }
                 } else {
                     let results = CreatorPreset.all.filter {
-                        (category == "All" || $0.category == category.lowercased()) && $0.matches(query)
+                        guard $0.published != nil, category == "All" || $0.category == category.lowercased() else { return false }
+                        if let split = featuredSplit($0) { return split.days.first(where: { $0 != "Rest" }) == $0.id }
+                        return $0.matches(query)
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 7) {
@@ -53,13 +60,18 @@ struct CreatorWorkouts: View {
                     }
                     if results.isEmpty { ContentUnavailableView.search(text: query) }
                     ForEach(results) { preset in
-                        NavigationLink { TrainingDetail(training: preset.training) } label: {
+                        let split = featuredSplit(preset)
+                        NavigationLink {
+                            if let split { SplitDetail(split: split) }
+                            else { TrainingDetail(training: preset.training) }
+                        } label: {
                             HStack(spacing: 13) {
                                 MuscleMap(targets: preset.targets).frame(width: 64, height: 72)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(preset.creator).font(.subheadline).foregroundStyle(Color.muted)
-                                    Text(preset.title).font(.headline)
-                                    Text(preset.published + "  ·  " + preset.exercises.count.counted("exercise"))
+                                    Text(split?.title ?? preset.title).font(.headline)
+                                    let detail = split.map { $0.days.count.counted("day") } ?? preset.exercises.count.counted("exercise")
+                                    Text((preset.published ?? "") + "  ·  " + detail)
                                         .font(.caption).foregroundStyle(Color.muted)
                                 }
                                 Spacer(minLength: 0)
@@ -86,7 +98,7 @@ struct SplitDetail: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) {
-                Hint(text: split.creator)
+                Hint(text: split.byline)
                 Text(split.title).font(.title.bold())
                 Hint(text: split.notes)
                 VStack(spacing: 0) {

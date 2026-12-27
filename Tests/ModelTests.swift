@@ -32,9 +32,9 @@ final class ModelTests: XCTestCase {
     }
 
     func testCreatorLibraryAndExerciseVideos() throws {
-        XCTAssertEqual(CreatorPreset.all.count, 51)
-        XCTAssertEqual(CreatorPreset.creators.count, 10)
-        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 383)
+        XCTAssertEqual(CreatorPreset.all.count, 244)
+        XCTAssertEqual(CreatorPreset.creators.count, 60)
+        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 1498)
         XCTAssertEqual(CreatorPreset.all.filter { $0.matches("CBum   Pull") }.map(\.id), ["bumstead-pull"])
         XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Chris Bumstead's push day") }.map(\.id), ["bumstead-push"])
         XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Jeff Nippard Pull B") }.map(\.id), ["nippard-pull-b"])
@@ -46,13 +46,18 @@ final class ModelTests: XCTestCase {
             XCTAssertEqual(CreatorPreset.source(plan.sourceURL)?.id, preset.id)
             for exercise in plan.exercises {
                 XCTAssertFalse(MuscleTargets([exercise.name]).primary.isEmpty)
+                XCTAssertTrue(exercise.sets.allSatisfy { $0.kg == 0 && ($0.seconds ?? $0.reps) > 0 })
+                guard let video = preset.video else {
+                    XCTAssertEqual(URL(string: preset.sourceURL)?.host, "www.boostcamp.app")
+                    XCTAssertNil(preset.demo(for: exercise.name))
+                    continue
+                }
                 let demo = try XCTUnwrap(preset.demo(for: exercise.name))
                 XCTAssertTrue(demo.start < demo.end)
-                XCTAssertEqual(demo.watchURL.absoluteString, "\(preset.sourceURL)&t=\(demo.start)s")
+                XCTAssertEqual(demo.watchURL.absoluteString, "https://www.youtube.com/watch?v=\(video)&t=\(demo.start)s")
                 XCTAssertEqual(demo.embedURL.host, "www.youtube-nocookie.com")
-                XCTAssertEqual(demo.embedURL.path, "/embed/" + (demo.short ?? preset.video))
+                XCTAssertEqual(demo.embedURL.path, "/embed/" + (demo.short ?? video))
                 XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(demo.short == nil ? demo.start : 0)&end=\(demo.shortSeconds ?? demo.end)"))
-                XCTAssertTrue(exercise.sets.allSatisfy { $0.kg == 0 && ($0.seconds ?? $0.reps) > 0 })
             }
         }
         XCTAssertNil(CreatorPreset.source("https://example.invalid/?v=Ea5KbgVDdWQ"))
@@ -109,6 +114,21 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(bulk.plans(starting: start, existing: plans).isEmpty)
         XCTAssertTrue(MuscleTargets(["Rower"]).primary.contains("Quads"))
         XCTAssertTrue(MuscleTargets(["Diamond push-up"]).support.contains("Chest"))
+    }
+
+    func testSharedSourcesKeepEachTrainingDayAndReuseOnlyRepeatedSessions() throws {
+        let start = Date()
+        for split in TrainingSplit.all where split.complete {
+            let plans = split.plans(starting: start)
+            let days = split.days.filter { $0 != "Rest" }
+            XCTAssertEqual(plans.count, Set(days).count)
+            XCTAssertEqual(plans.flatMap { $0.scheduledDays ?? [] }.count, days.count)
+            XCTAssertTrue(split.plans(starting: start, existing: plans).isEmpty)
+        }
+        let rotation = try XCTUnwrap(TrainingSplit.all.first { $0.id == "athlean-x" })
+        XCTAssertEqual(rotation.plans(starting: start).map { $0.scheduledDays?.count }, [3, 3])
+        let phul = try XCTUnwrap(TrainingSplit.all.first { $0.id == "brandon-campbell" })
+        XCTAssertEqual(phul.plans(starting: start).count, 4)
     }
 
     func testImportedExerciseDemoSurvivesDraftAndHasOnlyTrustedURLs() throws {

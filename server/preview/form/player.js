@@ -186,7 +186,19 @@ function mountPlayer(host,root) {
   });
   observer.observe(canvas);
 
-  const start = () => match ? showGuide(match) : chooseGuide();
+  function start() {
+    if (match) return showGuide(match);
+    const demo = demonstrationFor({name:requested}, sessions ?? []);
+    if (!demo) return chooseGuide();
+    $('main').hidden = false;
+    $('#name').textContent = requested;
+    $('.modes').hidden = true;
+    $('#steps').remove();
+    $('.buttons').remove();
+    $('[aria-live]').remove();
+    showDemo(demo);
+    watch.hidden = false;
+  }
   if (sessions || location.protocol==='file:') start();
   else {
     // Standalone web previews do not have the host app's catalog.

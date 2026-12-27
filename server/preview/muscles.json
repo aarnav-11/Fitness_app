@@ -2,6 +2,7 @@
   "outline": "M 0 2 C 10 2 14 8 13 20 Q 16 19 13 26 L 10 30 L 10 39 Q 13 42 25 46 C 36 47 41 53 42 66 Q 44 70 42 73 Q 48 84 47 94 L 49 101 C 56 112 54 130 57 141 L 61 149 Q 64 158 62 159 L 58 151 L 59 164 Q 56 175 53 173 L 49 168 Q 47 162 48 150 L 49 143 C 46 132 39 122 39 109 L 38 103 Q 31 95 30 81 L 24 98 Q 21 107 24 119 C 25 128 32 144 31 161 C 32 181 26 197 25 207 Q 27 215 24 221 C 31 241 21 259 20 274 L 21 281 L 27 289 Q 31 294 25 295 L 12 295 Q 8 294 9 288 L 10 279 C 11 263 5 247 8 231 Q 10 220 7 212 L 5 200 C 1 189 2 162 0 156 Z",
   "parts": [
     {"name":"Base","both":"M 0 4 C 10 4 12 10 11 21 Q 9 34 4 35 L 0 36 Z M 0 39 L 7 36 L 12 48 L 0 52 Z M 10 208 Q 16 204 23 210 L 22 217 Q 13 223 10 213 Z M 12 282 L 19 281 L 25 292 L 11 292 Z"},
+    {"name":"Neck","both":"M 1 31 L 8 27 L 8 36 L 2 40 Z"},
     {"name":"Traps","front":"M 9 38 L 22 46 L 13 47 Z","back":"M 1 38 L 7 35 Q 8 43 23 47 L 16 53 Q 8 66 2 76 Z"},
     {"name":"Shoulders","front":"M 18 51 C 31 42 42 55 40 70 C 33 65 30 58 18 51 Z","back":"M 22 51 C 36 44 42 61 40 70 Q 29 68 22 51 Z"},
     {"name":"Chest","front":"M 1 57 C 8 48 21 51 30 64 L 32 69 C 27 78 14 80 6 76 Q 1 75 1 71 Z"},
@@ -21,6 +22,17 @@
     {"name":"Calves","front":"M 23 220 Q 27 236 20 254 L 17 269 L 16 237 Z M 10 221 L 14 227 L 11 254 Q 7 235 10 221 Z","back":"M 11 220 Q 20 228 15 248 L 11 253 Q 6 241 11 220 Z M 21 219 Q 29 237 18 256 L 17 246 Z"}
   ],
   "rules": [
+    {"words": ["neck curl", "neck extension"], "primary": ["Neck"], "support": []},
+    {"words": ["step up", "step down"], "primary": ["Quads", "Glutes"], "support": ["Hamstrings", "Calves"]},
+    {"words": ["glute kickback", "machine kickback", "cable kickback", "cable pull through"], "primary": ["Glutes"], "support": ["Hamstrings"]},
+    {"words": ["kneeling press", "landmine press", "anterior delt press"], "primary": ["Shoulders"], "support": ["Chest", "Triceps"]},
+    {"words": ["farmer s carry"], "primary": ["Forearms", "Traps"], "support": ["Abs", "Quads"]},
+    {"words": ["incline treadmill", "steady state cardio", "trampoline class"], "primary": ["Quads", "Calves"], "support": ["Glutes", "Hamstrings"]},
+    {"words": ["mat sculpt", "teaser", "hanging knee raise", "sliding pike", "pullover crunch", "a frame leg lift"], "primary": ["Abs"], "support": ["Hip flexors"]},
+    {"words": ["floor press", "spoto press", "decline cable press", "chest scoop"], "primary": ["Chest"], "support": ["Triceps", "Shoulders"]},
+    {"words": ["pull apart", "bent over cable fly"], "primary": ["Upper back", "Shoulders"], "support": ["Traps"]},
+    {"words": ["high pull", "upright row"], "primary": ["Shoulders", "Traps"], "support": ["Biceps"]},
+    {"words": ["bench dip"], "primary": ["Triceps"], "support": ["Chest", "Shoulders"]},
     {"words": ["hip abduction and adduction"], "primary": ["Glutes", "Adductors"], "support": []},
     {"words": ["side lying leg raise", "hip abduction", "knee rotation", "hip rotation"], "primary": ["Glutes"], "support": ["Hip flexors"]},
     {"words": ["adduction", "adductor"], "primary": ["Adductors"], "support": ["Glutes"]},

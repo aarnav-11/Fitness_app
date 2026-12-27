@@ -1,23 +1,26 @@
 # Creator workouts
 
-Browse 40 sessions from 10 creators, newest first within each category. All 303 exercise entries link to their place in the original workout.
+Browse 244 sessions from 60 creators. The [split catalog](../server/preview/splits.json) gives the original source for every schedule. The tables below document selected videos.
 
 [Bodybuilding (27)](#bodybuilding) · [Calisthenics (6)](#calisthenics) · [Cardio (4)](#cardio) · [Abs (3)](#abs)
 
 In **Workouts → Routines → Creator workouts**, choose **Latest** and filter by category or search for a creator, exercise or muscle. Tap **Muscles worked** for the whole session or tap an exercise name for its primary and supporting muscles. The map is a guide. Technique and equipment change which muscles work hardest.
 
-Start a workout or save an editable copy. Each preset adapts one upload, sometimes just a section. Adjust the sets, reps, interval lengths and rest times. Setline supplies starting values where the creator gives a range or leaves a count open. Weights start blank. The iPhone can log offline. Video playback needs internet access.
+Start a workout or save an editable copy. A single video can cover several days. Each day keeps its own source link when saved. Adjust the sets, reps, interval lengths and rest times. Setline supplies starting values where the creator gives a range or leaves a count open. Weights start blank. The iPhone can log offline. Video playback needs internet access.
 
 ## Training splits
 
-Choose **Training splits** for five documented schedules. Linked days open matching presets. **Rest** leaves a day free. Other unlinked days show the creator’s schedule without a preset. For schedules with all listed training days linked, select **First day → Schedule these days**. This adds one pass through the listed days. For partial schedules, save and schedule the linked sessions individually.
+Choose **Training splits** for 56 schedules. New video splits include 21 uploads from 2026 and eight from 2025. A creator may show a personal routine, teach a sample plan or present the exercise list on screen. The 21 written **Week 1** schedules cover the first week of public coach programs on Boostcamp. Suggested rest dates are labeled in the notes.
+
+Linked days open matching presets. **Rest** leaves a day free. Other unlinked days show the creator’s schedule without a preset. For schedules with all listed training days linked, select **First day → Schedule these days**. This adds one pass through the listed days. For partial schedules, save and schedule the linked sessions individually.
 
 | Schedule and source | Days in order | Coverage |
 | --- | --- | --- |
-| [Chris Bumstead · Olympia prep · 2020](https://www.youtube.com/watch?v=yFdbirlDYsY&t=845s) | Chest & triceps → Quads & calves → Back & biceps → Rest → Shoulders & upper chest → Hamstrings & lats → Arms → Rest | Historical rotation only. The later sessions below come from different training phases. [Split recap](https://fitnessvolt.com/chris-bumstead-olympia-training-split/) |
+| [Chris Bumstead · Olympia prep · 2020](https://www.youtube.com/watch?v=yFdbirlDYsY&t=911s) | Chest & triceps → Quads & calves → Back & biceps → Rest → Shoulders & upper chest → Hamstrings & lats → Arms → Rest | All six prep sessions from November and December 2020. |
 | [Jeff Nippard · Transformation · 2025](https://www.youtube.com/watch?v=PiYSbR2B85w&t=257s) | [Upper](https://www.youtube.com/watch?v=928aRhhPP8I) → [Lower](https://www.youtube.com/watch?v=hRZ5MM6gmlE) → Rest → Push → Pull → Legs | Upper and lower are available. Nippard describes Monday through Saturday and leaves Sunday unspecified. |
 | [Jeff Nippard · Push, pull, legs · 2023](https://jeffnippard.com/products/the-ultimate-push-pull-legs-system) | [Push A](https://www.youtube.com/watch?v=c3pbe3qzatQ) → [Pull A](https://www.youtube.com/watch?v=spKGN0XzErU) → [Legs A](https://www.youtube.com/watch?v=H6mRkx1x77k) → [Push B](https://www.youtube.com/watch?v=b6ouj88iBZs) → [Pull B](https://www.youtube.com/watch?v=DXL18E7QRbk) → [Legs B](https://www.youtube.com/watch?v=8zWDuWKdBZU) → Rest | All six workouts plus a rest day. |
-| [Sam Sulek · The Bulk Rebirth · 2026](https://www.youtube.com/watch?v=eWVeg8O-mAQ&t=360s) | [Chest](https://www.youtube.com/watch?v=eWVeg8O-mAQ) → [Arms](https://www.youtube.com/watch?v=MRTJcW8-Rzc) → [Chest](https://www.youtube.com/watch?v=eWVeg8O-mAQ) → [Arms](https://www.youtube.com/watch?v=MRTJcW8-Rzc) → [Legs](https://www.youtube.com/watch?v=-JsMUJS2PlM) → Rest | Six days. The two chest days and two arm days reuse their respective sessions. |
+| [Sam Sulek · Back is Back · 2026](https://www.youtube.com/watch?v=4ppZx-IeQqI&t=1464s) | Legs → Chest → [Back](https://www.youtube.com/watch?v=TFcyHiQt52k) → Arms | Four filmed workouts from December 19–22. |
+| [Sam Sulek · The Bulk Rebirth · 2026](https://www.youtube.com/watch?v=V7n76v2pTQ0&t=754s) | [Chest](https://www.youtube.com/watch?v=V7n76v2pTQ0) → [Arms](https://www.youtube.com/watch?v=Z-EtdWqhMiA) → Rest → [Chest](https://www.youtube.com/watch?v=eWVeg8O-mAQ) → [Arms](https://www.youtube.com/watch?v=MRTJcW8-Rzc) → [Legs](https://www.youtube.com/watch?v=-JsMUJS2PlM) | Five distinct sessions. |
 | [Calisthenics Family · Challenge · Days 1–5](https://www.youtube.com/watch?v=k3SJykXk5L4) | [Full body 1](https://www.youtube.com/watch?v=k3SJykXk5L4) → [Full body 2](https://www.youtube.com/watch?v=zp5canheIJ0) → [Abs & core](https://www.youtube.com/watch?v=BIBPSvzeL7E) → [Upper body](https://www.youtube.com/watch?v=1wJBeF7WUtw) → [Legs](https://www.youtube.com/watch?v=FeUESVRoJ_8) | The first five days of a seven-day challenge. Scheduling covers those five days only. |
 
 ## Exercise videos

@@ -11,10 +11,10 @@ const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, d
   scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL })', {atob}
 );
 
-test('all creator movements and both exercise pickers have form guides', () => {
+test('original creator movements and both exercise pickers have animated form guides', () => {
   const swift = read('../../Setline/Core/Presets.swift').split('extension Training {').at(-1);
   const app = read('../preview/app.js');
-  const names = new Set(presets.flatMap(p=>p.exercises.map(x=>x.name)));
+  const names = new Set(presets.filter(p=>!p.source).flatMap(p=>p.exercises.map(x=>x.name)));
   for (const [,name] of swift.matchAll(/\("([^"]+)", \d+\)/g)) names.add(name);
   for (const [,name] of swift.split('static let exerciseNames = ')[1].matchAll(/"([^"]+)"/g)) names.add(name);
   const basic = app.split('const presets = [')[1].split('].map')[0];
@@ -23,6 +23,19 @@ test('all creator movements and both exercise pickers have form guides', () => {
   for (const [,name] of picker.matchAll(/'([^']+)'/g)) names.add(name);
   for (const name of names) assert.ok(guides.has(keyFor(name)),name);
   assert.equal(guides.has(keyFor('My custom press')),false);
+});
+
+test('added training days have a form guide or an exact video for every movement', () => {
+  for (const day of presets.filter(p=>p.source)) {
+    for (const {name} of day.exercises) {
+      const item = guides.get(keyFor(name)) ?? {name};
+      const demo = demonstrationFor(item,presets);
+      assert.ok(demo?.publisher,name);
+      assert.match(demo.video,/^[\w-]{11}$/);
+      if (demo.end !== undefined) assert.ok(demo.start >= 0 && demo.end > demo.start);
+    }
+  }
+  assert.equal(demonstrationFor({name:'My custom press'},presets),undefined);
 });
 
 test('the five starter plans and movement choices match on iPhone and web', () => {

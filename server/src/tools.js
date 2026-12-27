@@ -79,7 +79,7 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
   }
 
   tool('list_presets', 'Find creator workouts and training splits',
-    'Newest first. Filter by category or search by creator, exercise, muscle or preset ID. One match includes timed demos. ' +
+    'Newest first. Filter by category or search by creator, exercise, muscle or preset ID. One match includes movement details and any video timestamps. ' +
     'Splits show day order. Use save_preset on the linked days only, respecting rest and any unlinked days.',
     { query: z.string().max(120).default(''), category: z.enum(['bodybuilding','calisthenics','cardio','abs']).optional() },
     true, ({ query, category }) => {
@@ -89,15 +89,15 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
       const cycles = splits.filter(s => matches.some(p => s.days.includes(p.id)) ||
         (!exact && matchesSplit(s, query) && (!category || presets.some(p => p.creator === s.creator && p.category === category))));
       return { splits: cycles, presets: matches.map(p => {
-        const source = 'https://www.youtube.com/watch?v=' + p.video;
-        const result = { preset_id: p.id, name: p.creator + ' · ' + p.title, published: p.published,
+        const video = 'https://www.youtube.com/watch?v=' + p.video;
+        const result = { preset_id: p.id, name: p.creator + ' · ' + p.title, ...(p.published ? { published: p.published } : {}),
           category: p.category, channel: p.publisher ?? p.creator,
-          exercises: p.exercises.map(x => x.name), source_url: source };
+          exercises: p.exercises.map(x => x.name), source_url: p.source ?? video };
         if (matches.length === 1) {
           result.notes = p.notes;
           result.movements = p.exercises.map(x => ({ name: x.name, ...muscleTargets([x.name], atlas.rules),
             ...(x.seconds ? { seconds: x.seconds } : { reps: x.reps }), rest_seconds: x.restSeconds,
-            notes: x.notes ?? '', watch_url: source + '&t=' + x.start + 's', end_seconds: x.end,
+            notes: x.notes ?? '', ...(p.video ? { watch_url: video + '&t=' + x.start + 's', end_seconds: x.end } : {}),
             ...(x.short ? { short_url: 'https://www.youtube.com/shorts/' + x.short } : {}) }));
         }
         return result;
@@ -105,7 +105,7 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     });
 
   tool('save_preset', 'Save a creator workout',
-    'Copy a built-in creator workout with video demos into saved routines, optionally scheduled for a local date. ' +
+    'Copy a built-in creator workout into saved routines, optionally scheduled for a local date. ' +
     'Use list_presets for its preset_id. Leaves loads unset and does not log a completed workout.',
     { preset_id: z.string().min(1).max(100), scheduled_for: z.iso.date().optional() }, false, args => {
       const preset = presets.find(p => p.id === args.preset_id);

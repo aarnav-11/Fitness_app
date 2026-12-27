@@ -26,7 +26,7 @@ struct TrainingDetail: View {
                 if let notes = plan.notes?.nonempty { Text(notes).foregroundStyle(Color.muted) }
                 if let source = plan.sourceURL, let url = URL(string: source), url.scheme == "https" {
                     Link(destination: url) {
-                        Text((preset.map { $0.channel + " · " + $0.published } ?? url.host ?? "Source") + " ↗")
+                        Text((preset?.sourceLabel ?? url.host ?? "Source") + " ↗")
                             .font(.subheadline.weight(.medium)).lineLimit(1)
                     }
                 }
@@ -102,7 +102,8 @@ struct TrainingDetail: View {
                 }
             }
             if entry == nil && preset?.loggingDefaults == true {
-                Text(plan.exercises.count.counted("exercise") + "  ·  Filmed session")
+                let kind = preset?.video == nil ? "Published program" : (preset?.source == nil ? "Filmed session" : "Creator video")
+                Text(plan.exercises.count.counted("exercise") + "  ·  " + kind)
             } else {
                 Text(plan.exercises.count.counted("exercise") + "  ·  " + plan.setCount.counted("set"))
             }

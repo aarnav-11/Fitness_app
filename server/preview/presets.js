@@ -12,7 +12,7 @@ export function muscleTargets(names, rules) {
 
 export function matchesSplit(split, query, workouts = []) {
   const alias = split.creator === 'Chris Bumstead' ? 'cbum' : '';
-  const text = [split.creator, alias, split.title, split.id, ...workouts, 'training splits'].join(' ').toLowerCase();
+  const text = [split.creator, split.published, alias, split.title, split.id, ...workouts, 'training splits'].join(' ').toLowerCase();
   return query.trim().toLowerCase().replace(/['’]s\b/g, '').split(/\s+/).every(word => text.includes(word));
 }
 
@@ -31,7 +31,7 @@ export function matchesPreset(preset, query, targets = []) {
 export function presetTraining(preset) {
   return {
     name: preset.creator + ' · ' + preset.title, notes: preset.notes,
-    sourceURL: 'https://www.youtube.com/watch?v=' + preset.video,
+    sourceURL: preset.source ?? 'https://www.youtube.com/watch?v=' + preset.video,
     scheduledDays: [],
     exercises: preset.exercises.map(x => ({
       name: x.name, notes: x.notes, restSeconds: x.restSeconds,

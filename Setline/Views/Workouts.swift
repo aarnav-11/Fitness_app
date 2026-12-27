@@ -290,7 +290,7 @@ struct RoutineList: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Creator workouts").font(.headline)
-                            Text(CreatorPreset.all.count.counted("preset") + " · " + CreatorPreset.creators.count.counted("channel"))
+                            Text(CreatorPreset.all.count.counted("preset") + " · " + CreatorPreset.creators.count.counted("creator"))
                                 .font(.subheadline).foregroundStyle(Color.muted)
                         }
                         Spacer()
