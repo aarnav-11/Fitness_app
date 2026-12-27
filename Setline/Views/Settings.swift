@@ -77,6 +77,10 @@ private struct NotificationSection: View {
                 }))) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(kind.label)
+                        if kind == .rings {
+                            Text("Get a morning boost and an evening heads-up when a nutrition ring is almost full. Up to two a day.")
+                                .font(.caption).foregroundStyle(Color.muted)
+                        }
                         if let next = notifications.upcoming.first(where: { $0.kind == kind && $0.date > Date() }) {
                             Text("Next \(next.date.formatted(.dateTime.month().day().hour().minute()))")
                                 .font(.caption).foregroundStyle(Color.muted)

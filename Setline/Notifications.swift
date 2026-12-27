@@ -126,10 +126,10 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
             if let old = pending.first(where: { $0.identifier == item.id }),
                (old.trigger as? UNCalendarNotificationTrigger)?.dateComponents == parts,
-               old.content.title == item.kind.title, old.content.body == item.kind.body { continue }
+               old.content.title == item.title, old.content.body == item.body { continue }
             let content = UNMutableNotificationContent()
-            content.title = item.kind.title
-            content.body = item.kind.body
+            content.title = item.title
+            content.body = item.body
             content.sound = .default
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             do {
@@ -142,7 +142,9 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        // A prompt to come back isn't useful while Setline is already open.
+        if notification.request.identifier.hasPrefix(Reminder.prefix + ReminderKind.rings.rawValue + ".") { return [] }
+        return [.banner, .sound]
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
@@ -156,7 +158,7 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
                 switch kind {
                 case .workout: store.tab = .training
                 case .face: store.tab = .face
-                case .breakfast, .lunch, .dinner:
+                case .breakfast, .lunch, .dinner, .rings:
                     store.mealDate = Date()
                     store.tab = .meals
                 }

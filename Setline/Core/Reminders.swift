@@ -1,13 +1,14 @@
 import Foundation
 
 enum ReminderKind: String, CaseIterable {
-    case workout, face, breakfast, lunch, dinner
+    case workout, face, breakfast, lunch, dinner, rings
     static let faceStart = 7 * 60 + 30
 
     var label: String {
         switch self {
         case .workout: "Scheduled workouts"
         case .face: "Facial routine"
+        case .rings: "Ring encouragement"
         default: rawValue.capitalized
         }
     }
@@ -21,32 +22,35 @@ enum ReminderKind: String, CaseIterable {
         }
     }
 
-    var title: String {
-        switch self {
-        case .workout: "Workout coming up"
-        case .face: "Good morning"
-        case .breakfast: "Breakfast time"
-        case .lunch: "Lunchtime"
-        case .dinner: "Dinner time"
-        }
-    }
-
-    var body: String {
-        switch self {
-        case .workout: "You have a workout planned today. Tap to see your routine."
-        case .face: "Time for your facial routine."
-        case .breakfast, .lunch, .dinner: "Have a moment to log your \(rawValue)?"
-        }
-    }
-
-    func minute(history: [Int], wakeMinute: Int?) -> Int {
+    fileprivate func prompt(history: [Int], wakeMinute: Int?, nutrition: Nutrition, goals: Goals)
+        -> (minute: Int, title: String, body: String)? {
         let usual = usualMinute(history)
+        let mealBody = "Have a moment to log your \(rawValue)?"
         switch self {
-        case .workout: return (usual ?? 18 * 60) - 30
-        case .face: return max(Self.faceStart, wakeMinute ?? 0)
-        case .breakfast: return usual ?? 8 * 60 + 30
-        case .lunch: return usual ?? 12 * 60 + 30
-        case .dinner: return usual ?? 19 * 60
+        case .workout:
+            return ((usual ?? 18 * 60) - 30, "Workout coming up", "You have a workout planned today. Tap to see your routine.")
+        case .face:
+            return (max(Self.faceStart, wakeMinute ?? 0), "Good morning", "Time for your facial routine.")
+        case .breakfast: return (usual ?? 8 * 60 + 30, "Breakfast time", mealBody)
+        case .lunch: return (usual ?? 12 * 60 + 30, "Lunchtime", mealBody)
+        case .dinner: return (usual ?? 19 * 60, "Dinner time", mealBody)
+        case .rings:
+            if let target = goals.calories, nutrition.calories >= target { return nil }
+            let macros = nutrition.macros(toward: goals)
+            // Use the same protein-first order as Nutrition. Only one ring gets the slot.
+            if let near = macros.first(where: { (0.8..<1).contains($0.fraction) }), let target = near.target {
+                let name = near.name == "Carbs" ? "carb" : near.name.lowercased()
+                let gap = target - near.grams
+                let left = gap < 1 ? "Less than 1 g" : "\(gap.number) g"
+                let tip = near.name == "Protein" && gap >= 10
+                    ? "If you’re hungry, a protein bar or a protein-rich meal could help. Tap to log it."
+                    : "Had a meal or snack you haven’t logged? Tap to add it."
+                return (20 * 60 + 30, "Your \(name) ring is almost full", "\(left) to go. \(tip)")
+            }
+            guard let start = macros.first(where: { (0.25..<0.8).contains($0.fraction) }) else { return nil }
+            let percent = Int((start.fraction * 100).rounded())
+            return (10 * 60 + 30, "Off to a great start",
+                    "You’re already \(percent)% of the way to your \(start.name.lowercased()) goal. Tap to see today’s rings.")
         }
     }
 }
@@ -56,6 +60,8 @@ struct Reminder: Equatable, Identifiable {
     let kind: ReminderKind
     let date: Date
     let id: String
+    let title: String
+    let body: String
 
     func shouldQueue(now: Date, pending: Set<String>, delivered: Set<String>, calendar: Calendar = .current) -> Bool {
         guard !delivered.contains(id) else { return false }
@@ -92,12 +98,16 @@ struct Reminder: Equatable, Identifiable {
         var logged = Set<ReminderKind>()
         var planned: [String: Set<String>] = [:]
         var completed = Set<String>()
+        var goals = Goals()
+        var meals: [Meal] = []
 
         for entry in entries {
+            if case .goals(let targets) = entry.content { goals = targets }
             if let days = entry.routine?.scheduledDays {
                 for key in days { planned[key, default: []].insert(entry.id) }
             }
             guard entry.at >= start, entry.at <= now else { continue }
+            if entry.at >= today, let meal = entry.meal { meals.append(meal) }
             let hour = calendar.component(.hour, from: entry.at)
             let kind: ReminderKind
             if let workout = entry.workout {
@@ -120,8 +130,10 @@ struct Reminder: Equatable, Identifiable {
             }
         }
 
-        let times = ReminderKind.allCases.filter(enabled.contains).map { kind in
-            (kind, kind.minute(history: Array((history[kind] ?? [:]).values), wakeMinute: wakeMinute))
+        let nutrition = Nutrition(meals)
+        let prompts = ReminderKind.allCases.filter(enabled.contains).map { kind in
+            (kind, kind.prompt(history: Array((history[kind] ?? [:]).values), wakeMinute: wakeMinute,
+                               nutrition: nutrition, goals: goals))
         }
         var result: [Reminder] = []
         // Leave room for rest timers. Refill the nearest 60 one-shot requests on each refresh.
@@ -129,7 +141,10 @@ struct Reminder: Equatable, Identifiable {
             let day = calendar.date(byAdding: .day, value: offset, to: today)!
             let key = day.dayKey(in: zone)
             var minutes: [Int] = []
-            for (kind, preferred) in times {
+            for (kind, prompt) in prompts {
+                guard let prompt else { continue }
+                // Never project today's progress onto another day or move a check-in past its slot.
+                if kind == .rings && (offset != 0 || minutes.contains { abs($0 - prompt.minute) < 20 }) { continue }
                 if kind == .workout {
                     guard var routines = planned[key] else { continue }
                     if offset == 0 {
@@ -141,16 +156,17 @@ struct Reminder: Equatable, Identifiable {
                 if offset == 0 && logged.contains(kind) { continue }
 
                 // Give workouts priority and keep neighboring prompts at least 20 minutes apart.
-                var minute = min(max(preferred, 7 * 60), 21 * 60)
+                var minute = min(max(prompt.minute, 7 * 60), 21 * 60)
                 for other in minutes.sorted() where abs(other - minute) < 20 {
                     minute = other + 20 <= 21 * 60 ? other + 20 : other - 20
                 }
                 minutes.append(minute)
                 guard let date = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day),
                       date > now else { continue }
-                result.append(Reminder(kind: kind, date: date, id: prefix + kind.rawValue + "." + key))
+                let id = prefix + kind.rawValue + "." + key + (kind == .rings ? ".\(minute)" : "")
+                result.append(Reminder(kind: kind, date: date, id: id, title: prompt.title, body: prompt.body))
             }
-            if result.count >= 60 { break }
+            if result.count >= 60 || enabled == [.rings] { break }
         }
         return Array(result.sorted { $0.date < $1.date }.prefix(60))
     }

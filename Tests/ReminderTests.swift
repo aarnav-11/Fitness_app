@@ -108,4 +108,78 @@ final class ReminderTests: XCTestCase {
         let meals = [4, 5, 6].flatMap { [meal($0, 5), meal($0, 22)] }
         XCTAssertEqual(schedule(meals, [.breakfast, .dinner]).prefix(2).map(\.date), [date(7, 7), date(7, 21)])
     }
+
+    func testMorningEncouragementNeedsOptInAndRealProgressToday() throws {
+        let goals = Entry(.goals(Goals(protein: 80)), at: date(-30, 8))
+        let log = meal(8, 8)
+        let now = date(8, 9)
+        XCTAssertTrue(schedule([log, goals], [], now: now).isEmpty)
+        XCTAssertTrue(schedule([log], [.rings], now: now).isEmpty)
+        XCTAssertTrue(schedule([log, Entry(.goals(Goals(protein: 0)))], [.rings], now: now).isEmpty)
+        XCTAssertTrue(schedule([log, Entry(.goals(Goals(protein: 81)))], [.rings], now: now).isEmpty)
+        let entries = [goals, meal(7, 23), log, meal(8, 12)]
+        let result = schedule(entries, [.rings], now: now)
+        XCTAssertEqual(result.map(\.date), [date(8, 10, 30)])
+        let prompt = try XCTUnwrap(result.first)
+        XCTAssertTrue(prompt.body.contains("25%"))
+        XCTAssertTrue(prompt.body.contains("protein"))
+        XCTAssertTrue(schedule(entries, [.rings], now: date(8, 10, 30)).isEmpty)
+        XCTAssertTrue(schedule(entries, [.rings], now: date(9, 7)).isEmpty)
+    }
+
+    func testNearGoalUsesUpdatedAmountAndCancelsOnCompletionOrRemoval() throws {
+        let goals = Entry(.goals(Goals(protein: 100)))
+        var entries = [goals, meal(7, 8), meal(7, 9), meal(7, 12), meal(7, 15)]
+        let morning = try XCTUnwrap(schedule(entries, [.rings], now: date(7, 10)).first)
+        let now = date(7, 18)
+        let result = schedule(entries, [.rings], now: now)
+        XCTAssertEqual(result.map(\.date), [date(7, 20, 30)])
+        let evening = try XCTUnwrap(result.first)
+        XCTAssertTrue(evening.title.contains("protein"))
+        XCTAssertTrue(evening.body.contains("20 g"))
+        XCTAssertTrue(evening.body.contains("protein bar"))
+        XCTAssertNotEqual(morning.id, evening.id)
+        XCTAssertTrue(evening.shouldQueue(now: now, pending: [], delivered: [morning.id]))
+        XCTAssertFalse(evening.shouldQueue(now: now, pending: [], delivered: [evening.id]))
+        XCTAssertEqual(result, schedule(entries.reversed(), [.rings], now: date(7, 20)))
+        XCTAssertTrue(schedule(entries, [.rings], now: date(7, 20, 30)).isEmpty)
+        XCTAssertTrue(schedule(Array(entries.dropLast()), [.rings], now: now).isEmpty)
+        entries[0] = Entry(.goals(Goals(protein: 92)))
+        let updated = try XCTUnwrap(schedule(entries, [.rings], now: now).first)
+        XCTAssertEqual(updated.id, evening.id)
+        XCTAssertTrue(updated.body.contains("12 g"))
+        entries.append(meal(7, 17))
+        XCTAssertTrue(schedule(entries, [.rings], now: now).isEmpty)
+        entries[0] = goals
+        XCTAssertTrue(schedule(entries, [.rings], now: now).isEmpty)
+    }
+
+    func testOnlyOneOpenRingGetsAnEveningSlotAndCalorieGoalTakesPriority() throws {
+        func prompts(_ goals: Goals) -> [Reminder] {
+            schedule([Entry(.goals(goals)), meal(7, 13)], [.rings], now: date(7, 15))
+        }
+        let result = prompts(Goals(protein: 25, carbs: 31, fat: 11))
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue(try XCTUnwrap(result.first).title.contains("protein"))
+        let carbs = try XCTUnwrap(prompts(Goals(protein: 20, carbs: 31, fat: 11)).first)
+        XCTAssertTrue(carbs.title.contains("carb"))
+        XCTAssertFalse(carbs.body.contains("protein"))
+        XCTAssertTrue(try XCTUnwrap(prompts(Goals(fat: 10.2)).first).body.contains("Less than 1 g"))
+        XCTAssertFalse(try XCTUnwrap(prompts(Goals(protein: 21)).first).body.contains("protein bar"))
+        XCTAssertTrue(prompts(Goals(calories: 300, protein: 25)).isEmpty)
+        XCTAssertTrue(prompts(Goals(calories: 250, protein: 25)).isEmpty)
+    }
+
+    func testRingCheckInYieldsToNearbyLearnedDinnerWithoutMovingToTomorrow() {
+        let entries = [Entry(.goals(Goals(protein: 25))), meal(7, 13)]
+        func prompts(dinnerMinute: Int) -> [Reminder] {
+            let history = [4, 5, 6].map { meal($0, 20, dinnerMinute) }
+            return schedule(entries + history, [.dinner, .rings], now: date(7, 16))
+        }
+        XCTAssertFalse(prompts(dinnerMinute: 11).contains { $0.kind == .rings })
+        let spaced = prompts(dinnerMinute: 10)
+        XCTAssertEqual(spaced.count, 60)
+        XCTAssertEqual(spaced.prefix(2).map(\.date), [date(7, 20, 10), date(7, 20, 30)])
+        XCTAssertEqual(spaced.filter { $0.kind == .rings }.count, 1)
+    }
 }
