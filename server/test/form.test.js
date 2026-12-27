@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import presets from '../preview/creators.json' with { type: 'json' };
 
@@ -43,43 +43,44 @@ test('the five starter plans and movement choices match on iPhone and web', () =
     Array.from(picker.matchAll(/'([^']+)'/g),m=>m[1]));
 });
 
-test('every movement and alias has a local film or a playable YouTube reference', () => {
-  const files = new Set();
+test('every movement has a YouTube source independent of workout ordering', () => {
+  const reversed = [...presets].reverse();
   for (const item of guides.values()) {
     const demo = demonstrationFor(item,presets);
     assert.ok(demo,item.name);
-    if (demo.file) {
-      assert.match(demo.file,/^films\/[a-z-]+\.mp4$/);
-      files.add(demo.file.slice(6));
-      continue;
-    }
+    assert.deepEqual(demonstrationFor(item,reversed),demo,item.name);
     assert.match(demo.video,/^[\w-]{11}$/);
     assert.ok(demo.publisher,item.name);
     const {embed,watch} = youtubeLinks(demo);
     const player = new URL(embed);
     assert.equal(player.origin,'https://www.youtube-nocookie.com');
     assert.equal(player.pathname,'/embed/'+demo.video);
-    assert.equal(new URL(watch).searchParams.get('v'),demo.video);
+    const original = new URL(watch);
+    assert.equal(original.origin,'https://www.youtube.com');
+    assert.equal(original.searchParams.get('v'),demo.video);
+    if (demo.start) assert.equal(original.searchParams.get('t'),demo.start+'s');
     if (demo.end!==undefined) {
       assert.ok(demo.start>=0 && demo.end>demo.start);
       assert.equal(Number(player.searchParams.get('start')),demo.start);
       assert.equal(Number(player.searchParams.get('end')),demo.end);
     }
   }
-  const folder = new URL('../preview/form/films/', import.meta.url);
-  assert.deepEqual([...files].sort(),readdirSync(folder).filter(n=>n.endsWith('.mp4')).sort());
-  for (const file of files) {
-    const data = readFileSync(new URL(file,folder));
-    assert.equal(data.toString('ascii',4,8),'ftyp',file);
-    assert.ok(data.includes('avc1') && data.includes('mdat'),file);
-  }
 });
 
-test('video selection respects aliases, equipment and known time ranges', () => {
+test('coaching videos match the exercise, equipment, grip and range of motion', () => {
   const demo = name=>demonstrationFor(guides.get(keyFor(name)),presets);
-  assert.equal(demo('Barbell bench press').file,'films/bench-press.mp4');
-  assert.ok(demo('Dumbbell bench press').video);
-  assert.notEqual(demo('Hammer curl').file,demo('Seated hammer curl').file);
+  assert.equal(demo('Barbell bench press').publisher,'Jeff Nippard');
+  assert.equal(demo('Incline dumbbell press').publisher,'Chris Bumstead');
+  assert.equal(demo('Pec deck').publisher,'Chris Bumstead');
+  assert.equal(demo('Leg press').publisher,'Jeff Nippard');
+  for (const [a,b] of [['Bench press','Dumbbell bench press'],['Hammer curl','Seated hammer curl'],
+      ['Machine row','Hammer Strength row'],['Pendlay row','Deficit Pendlay row'],
+      ['Squat','Bodyweight squat'],['Rope triceps pushdown','Triceps pushdown']]) {
+    assert.notEqual(youtubeLinks(demo(a)).watch,youtubeLinks(demo(b)).watch,a);
+  }
+  for (const name of ['Preacher curl','Dumbbell pullover']) {
+    assert.notEqual(demo(name).video,'spKGN0XzErU','Avoid the bottom-half-only segment for '+name);
+  }
   assert.equal(demo('Hip rotation').start,53);
   assert.equal(demo('Hip rotation').end,95);
   assert.equal(demo('Jumping jabs').estimated,true);

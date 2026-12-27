@@ -14,7 +14,7 @@ customElements.define('form-guide', class extends HTMLElement {
     <button id="change" hidden>‹ Choose another movement</button>
     <h1 id="name"></h1>
     <div class="modes" role="group" aria-label="Form demonstration">
-      <button id="film">Video</button>
+      <button id="film">YouTube</button>
       <button id="illustration">Animated steps</button>
     </div>
     <div id="media" hidden></div>
@@ -101,22 +101,10 @@ function mountPlayer(host,root) {
   }
 
   function clearMedia() {
-    media.querySelector('video')?.pause();
     media.replaceChildren();
   }
 
   function showDemo() {
-    if (demo.file) {
-      media.innerHTML = `<video playsinline muted loop controls preload="metadata"></video>
-        <a class="credit" href="https://ymove.app/" target="_blank" rel="noopener">Exercise video by Your Move ↗</a>`;
-      const video = media.querySelector('video');
-      video.setAttribute('aria-label',item.name+' demonstration');
-      video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      video.muted = true;
-      video.onerror = () => { if (media.contains(video)) setMode(false); };
-      video.src = new URL(demo.file,guideStyle);
-      return;
-    }
     const links = youtubeLinks(demo);
     media.innerHTML = `<a id="watch" target="_blank" rel="noopener">
       <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
@@ -124,17 +112,22 @@ function mountPlayer(host,root) {
       </svg>
       <strong></strong><span></span>
       </a><div class="source"><span></span>
-      <a target="_blank" rel="noopener">Open on YouTube ↗</a></div>`;
+      <a target="_blank" rel="noopener">Watch on YouTube ↗</a></div>`;
     const watch = $('#watch');
     watch.href = links.embed;
-    watch.querySelector('strong').textContent = demo.shared ? 'Play exercise sequence' : 'Play demonstration';
-    watch.querySelector('span').textContent = demo.publisher+' · YouTube';
+    watch.querySelector('strong').textContent = demo.publisher;
+    watch.querySelector('span').textContent = demo.shared ? 'Play exercise sequence' : 'Play demonstration';
+    watch.setAttribute('aria-label','Play '+item.name+' with '+demo.publisher);
     const clock = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
     $('.source span').textContent = demo.end
-      ? (demo.estimated?'Approx. ':'')+clock(demo.start)+' – '+clock(demo.end) : 'Exercise demo';
+      ? (demo.estimated?'Approx. ':'')+clock(demo.start)+' – '+clock(demo.end) : 'Full video';
     $('.source a').href = links.watch;
     // The app opens its native YouTube player to supply the app's Referer.
-    if (location.protocol!=='file:') watch.onclick = event => {
+    if (location.protocol==='file:') {
+      for (const link of media.querySelectorAll('a')) link.removeAttribute('target');
+      return;
+    }
+    watch.onclick = event => {
       event.preventDefault();
       const frame = document.createElement('iframe');
       frame.title = item.name+' demonstration';
@@ -152,12 +145,8 @@ function mountPlayer(host,root) {
     $('#film').setAttribute('aria-pressed',film);
     $('#illustration').setAttribute('aria-pressed',!film);
     playback(playing);
-    if (film) {
-      showDemo();
-      if (location.protocol==='file:') {
-        for (const link of media.querySelectorAll('a')) link.removeAttribute('target');
-      }
-    } else draw();
+    if (film) showDemo();
+    else draw();
   }
 
   $('#film').onclick = () => { if (media.hidden) setMode(true); };

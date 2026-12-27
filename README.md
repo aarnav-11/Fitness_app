@@ -63,11 +63,11 @@ Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable rin
 
 ### Exercise form
 
-Tap **Form** in the exercise picker, a routine or a workout. **Video** shows a filmed demonstration with step-by-step cues underneath. [Bench press](http://localhost:4173/form/index.html#Bench%20press) plays offline in the app. [Barbell row](http://localhost:4173/form/index.html#Barbell%20row) opens a YouTube demonstration when you press play. Some movements use a timed section of an original workout. **Approx.** marks estimated start times.
+Tap **Form** in the exercise picker, a routine or a workout. [Bench press](http://localhost:4173/form/index.html#Bench%20press) opens a guide with Jeff Nippard’s five-step tutorial. Choose **Play demonstration** to watch in the app or **Watch on YouTube** to open the original. The guides favor Jeff Nippard and Chris Bumstead where the movement matches. Other coaches cover variations and equipment that need a different demonstration. **Approx.** marks timing estimated from a workout schedule.
 
-**Animated steps** works offline and keeps your current step. For a custom exercise, choose the matching movement without changing its name in the log.
+YouTube requires an internet connection. **Animated steps** works offline and keeps your current step. For a custom exercise, choose the matching movement without changing the name in your log.
 
-The 15 bundled MP4s are resized for mobile playback. [Exercise video by Your Move](https://ymove.app/) · [Source and usage terms](https://ymove.app/free-exercise-videos). The licence covers credited use within the app and excludes standalone redistribution of the clips. YouTube demonstrations play through the original publisher’s embedded player and require an internet connection.
+The five starter routines emphasize controlled repetitions and supported exercises. The machine-based choices make it easier to concentrate on the target movement. Adjust the setup to fit you and leave about two or three good repetitions in reserve. The [ACSM guidance on resistance training](https://acsm.org/resistance-training-guidelines-update-2026/) covers effort and equipment choices. See [Mayo Clinic’s guidance on form and pain](https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842) for tips on adjusting the load.
 
 ### Creator workouts
 

@@ -296,7 +296,8 @@
   const hinged={...stand,hip:[78,113],shoulder:[131,77],head:[152,64],knee:[108,151]};
   for (const [name,body,weight,cue] of [
     ['Barbell row|Bent-over row|Bent-over barbell row',hinged,'bar','Grip the bar just outside your legs. Soften your knees and hinge forward with the bar hanging under your shoulders.'],
-    ['Deficit Pendlay row|Pendlay row',{...hinged,head:[158,113],shoulder:[134,117],hip:[70,122],knee:[107,153]},'bar','Use a stable low platform only if you can reach the bar with a flat back. Start every rep from a dead stop.'],
+    ['Pendlay row',{...hinged,head:[158,113],shoulder:[134,117],hip:[70,122],knee:[107,153]},'bar','Set the bar over your midfoot on the floor. Hinge with your back flat and start each rep from a dead stop.'],
+    ['Deficit Pendlay row',{...hinged,head:[158,113],shoulder:[134,117],hip:[70,122],knee:[107,153]},'bar','Use a stable low platform only if you can reach the bar with a flat back. Start every rep from a dead stop.'],
     ['T-bar row',hinged,'handle','Straddle the anchored bar. Take the handle in both hands and hinge with knees slightly bent.']
   ]) {
     const [x,y]=body.shoulder, start=arm(body,[x,y+32],[x,y+63]);

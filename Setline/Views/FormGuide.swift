@@ -65,7 +65,7 @@ struct FormGuideButton: View {
             guard let url = action.request.url else { return .cancel }
             if url.isFileURL { return .allow }
             if action.navigationType == .linkActivated, url.scheme == "https",
-               ["www.youtube-nocookie.com", "www.youtube.com", "ymove.app"].contains(url.host ?? "") {
+               ["www.youtube-nocookie.com", "www.youtube.com"].contains(url.host ?? "") {
                 open(url)
             }
             return .cancel
@@ -78,8 +78,6 @@ struct FormGuideButton: View {
         let config = WKWebViewConfiguration()
         #if os(iOS)
         let file = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "form")!
-        config.allowsInlineMediaPlayback = true
-        config.mediaTypesRequiringUserActionForPlayback = .audio
         #else
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appending(path: "../../server/preview/form/index.html")
