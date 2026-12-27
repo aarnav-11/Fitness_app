@@ -1,0 +1,27 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${PUBLIC_ORIGIN:?Set your HTTPS origin}", "--to", "127.0.0.1:8787"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+      - caddy-config:/config
+  setline:
+    build: .
+    restart: unless-stopped
+    # The server only listens on loopback, shared here with the TLS proxy.
+    network_mode: service:caddy
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set your HTTPS origin}
+      TIME_ZONE: ${TIME_ZONE:?Set your local time zone}
+      APP_KEY: ${APP_KEY:?Generate the iPhone key}
+      OWNER_KEY: ${OWNER_KEY:?Generate the connection approval key}
+      EXTRA_MCP_REDIRECT_URI: ${EXTRA_MCP_REDIRECT_URI:-}
+    volumes:
+      - ./data:/app/data
+volumes:
+  certificates:
+  caddy-config:

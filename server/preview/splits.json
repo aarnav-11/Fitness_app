@@ -1,0 +1,79 @@
+[
+  {
+    "id": "bumstead-olympia",
+    "creator": "Chris Bumstead",
+    "title": "Olympia prep · 2020",
+    "days": [
+      "Chest & triceps",
+      "Quads & calves",
+      "Back & biceps",
+      "Rest",
+      "Shoulders & upper chest",
+      "Hamstrings & lats",
+      "Arms",
+      "Rest"
+    ],
+    "source": "https://www.youtube.com/watch?v=yFdbirlDYsY&t=845s",
+    "notes": "Bumstead’s eight-day contest prep rotation. The more recent sessions in Latest come from other training phases."
+  },
+  {
+    "id": "nippard-year",
+    "creator": "Jeff Nippard",
+    "title": "Transformation · 2025",
+    "days": [
+      "nippard-upper",
+      "nippard-lower",
+      "Rest",
+      "Push",
+      "Pull",
+      "Legs"
+    ],
+    "source": "https://www.youtube.com/watch?v=PiYSbR2B85w&t=257s",
+    "notes": "Nippard describes Monday through Saturday. The linked upper and lower days come from this series. Sunday is unspecified."
+  },
+  {
+    "id": "nippard-ppl",
+    "creator": "Jeff Nippard",
+    "title": "Push, pull, legs · 2023",
+    "days": [
+      "nippard-push-a",
+      "nippard-pull-a",
+      "nippard-legs-a",
+      "nippard-push-b",
+      "nippard-pull-b",
+      "nippard-legs-b",
+      "Rest"
+    ],
+    "source": "https://jeffnippard.com/products/the-ultimate-push-pull-legs-system",
+    "notes": "Six sessions from the public series in the order of Nippard’s six-day split. The seventh day stays free."
+  },
+  {
+    "id": "sulek-rebirth",
+    "creator": "Sam Sulek",
+    "title": "The Bulk Rebirth · 2026",
+    "days": [
+      "sulek-chest",
+      "sulek-arms",
+      "sulek-chest",
+      "sulek-arms",
+      "sulek-legs",
+      "Rest"
+    ],
+    "source": "https://www.youtube.com/watch?v=eWVeg8O-mAQ&t=360s",
+    "notes": "The six-day rotation Sulek describes on day 71. The two chest and arm days reuse the same example sessions."
+  },
+  {
+    "id": "family-challenge",
+    "creator": "Calisthenics Family",
+    "title": "Challenge · Days 1–5",
+    "days": [
+      "calisthenics-family-day-1",
+      "calisthenics-family-day-2",
+      "calisthenics-family-day-3",
+      "calisthenics-family-day-4",
+      "calisthenics-family-day-5"
+    ],
+    "source": "https://www.youtube.com/watch?v=k3SJykXk5L4",
+    "notes": "First five published sessions of the seven-day challenge, in order. Scheduling places these five sessions on consecutive days."
+  }
+]

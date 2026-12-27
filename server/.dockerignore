@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!src/
+!src/*.js
+!preview/
+preview/*
+!preview/creators.json
+!preview/presets.js
+!preview/muscles.json
+!preview/splits.json

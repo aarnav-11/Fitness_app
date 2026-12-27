@@ -1,0 +1,756 @@
+[
+  {
+    "id": "calisthenics-family-day-5",
+    "creator": "Calisthenics Family",
+    "title": "Legs",
+    "video": "FeUESVRoJ_8",
+    "publisher": "CALISTHENICS FAMILY",
+    "category": "calisthenics",
+    "published": "2026-12-24",
+    "notes": "Day 5 of the seven-day challenge. Fifteen rounds from hip mobility to calf raises. The preset uses 30 seconds on and 30 off throughout.",
+    "exercises": [
+      {"name": "Hip rotation", "seconds": [30], "restSeconds": 30, "start": 53, "end": 95, "notes": "Warm-up"},
+      {"name": "Knee rotation", "seconds": [30], "restSeconds": 30, "start": 96, "end": 146, "notes": "Warm-up"},
+      {"name": "Squat to stand", "seconds": [30], "restSeconds": 30, "start": 158, "end": 208, "notes": "Warm-up"},
+      {"name": "Alternating lunge", "seconds": [30], "restSeconds": 30, "start": 220, "end": 270},
+      {"name": "Goblet squat", "seconds": [30], "restSeconds": 30, "start": 274, "end": 324},
+      {"name": "Squat hold", "seconds": [30], "restSeconds": 30, "start": 330, "end": 380},
+      {"name": "Good morning", "seconds": [30], "restSeconds": 30, "start": 390, "end": 440},
+      {"name": "Single-leg deadlift", "seconds": [30], "restSeconds": 30, "start": 447, "end": 497, "notes": "Switch sides halfway through the round."},
+      {"name": "Hamstring walkout", "seconds": [30], "restSeconds": 30, "start": 530, "end": 580},
+      {"name": "Single-leg glute bridge", "seconds": [30], "restSeconds": 30, "start": 608, "end": 658, "notes": "Switch sides halfway through the round."},
+      {"name": "Side-lying leg raise", "seconds": [30], "restSeconds": 30, "start": 672, "end": 722, "notes": "Switch sides halfway through the round."},
+      {"name": "Glute bridge hold", "seconds": [30], "restSeconds": 30, "start": 769, "end": 819},
+      {"name": "Single-leg calf raise (left)", "seconds": [30], "restSeconds": 30, "start": 834, "end": 884},
+      {"name": "Single-leg calf raise (right)", "seconds": [30], "restSeconds": 30, "start": 900, "end": 943},
+      {"name": "Calf raise hold", "seconds": [30], "restSeconds": 30, "start": 944, "end": 994}
+    ]
+  },
+  {
+    "id": "sulek-back",
+    "creator": "Sam Sulek",
+    "title": "Back",
+    "video": "TFcyHiQt52k",
+    "category": "bodybuilding",
+    "published": "2026-12-20",
+    "notes": "Three sets each of pulldowns, wide rows and pullovers.",
+    "exercises": [
+      {"name": "Lat pulldown", "reps": [10, 10, 10], "restSeconds": 90, "start": 406, "end": 448},
+      {"name": "Wide-grip row", "reps": [12, 12, 12], "restSeconds": 90, "start": 571, "end": 613},
+      {"name": "Lat pullover", "reps": [12, 12, 12], "restSeconds": 75, "start": 810, "end": 845}
+    ]
+  },
+  {
+    "id": "calisthenics-family-day-4",
+    "creator": "Calisthenics Family",
+    "title": "Upper body",
+    "video": "1wJBeF7WUtw",
+    "publisher": "CALISTHENICS FAMILY",
+    "category": "calisthenics",
+    "published": "2026-12-18",
+    "notes": "Day 4 of the seven-day challenge. Bring a towel for rows. The video changes pace. The preset uses 30 seconds on and 30 off throughout.",
+    "exercises": [
+      {"name": "Kneeling scapular rotation", "seconds": [30], "restSeconds": 30, "start": 39, "end": 89, "notes": "Warm-up"},
+      {"name": "Wrist rocks", "seconds": [30], "restSeconds": 30, "start": 91, "end": 141, "notes": "Warm-up"},
+      {"name": "Child’s pose to cobra", "seconds": [30], "restSeconds": 30, "start": 145, "end": 195, "notes": "Warm-up"},
+      {"name": "Wide push-up", "seconds": [30], "restSeconds": 30, "start": 205, "end": 255},
+      {"name": "Diamond push-up", "seconds": [30], "restSeconds": 30, "start": 265, "end": 315},
+      {"name": "Low push-up hold", "seconds": [30], "restSeconds": 30, "start": 326, "end": 376},
+      {"name": "Back widow", "seconds": [30], "restSeconds": 30, "start": 398, "end": 448},
+      {"name": "Prone A raise", "seconds": [30], "restSeconds": 30, "start": 451, "end": 501},
+      {"name": "Towel row", "seconds": [30], "restSeconds": 30, "start": 510, "end": 560},
+      {"name": "Pike push-up", "seconds": [30], "restSeconds": 30, "start": 568, "end": 618},
+      {"name": "Plank up-down", "seconds": [30], "restSeconds": 30, "start": 624, "end": 674},
+      {"name": "Pike hold", "seconds": [30], "restSeconds": 30, "start": 677, "end": 727},
+      {"name": "Assisted supinated push-up (left)", "seconds": [30], "restSeconds": 30, "start": 739, "end": 789},
+      {"name": "Assisted supinated push-up (right)", "seconds": [30], "restSeconds": 30, "start": 795, "end": 845},
+      {"name": "Triceps extension", "seconds": [30], "restSeconds": 30, "start": 848, "end": 898}
+    ]
+  },
+  {
+    "id": "calisthenics-family-day-3",
+    "creator": "Calisthenics Family",
+    "title": "Abs & core",
+    "video": "BIBPSvzeL7E",
+    "publisher": "CALISTHENICS FAMILY",
+    "category": "calisthenics",
+    "published": "2026-12-14",
+    "notes": "Day 3 of the seven-day challenge. Three warm-up moves, then abs, obliques and planks. Each round is 40 seconds on and 20 off.",
+    "exercises": [
+      {"name": "Cat-cow", "seconds": [40], "restSeconds": 20, "start": 43, "end": 90, "notes": "Warm-up"},
+      {"name": "Alternating standing plank", "seconds": [40], "restSeconds": 20, "start": 91, "end": 141, "notes": "Warm-up"},
+      {"name": "Bird dog pulse", "seconds": [40], "restSeconds": 20, "start": 151, "end": 201, "notes": "Warm-up"},
+      {"name": "Crunch", "seconds": [40], "restSeconds": 20, "start": 214, "end": 264},
+      {"name": "Core compression", "seconds": [40], "restSeconds": 20, "start": 271, "end": 321},
+      {"name": "Boat hold", "seconds": [40], "restSeconds": 20, "start": 328, "end": 378},
+      {"name": "Reverse crunch", "seconds": [40], "restSeconds": 20, "start": 388, "end": 438},
+      {"name": "Flutter kick", "seconds": [40], "restSeconds": 20, "start": 447, "end": 497},
+      {"name": "Dead bug hold", "seconds": [40], "restSeconds": 20, "start": 503, "end": 553},
+      {"name": "Heel tap", "seconds": [40], "restSeconds": 20, "start": 560, "end": 610},
+      {"name": "Russian twist", "seconds": [40], "restSeconds": 20, "start": 620, "end": 670},
+      {"name": "Plank side thrust", "seconds": [40], "restSeconds": 20, "start": 675, "end": 725},
+      {"name": "Reverse plank tuck-up", "seconds": [40], "restSeconds": 20, "start": 737, "end": 787},
+      {"name": "Bird dog plank pulse", "seconds": [40], "restSeconds": 20, "start": 796, "end": 846},
+      {"name": "Plank saw", "seconds": [40], "restSeconds": 20, "start": 855, "end": 905}
+    ]
+  },
+  {
+    "id": "fitnessfaqs-legs",
+    "creator": "FitnessFAQs",
+    "title": "Legs & core",
+    "video": "TEK0KB9QofA",
+    "category": "calisthenics",
+    "published": "2026-12-10",
+    "notes": "A leg session with Geoffrey Verity Schofield. Two Nordic curl variations, a squat and ab wheel work. The counts and rest times are editable app defaults.",
+    "exercises": [
+      {"name": "Nordic curl", "reps": [5, 5], "restSeconds": 120, "start": 43, "end": 103},
+      {"name": "Banded Nordic curl", "reps": [6, 6], "restSeconds": 120, "start": 260, "end": 320},
+      {"name": "Sissy squat", "reps": [8, 8, 8], "restSeconds": 90, "start": 417, "end": 477},
+      {"name": "Ab wheel rollout", "reps": [8, 8, 8], "restSeconds": 75, "start": 706, "end": 766}
+    ]
+  },
+  {
+    "id": "dan-cardio-core",
+    "creator": "Dan the HIIT Man",
+    "title": "Cardio + core pairs",
+    "video": "RnUb7Qr82pQ",
+    "category": "cardio",
+    "published": "2026-12-08",
+    "estimatedTiming": true,
+    "notes": "The first eight pairs from Dan’s session. Switch from cardio to core after ten seconds, then rest for twenty. Video times follow the published intervals.",
+    "exercises": [
+      {"name": "Air squat", "start": 43, "end": 73, "seconds": [30], "restSeconds": 10},
+      {"name": "Bicycle crunch", "start": 83, "end": 113, "seconds": [30], "restSeconds": 20},
+      {"name": "Side step punches", "start": 133, "end": 163, "seconds": [30], "restSeconds": 10},
+      {"name": "Sit-up with cross punch", "start": 173, "end": 203, "seconds": [30], "restSeconds": 20},
+      {"name": "Lateral step over", "start": 223, "end": 253, "seconds": [30], "restSeconds": 10},
+      {"name": "Flutter kicks", "start": 263, "end": 293, "seconds": [30], "restSeconds": 20},
+      {"name": "Curtsy lunge", "start": 313, "end": 343, "seconds": [30], "restSeconds": 10},
+      {"name": "Heel tap crunch", "start": 353, "end": 383, "seconds": [30], "restSeconds": 20},
+      {"name": "High knees", "start": 403, "end": 433, "seconds": [30], "restSeconds": 10},
+      {"name": "Single-leg V-up", "start": 443, "end": 473, "seconds": [30], "restSeconds": 20},
+      {"name": "Lateral shuffle to floor", "start": 493, "end": 523, "seconds": [30], "restSeconds": 10},
+      {"name": "Russian twist", "start": 533, "end": 563, "seconds": [30], "restSeconds": 20},
+      {"name": "Jumping jabs", "start": 583, "end": 613, "seconds": [30], "restSeconds": 10},
+      {"name": "Leg raise with hip lift", "start": 623, "end": 653, "seconds": [30], "restSeconds": 20},
+      {"name": "Single-leg rope skip", "start": 673, "end": 703, "seconds": [30], "restSeconds": 10},
+      {"name": "Starfish crunch", "start": 713, "end": 743, "seconds": [30], "restSeconds": 20}
+    ]
+  },
+  {
+    "id": "sulek-arms",
+    "creator": "Sam Sulek",
+    "title": "Arms",
+    "video": "MRTJcW8-Rzc",
+    "category": "bodybuilding",
+    "published": "2026-12-06",
+    "notes": "The Bulk Rebirth, day 80. Selected sets from the end of his biceps work and the start of triceps.",
+    "exercises": [
+      {"name": "Machine preacher curl", "reps": [10, 10], "restSeconds": 75, "start": 931, "end": 989},
+      {"name": "Rope triceps pushdown", "reps": [12, 12, 12], "restSeconds": 60, "start": 1070, "end": 1128},
+      {"name": "Overhead triceps extension", "reps": [12, 12], "restSeconds": 75, "start": 1190, "end": 1244, "notes": "Sulek switches to extensions when the dip machine is taken."}
+    ]
+  },
+  {
+    "id": "nippard-arms-day-2",
+    "creator": "Jeff Nippard",
+    "title": "Arms · Day 2",
+    "video": "UCUSDXJLTEM",
+    "category": "bodybuilding",
+    "published": "2026-12-06",
+    "notes": "The two cable moves from day two of his 30-day arm experiment. They share one sequence. Rep counts and rest are editable defaults.",
+    "exercises": [
+      {"name": "Bayesian cable curl", "reps": [10, 10], "restSeconds": 75, "start": 338, "end": 432},
+      {"name": "Triceps pushdown", "reps": [10, 10], "restSeconds": 75, "start": 338, "end": 432}
+    ]
+  },
+  {
+    "id": "sulek-legs",
+    "creator": "Sam Sulek",
+    "title": "Legs",
+    "video": "-JsMUJS2PlM",
+    "category": "bodybuilding",
+    "published": "2026-12-04",
+    "notes": "The Bulk Rebirth, day 78. Hamstring curls first, then extensions before squatting.",
+    "exercises": [
+      {"name": "Leg curl", "reps": [12, 12, 12], "restSeconds": 75, "start": 519, "end": 569},
+      {"name": "Leg extension", "reps": [10, 10, 10], "restSeconds": 75, "start": 755, "end": 809},
+      {"name": "Squat", "reps": [8, 8, 8], "restSeconds": 150, "start": 961, "end": 1025}
+    ]
+  },
+  {
+    "id": "calisthenics-family-day-2",
+    "creator": "Calisthenics Family",
+    "title": "Full body 2",
+    "video": "zp5canheIJ0",
+    "publisher": "CALISTHENICS FAMILY",
+    "category": "calisthenics",
+    "published": "2026-12-01",
+    "notes": "Day 2 of the seven-day challenge. Lower body first, then push-ups, back and core. The side plank has a round for each side.",
+    "exercises": [
+      {"name": "Standing trunk rotation", "seconds": [40], "restSeconds": 20, "start": 33, "end": 78, "notes": "Warm-up"},
+      {"name": "Sumo squat", "seconds": [40], "restSeconds": 20, "start": 79, "end": 129},
+      {"name": "Side lunge", "seconds": [40], "restSeconds": 20, "start": 141, "end": 191},
+      {"name": "Glute bridge", "seconds": [40], "restSeconds": 20, "start": 204, "end": 254},
+      {"name": "Dive bomber push-up", "seconds": [40], "restSeconds": 20, "start": 260, "end": 310},
+      {"name": "Diamond push-up", "seconds": [40], "restSeconds": 20, "start": 316, "end": 366},
+      {"name": "Thread the needle", "seconds": [40], "restSeconds": 20, "start": 376, "end": 426},
+      {"name": "Prone Y raise", "seconds": [40], "restSeconds": 20, "start": 438, "end": 488},
+      {"name": "Prone swimmer", "seconds": [40], "restSeconds": 20, "start": 497, "end": 547},
+      {"name": "Superman hold", "seconds": [40], "restSeconds": 20, "start": 556, "end": 606},
+      {"name": "Dead bug", "seconds": [40], "restSeconds": 20, "start": 617, "end": 667},
+      {"name": "Side plank", "seconds": [40, 40], "restSeconds": 20, "start": 689, "end": 739, "notes": "One round per side."},
+      {"name": "Leg raise", "seconds": [40], "restSeconds": 20, "start": 808, "end": 858},
+      {"name": "Elbow plank leg lift", "seconds": [40], "restSeconds": 20, "start": 867, "end": 917}
+    ]
+  },
+  {
+    "id": "dan-singles",
+    "creator": "Dan the HIIT Man",
+    "title": "HIIT singles",
+    "video": "BiU2bgf4O7I",
+    "category": "cardio",
+    "published": "2026-12-01",
+    "estimatedTiming": true,
+    "notes": "The opening block of eight individual intervals. No equipment. Video times follow the published work and rest pattern.",
+    "exercises": [
+      {"name": "Press jacks", "start": 40, "end": 70, "seconds": [30], "restSeconds": 20},
+      {"name": "Lateral squats", "start": 90, "end": 120, "seconds": [30], "restSeconds": 20},
+      {"name": "Push-up", "start": 140, "end": 170, "seconds": [30], "restSeconds": 20},
+      {"name": "Butt kicks", "start": 190, "end": 220, "seconds": [30], "restSeconds": 20},
+      {"name": "Kneel to squat", "start": 240, "end": 270, "seconds": [30], "restSeconds": 20},
+      {"name": "Shoulder taps", "start": 290, "end": 320, "seconds": [30], "restSeconds": 20},
+      {"name": "Squat twists", "start": 340, "end": 370, "seconds": [30], "restSeconds": 20},
+      {"name": "Bicycle crunch", "start": 390, "end": 420, "seconds": [30], "restSeconds": 20}
+    ]
+  },
+  {
+    "id": "calisthenics-family-day-1",
+    "creator": "Calisthenics Family",
+    "title": "Full body 1",
+    "video": "k3SJykXk5L4",
+    "publisher": "CALISTHENICS FAMILY",
+    "category": "calisthenics",
+    "published": "2026-11-26",
+    "notes": "Day 1 of the seven-day challenge. Start standing, finish on the floor. Work for 40 seconds, then take 20 seconds to switch.",
+    "exercises": [
+      {"name": "Standing elbow to knee", "seconds": [40], "restSeconds": 20, "start": 32, "end": 78, "notes": "Warm-up"},
+      {"name": "Bodyweight squat", "seconds": [40], "restSeconds": 20, "start": 79, "end": 129},
+      {"name": "Reverse lunge", "seconds": [40], "restSeconds": 20, "start": 140, "end": 190},
+      {"name": "Prisoner good morning", "seconds": [40], "restSeconds": 20, "start": 200, "end": 250},
+      {"name": "Scapular push-up", "seconds": [40], "restSeconds": 20, "start": 261, "end": 311},
+      {"name": "Push-up", "seconds": [40], "restSeconds": 20, "start": 320, "end": 370},
+      {"name": "Shoulder tap", "seconds": [40], "restSeconds": 20, "start": 380, "end": 430},
+      {"name": "Prone W pull", "seconds": [40], "restSeconds": 20, "start": 439, "end": 489},
+      {"name": "Prone T raise", "seconds": [40], "restSeconds": 20, "start": 500, "end": 550},
+      {"name": "Superman pulse", "seconds": [40], "restSeconds": 20, "start": 560, "end": 610},
+      {"name": "Mountain climber", "seconds": [40], "restSeconds": 20, "start": 621, "end": 671},
+      {"name": "Plank", "seconds": [40], "restSeconds": 20, "start": 684, "end": 734},
+      {"name": "Russian twist", "seconds": [40], "restSeconds": 20, "start": 741, "end": 791},
+      {"name": "Hollow body hold", "seconds": [40], "restSeconds": 20, "start": 804, "end": 854},
+      {"name": "Windshield wiper", "seconds": [40], "restSeconds": 20, "start": 864, "end": 914}
+    ]
+  },
+  {
+    "id": "sulek-chest",
+    "creator": "Sam Sulek",
+    "title": "Chest",
+    "video": "eWVeg8O-mAQ",
+    "category": "bodybuilding",
+    "published": "2026-11-20",
+    "notes": "The Bulk Rebirth, day 71. Upper-chest cable presses followed by a pec deck and machine press pairing. Sulek explains his rotation at 6:00.",
+    "exercises": [
+      {"name": "Cable chest press", "reps": [10, 10, 10, 10], "restSeconds": 90, "start": 605, "end": 669},
+      {"name": "Pec deck", "reps": [10, 10], "restSeconds": 0, "start": 973, "end": 1042, "notes": "Superset · 1 of 2. He moves straight to the press."},
+      {"name": "Machine chest press", "reps": [6, 6], "restSeconds": 120, "start": 973, "end": 1042, "notes": "Superset · 2 of 2. Enter the reps you complete."}
+    ]
+  },
+  {
+    "id": "bumstead-pull",
+    "creator": "Chris Bumstead",
+    "title": "Olympia back & biceps",
+    "video": "ZQPVYJc1cpM",
+    "category": "bodybuilding",
+    "published": "2026-11-01",
+    "notes": "Bumstead revisits his Olympia back day. Alternate the three rows for three rounds, then cycle through the curls. The last block is 100 reps for rear delts.",
+    "exercises": [
+      {"name": "Underhand lat pulldown", "reps": [8, 8], "restSeconds": 120, "start": 25, "end": 117, "notes": "Bumstead uses a rest-pause on the first set and two on the second."},
+      {"name": "T-bar row", "reps": [8, 8, 8], "restSeconds": 0, "start": 136, "end": 251, "notes": "Row tri-set · 1 of 3"},
+      {"name": "Overhand machine row", "reps": [10, 10, 10], "restSeconds": 0, "start": 136, "end": 251, "notes": "Row tri-set · 2 of 3"},
+      {"name": "High row", "reps": [12, 12, 12], "restSeconds": 120, "start": 136, "end": 251, "notes": "Row tri-set · 3 of 3"},
+      {"name": "Reverse EZ-bar curl", "reps": [8, 8, 8], "restSeconds": 0, "start": 472, "end": 577, "notes": "Curl tri-set · 1 of 3"},
+      {"name": "Dumbbell hammer curl", "reps": [10, 10, 10], "restSeconds": 0, "start": 472, "end": 577, "notes": "Curl tri-set · 2 of 3"},
+      {"name": "Preacher curl", "reps": [12, 12, 12], "restSeconds": 90, "start": 472, "end": 577, "notes": "Curl tri-set · 3 of 3"},
+      {"name": "Rear delt fly", "reps": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10], "restSeconds": 30, "start": 628, "end": 710, "notes": "Ten short sets in the original session. Adjust the volume as needed."}
+    ]
+  },
+  {
+    "id": "tiff-dan-abs",
+    "creator": "TIFF x DAN",
+    "title": "10-minute abs",
+    "video": "1lwdHYBTNHQ",
+    "category": "abs",
+    "published": "2026-10-29",
+    "notes": "Ten mat exercises. Switch sides for the side crunches and plank tucks.",
+    "exercises": [
+      {"name": "Bicycle crunch", "start": 37, "end": 87, "seconds": [50], "restSeconds": 10},
+      {"name": "Reverse crunch", "start": 97, "end": 147, "seconds": [50], "restSeconds": 10},
+      {"name": "Lean-back pulses", "start": 157, "end": 207, "seconds": [50], "restSeconds": 10},
+      {"name": "Flutter kicks", "start": 217, "end": 267, "seconds": [50], "restSeconds": 10},
+      {"name": "Crunch", "start": 277, "end": 327, "seconds": [50], "restSeconds": 10},
+      {"name": "Side crunch · right", "start": 342, "end": 392, "seconds": [50], "restSeconds": 10},
+      {"name": "Side crunch · left", "start": 402, "end": 452, "seconds": [50], "restSeconds": 10},
+      {"name": "Plank knee tuck · right", "start": 462, "end": 512, "seconds": [50], "restSeconds": 10},
+      {"name": "Plank knee tuck · left", "start": 522, "end": 572, "seconds": [50], "restSeconds": 10},
+      {"name": "Starfish crunch", "start": 582, "end": 632, "seconds": [50], "restSeconds": 10}
+    ]
+  },
+  {
+    "id": "tiff-dan-circuits",
+    "creator": "TIFF x DAN",
+    "title": "Two cardio circuits",
+    "video": "aB85Y6GA5NA",
+    "category": "cardio",
+    "published": "2026-10-20",
+    "estimatedTiming": true,
+    "notes": "Circuits A and B from the full session. Tiff shows lower-impact options. Video times follow the published intervals.",
+    "exercises": [
+      {"name": "Step-out squat", "start": 224, "end": 259, "seconds": [35], "restSeconds": 15},
+      {"name": "Blast-off push-up", "start": 274, "end": 309, "seconds": [35], "restSeconds": 15},
+      {"name": "Bicycle crunch", "start": 324, "end": 359, "seconds": [35], "restSeconds": 15},
+      {"name": "Skater jumps", "start": 374, "end": 409, "seconds": [35], "restSeconds": 15},
+      {"name": "Commando plank", "start": 424, "end": 459, "seconds": [35], "restSeconds": 15},
+      {"name": "Reverse crunch with hip lift", "start": 474, "end": 509, "seconds": [35], "restSeconds": 15},
+      {"name": "Curtsy lunge", "start": 544, "end": 579, "seconds": [35], "restSeconds": 15},
+      {"name": "Push-up burpee", "start": 594, "end": 629, "seconds": [35], "restSeconds": 15},
+      {"name": "Hollow flutter kicks", "start": 644, "end": 679, "seconds": [35], "restSeconds": 15},
+      {"name": "Reverse lunge kick · right", "start": 694, "end": 729, "seconds": [35], "restSeconds": 15},
+      {"name": "Reverse lunge kick · left", "start": 744, "end": 779, "seconds": [35], "restSeconds": 15},
+      {"name": "Extend to tuck", "start": 794, "end": 829, "seconds": [35], "restSeconds": 15}
+    ]
+  },
+  {
+    "id": "patty-push",
+    "creator": "LeanBeefPatty",
+    "title": "Push & forearms",
+    "video": "d2ufNrlY_TA",
+    "category": "bodybuilding",
+    "published": "2026-09-13",
+    "notes": "Pressing, triceps and cable forearm work. The final push-ups come from the calisthenics block.",
+    "exercises": [
+      {"name": "Bench press", "reps": [8, 8, 8], "restSeconds": 120, "start": 64, "end": 119},
+      {"name": "Shoulder press", "reps": [10, 10, 10], "restSeconds": 90, "start": 265, "end": 321},
+      {"name": "Triceps pushdown", "reps": [12, 12, 12], "restSeconds": 60, "start": 384, "end": 436},
+      {"name": "Cable forearm work", "reps": [12, 12], "restSeconds": 60, "start": 508, "end": 556},
+      {"name": "Push-up", "reps": [10, 10], "restSeconds": 60, "start": 588, "end": 663, "notes": "The video pairs forearm work with push-ups."}
+    ]
+  },
+  {
+    "id": "bumstead-triceps",
+    "creator": "Chris Bumstead",
+    "title": "Triceps block",
+    "video": "5-JEZASchjA",
+    "category": "bodybuilding",
+    "published": "2026-09-09",
+    "notes": "Two triceps exercises from Bumstead’s arm session with Iain Valliere. This is a short selection from a longer workout.",
+    "exercises": [
+      {"name": "JM press", "reps": [10, 10, 10], "restSeconds": 90, "start": 1074, "end": 1150},
+      {"name": "Overhead triceps extension", "reps": [12, 12, 12], "restSeconds": 75, "start": 2149, "end": 2220}
+    ]
+  },
+  {
+    "id": "nml-core",
+    "creator": "nourishmovelove",
+    "title": "Deep core",
+    "video": "ms5LQN6q6iU",
+    "category": "abs",
+    "published": "2026-08-20",
+    "notes": "A short mat sequence with dead bugs, glute bridges and planks.",
+    "exercises": [
+      {"name": "Bent-leg hip abduction and adduction", "start": 113, "end": 153, "seconds": [40], "restSeconds": 15},
+      {"name": "Dead bug", "start": 182, "end": 222, "seconds": [40], "restSeconds": 15},
+      {"name": "Guitar leg with arm reach", "start": 234, "end": 274, "seconds": [40], "restSeconds": 15},
+      {"name": "Glute bridge walkout", "start": 294, "end": 334, "seconds": [40], "restSeconds": 15},
+      {"name": "Pilates hundred", "start": 348, "end": 388, "seconds": [40], "restSeconds": 15},
+      {"name": "Reverse plank lift", "start": 401, "end": 441, "seconds": [40], "restSeconds": 15},
+      {"name": "Plank knee drop", "start": 455, "end": 495, "seconds": [40], "restSeconds": 15}
+    ]
+  },
+  {
+    "id": "bumstead-push",
+    "creator": "Chris Bumstead",
+    "title": "Olympia chest & triceps",
+    "video": "ynbS3UZT2O8",
+    "category": "bodybuilding",
+    "published": "2026-08-15",
+    "notes": "Bumstead revisits his Olympia chest day. The flat press uses ten short sets. Follow the presses with a triceps tri-set, then finish with a cable pair.",
+    "exercises": [
+      {"name": "Incline dumbbell press", "reps": [10, 8, 8], "restSeconds": 120, "start": 52, "end": 137, "short": "DWIRywufvvc", "shortSeconds": 37},
+      {"name": "Flat chest press", "reps": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10], "restSeconds": 60, "start": 185, "end": 276, "notes": "The video uses one weight throughout. Adjust the set count to suit you."},
+      {"name": "Barbell JM press", "reps": [10, 10, 10], "restSeconds": 0, "start": 462, "end": 580, "notes": "Triceps tri-set · 1 of 3"},
+      {"name": "Seated machine dip", "reps": [10, 10, 10], "restSeconds": 0, "start": 462, "end": 580, "notes": "Triceps tri-set · 2 of 3"},
+      {"name": "Rope overhead triceps extension", "reps": [10, 10, 10], "restSeconds": 90, "start": 462, "end": 580, "notes": "Triceps tri-set · 3 of 3"},
+      {"name": "Single-arm cable triceps extension", "reps": [12, 12], "restSeconds": 0, "start": 784, "end": 878, "notes": "Cable superset · 1 of 2. Reps per side."},
+      {"name": "Face pull", "reps": [12, 12], "restSeconds": 60, "start": 784, "end": 878, "notes": "Cable superset · 2 of 2"}
+    ]
+  },
+  {
+    "id": "bumstead-upper-strength",
+    "creator": "Chris Bumstead",
+    "title": "Upper body strength",
+    "video": "0w5hTpbGmPE",
+    "category": "bodybuilding",
+    "published": "2026-08-01",
+    "notes": "The two main push and pull pairs from the end of Bumstead’s strength phase. Alternate each press with the following pull.",
+    "exercises": [
+      {"name": "Incline dumbbell press", "reps": [5, 7], "restSeconds": 0, "start": 187, "end": 305, "notes": "Pair 1 · The second set uses a lighter weight.", "short": "DWIRywufvvc", "shortSeconds": 37},
+      {"name": "Pull-up", "reps": [8, 8], "restSeconds": 150, "start": 187, "end": 305, "notes": "Pair 1 · Log actual reps.", "short": "sxkTESGh5jI", "shortSeconds": 87},
+      {"name": "Decline dumbbell press", "reps": [10, 10], "restSeconds": 0, "start": 512, "end": 607, "notes": "Pair 2 · The video uses one-and-a-quarter reps."},
+      {"name": "Neutral-grip cable row", "reps": [10, 10], "restSeconds": 90, "start": 512, "end": 607, "notes": "Pair 2"}
+    ]
+  },
+  {
+    "id": "tiff-dan-quick",
+    "creator": "TIFF x DAN",
+    "title": "Quick abs",
+    "video": "BBz8PcmpztQ",
+    "category": "abs",
+    "published": "2026-07-20",
+    "notes": "Eight short intervals, with ten seconds to switch sides or movements.",
+    "exercises": [
+      {"name": "Reverse crunch circle · right", "start": 17, "end": 47, "seconds": [30], "restSeconds": 10},
+      {"name": "Reverse crunch circle · left", "start": 57, "end": 87, "seconds": [30], "restSeconds": 10},
+      {"name": "Hip lift", "start": 97, "end": 127, "seconds": [30], "restSeconds": 10},
+      {"name": "Frog crunch", "start": 137, "end": 167, "seconds": [30], "restSeconds": 10},
+      {"name": "Single-leg lower · right", "start": 177, "end": 207, "seconds": [30], "restSeconds": 10},
+      {"name": "Single-leg lower · left", "start": 217, "end": 247, "seconds": [30], "restSeconds": 10},
+      {"name": "Knee tuck to extension", "start": 257, "end": 287, "seconds": [30], "restSeconds": 10},
+      {"name": "Butterfly side crunch", "start": 297, "end": 327, "seconds": [30], "restSeconds": 10}
+    ]
+  },
+  {
+    "id": "nml-standing",
+    "creator": "nourishmovelove",
+    "title": "Standing HIIT",
+    "video": "Nu3xltD2Rmg",
+    "category": "cardio",
+    "published": "2026-06-22",
+    "notes": "Twelve standing movements with fifteen seconds between intervals. No floor work or equipment.",
+    "exercises": [
+      {"name": "Quick feet", "start": 50, "end": 80, "seconds": [30], "restSeconds": 15},
+      {"name": "Squat jack", "start": 98, "end": 128, "seconds": [30], "restSeconds": 15},
+      {"name": "Skaters", "start": 143, "end": 173, "seconds": [30], "restSeconds": 15},
+      {"name": "High knees", "start": 188, "end": 218, "seconds": [30], "restSeconds": 15},
+      {"name": "Two-hop lunge drops", "start": 234, "end": 264, "seconds": [30], "restSeconds": 15},
+      {"name": "Jumping jacks", "start": 278, "end": 308, "seconds": [30], "restSeconds": 15},
+      {"name": "Lateral Heisman run", "start": 325, "end": 355, "seconds": [30], "restSeconds": 15},
+      {"name": "On-off mat run", "start": 368, "end": 398, "seconds": [30], "restSeconds": 15},
+      {"name": "Side-to-side pogo bounds", "start": 414, "end": 444, "seconds": [30], "restSeconds": 15},
+      {"name": "Heel runs", "start": 458, "end": 488, "seconds": [30], "restSeconds": 15},
+      {"name": "Lateral shuffle", "start": 504, "end": 534, "seconds": [30], "restSeconds": 15},
+      {"name": "High knee sprint", "start": 548, "end": 578, "seconds": [30], "restSeconds": 15}
+    ]
+  },
+  {
+    "id": "cutler-legs",
+    "creator": "Jay Cutler",
+    "title": "Legs",
+    "video": "G2MWFr9WvNQ",
+    "publisher": "JayCutlerTV",
+    "category": "bodybuilding",
+    "published": "2026-02-02",
+    "notes": "Hamstrings first at Kilo Club. The quad work follows the curls, stiff-legged deadlifts and lunges.",
+    "exercises": [
+      {"name": "Seated leg curl", "reps": [12, 12], "restSeconds": 75, "start": 205, "end": 265},
+      {"name": "Standing leg curl", "reps": [12, 12], "restSeconds": 75, "start": 455, "end": 515},
+      {"name": "Dumbbell stiff-legged deadlift", "reps": [10, 10], "restSeconds": 120, "start": 613, "end": 673},
+      {"name": "Walking lunge", "reps": [10, 10], "restSeconds": 90, "start": 854, "end": 914, "notes": "Reps per leg"},
+      {"name": "Lying leg curl", "reps": [12, 12], "restSeconds": 75, "start": 975, "end": 1035},
+      {"name": "Leg extension", "reps": [12, 12], "restSeconds": 75, "start": 1170, "end": 1230},
+      {"name": "Inverted leg press", "reps": [10, 10], "restSeconds": 120, "start": 1332, "end": 1392},
+      {"name": "Pendulum squat", "reps": [10, 10], "restSeconds": 120, "start": 1472, "end": 1532},
+      {"name": "Leg press", "reps": [12, 12], "restSeconds": 120, "start": 1560, "end": 1620},
+      {"name": "Hip thrust", "reps": [12, 12], "restSeconds": 90, "start": 1677, "end": 1737}
+    ]
+  },
+  {
+    "id": "nippard-low-volume-upper",
+    "creator": "Jeff Nippard",
+    "title": "Low-volume upper",
+    "video": "cZkyHQ8wyJE",
+    "category": "bodybuilding",
+    "published": "2025-11-15",
+    "notes": "Two sets per movement from his 45-minute upper session. The video is a one-minute Short, so the demos are quick and the arm exercises share a segment.",
+    "exercises": [
+      {"name": "Incline Smith bench press", "reps": [8, 8], "restSeconds": 120, "start": 4, "end": 14},
+      {"name": "Pec deck", "reps": [12, 12], "restSeconds": 75, "start": 14, "end": 26},
+      {"name": "Machine lateral raise", "reps": [12, 12], "restSeconds": 75, "start": 26, "end": 35},
+      {"name": "Weighted pull-up", "reps": [6, 6], "restSeconds": 120, "start": 34, "end": 47, "notes": "Log only the extra weight."},
+      {"name": "Machine row", "reps": [10, 10], "restSeconds": 90, "start": 46, "end": 53},
+      {"name": "EZ-bar preacher curl", "reps": [10, 10], "restSeconds": 75, "start": 52, "end": 59},
+      {"name": "Triceps pushdown", "reps": [10, 10], "restSeconds": 75, "start": 52, "end": 59}
+    ]
+  },
+  {
+    "id": "bumstead-legs",
+    "creator": "Chris Bumstead",
+    "title": "Florida leg day",
+    "video": "u1MHQQLz0KU",
+    "category": "bodybuilding",
+    "published": "2025-06-18",
+    "notes": "Bumstead’s post-retirement session combines split squats, hamstring work and a pendulum squat. It opens with pogo jumps and ends with sled pulls.",
+    "exercises": [
+      {"name": "Pogo jump", "reps": [10, 10], "restSeconds": 45, "start": 44, "end": 116, "notes": "Warm-up"},
+      {"name": "Barbell split squat", "reps": [8, 8, 8], "restSeconds": 0, "start": 139, "end": 257, "notes": "Superset · 1 of 2. Reps per leg."},
+      {"name": "Glute-ham raise", "reps": [8, 8, 8], "restSeconds": 120, "start": 139, "end": 257, "notes": "Superset · 2 of 2"},
+      {"name": "Pendulum squat", "reps": [8, 8, 8], "restSeconds": 150, "start": 427, "end": 533, "notes": "The video uses one-and-a-quarter reps."},
+      {"name": "Banded sled pull", "reps": [1, 1, 1], "restSeconds": 60, "start": 634, "end": 723, "notes": "One length per set. The video uses bands and ankle cuffs."}
+    ]
+  },
+  {
+    "id": "nippard-lower",
+    "creator": "Jeff Nippard",
+    "title": "Lower",
+    "video": "hRZ5MM6gmlE",
+    "category": "bodybuilding",
+    "published": "2025-06-09",
+    "notes": "Lower day from his year-long transformation. Lying curls come before the pendulum squat. The workout finishes with glutes and calves.",
+    "exercises": [
+      {"name": "Lying leg curl", "reps": [10, 10, 10], "restSeconds": 90, "start": 16, "end": 49},
+      {"name": "Pendulum squat", "reps": [8, 8, 8], "restSeconds": 150, "start": 150, "end": 174, "notes": "6–8 reps"},
+      {"name": "Romanian deadlift", "reps": [8, 8, 8], "restSeconds": 150, "start": 302, "end": 351, "short": "KmR_AaN7h58", "shortSeconds": 48},
+      {"name": "Leg extension", "reps": [12, 12], "restSeconds": 75, "start": 403, "end": 440, "notes": "Nippard uses one or two sets."},
+      {"name": "Hip abduction", "reps": [15, 15], "restSeconds": 60, "start": 549, "end": 576},
+      {"name": "Straight-leg calf raise", "reps": [10, 10, 10], "restSeconds": 90, "start": 651, "end": 690, "notes": "8–10 reps", "short": "baEXLy09Ncc", "shortSeconds": 57}
+    ]
+  },
+  {
+    "id": "nippard-upper",
+    "creator": "Jeff Nippard",
+    "title": "Upper",
+    "video": "928aRhhPP8I",
+    "category": "bodybuilding",
+    "published": "2025-05-27",
+    "notes": "Upper day from his year-long transformation. The session starts with incline pressing and cable flies, then moves to pull-ups, shoulders, rows and arms.",
+    "exercises": [
+      {"name": "Incline barbell bench press", "reps": [8, 8, 8], "restSeconds": 150, "start": 31, "end": 65, "short": "xGMqmmn5Z7Q", "shortSeconds": 56},
+      {"name": "Seated cable fly", "reps": [12, 12], "restSeconds": 75, "start": 164, "end": 212},
+      {"name": "Weighted pull-up", "reps": [6, 6, 6], "restSeconds": 150, "start": 253, "end": 292, "notes": "Log only the extra weight."},
+      {"name": "High cable lateral raise", "reps": [10, 10, 10], "restSeconds": 75, "start": 414, "end": 441, "notes": "2–3 sets of 8–10 reps", "short": "f_OGBg2KxgY", "shortSeconds": 44},
+      {"name": "Deficit Pendlay row", "reps": [8, 8, 8], "restSeconds": 120, "start": 556, "end": 603},
+      {"name": "Overhead cable triceps extension", "reps": [12, 12], "restSeconds": 75, "start": 657, "end": 705},
+      {"name": "Bayesian cable curl", "reps": [12, 12], "restSeconds": 75, "start": 706, "end": 756}
+    ]
+  },
+  {
+    "id": "cutler-shoulders",
+    "creator": "Jay Cutler",
+    "title": "Shoulders",
+    "video": "ozuzPRRO21s",
+    "publisher": "JayCutlerTV",
+    "category": "bodybuilding",
+    "published": "2025-01-09",
+    "notes": "A machine press, two dumbbell raises and two rear-delt movements.",
+    "exercises": [
+      {"name": "Nautilus shoulder press", "reps": [10, 10, 10], "restSeconds": 120, "start": 105, "end": 165},
+      {"name": "Seated dumbbell lateral raise", "reps": [12, 12, 12], "restSeconds": 75, "start": 319, "end": 379},
+      {"name": "Incline dumbbell front raise", "reps": [12, 12, 12], "restSeconds": 75, "start": 542, "end": 602},
+      {"name": "Reverse pec deck", "reps": [12, 12, 12], "restSeconds": 75, "start": 764, "end": 824},
+      {"name": "Cable rear delt pull", "reps": [15, 15, 15], "restSeconds": 60, "start": 888, "end": 948}
+    ]
+  },
+  {
+    "id": "cutler-back",
+    "creator": "Jay Cutler",
+    "title": "Back",
+    "video": "azvgK2lZGow",
+    "publisher": "JayCutlerTV",
+    "category": "bodybuilding",
+    "published": "2024-11-12",
+    "notes": "Cutler revisits his 2005 back day, moving from pulldowns to five row variations and rack pulls.",
+    "exercises": [
+      {"name": "Reverse-grip pulldown", "reps": [10, 10, 10], "restSeconds": 90, "start": 108, "end": 168},
+      {"name": "Dumbbell row", "reps": [10, 10, 10], "restSeconds": 90, "start": 364, "end": 424, "notes": "Reps per side"},
+      {"name": "T-bar row", "reps": [10, 10, 10], "restSeconds": 120, "start": 512, "end": 572},
+      {"name": "Reverse-grip machine row", "reps": [10, 10, 10], "restSeconds": 90, "start": 755, "end": 815},
+      {"name": "Seated cable row", "reps": [12, 12, 12], "restSeconds": 90, "start": 942, "end": 1002},
+      {"name": "Incline dumbbell row", "reps": [12, 12, 12], "restSeconds": 90, "start": 1093, "end": 1153},
+      {"name": "Rack pull", "reps": [8, 8, 8], "restSeconds": 150, "start": 1268, "end": 1328}
+    ]
+  },
+  {
+    "id": "bumstead-chest-shoulders",
+    "creator": "Chris Bumstead",
+    "title": "Chest & shoulders",
+    "video": "9id-WOwoZl0",
+    "category": "bodybuilding",
+    "published": "2024-10-08",
+    "notes": "Selections from Bumstead’s 2024 Olympia prep session with training partners. Chest work comes first, then shoulder presses and a short abs finish.",
+    "exercises": [
+      {"name": "Chest press", "reps": [10, 10, 10], "restSeconds": 120, "start": 229, "end": 292},
+      {"name": "Machine chest fly", "reps": [12, 12, 12], "restSeconds": 75, "start": 448, "end": 511},
+      {"name": "Machine chest press", "reps": [10, 10], "restSeconds": 90, "start": 787, "end": 874},
+      {"name": "Shoulder press", "reps": [10, 10, 10], "restSeconds": 90, "start": 1298, "end": 1376, "short": "FkslY65PxEY", "shortSeconds": 28},
+      {"name": "Crunch", "reps": [12, 12], "restSeconds": 60, "start": 1691, "end": 1745}
+    ]
+  },
+  {
+    "id": "patty-legs",
+    "creator": "LeanBeefPatty",
+    "title": "Legs",
+    "video": "KmKieLscfu4",
+    "category": "bodybuilding",
+    "published": "2024-09-15",
+    "notes": "Squats and deadlifts, then single-leg work and machines. The two hip movements share the final segment.",
+    "exercises": [
+      {"name": "Squat", "reps": [8, 8, 8], "restSeconds": 150, "start": 209, "end": 269},
+      {"name": "Deadlift", "reps": [6, 6, 6], "restSeconds": 150, "start": 420, "end": 480},
+      {"name": "Single-leg press", "reps": [10, 10, 10], "restSeconds": 90, "start": 525, "end": 585, "notes": "Reps per leg"},
+      {"name": "Leg curl", "reps": [12, 12, 12], "restSeconds": 75, "start": 703, "end": 761},
+      {"name": "Leg extension", "reps": [12, 12, 12], "restSeconds": 75, "start": 772, "end": 806},
+      {"name": "Hip abduction", "reps": [15, 15], "restSeconds": 60, "start": 807, "end": 876},
+      {"name": "Hip adduction", "reps": [15, 15], "restSeconds": 60, "start": 807, "end": 876}
+    ]
+  },
+  {
+    "id": "bumstead-trisets",
+    "creator": "Chris Bumstead",
+    "title": "Row & curl tri-sets",
+    "video": "Ea5KbgVDdWQ",
+    "category": "bodybuilding",
+    "published": "2024-05-08",
+    "notes": "Two tri-sets and the rear-delt finisher from this session. Cycle through the rows three times, then the curls three times. Each group shares a video segment.",
+    "exercises": [
+      {"name": "T-bar row", "reps": [5, 5, 5], "restSeconds": 0, "start": 340, "end": 418, "notes": "Row tri-set · 1 of 3"},
+      {"name": "Hammer Strength row", "reps": [8, 8, 8], "restSeconds": 0, "start": 340, "end": 418, "notes": "Row tri-set · 2 of 3"},
+      {"name": "High row", "reps": [12, 12, 12], "restSeconds": 120, "start": 340, "end": 418, "notes": "Row tri-set · 3 of 3"},
+      {"name": "Reverse preacher curl", "reps": [10, 10, 10], "restSeconds": 0, "start": 918, "end": 1026, "notes": "Curl tri-set · 1 of 3"},
+      {"name": "Seated hammer curl", "reps": [10, 10, 10], "restSeconds": 0, "start": 918, "end": 1026, "notes": "Curl tri-set · 2 of 3"},
+      {"name": "Preacher curl", "reps": [10, 10, 10], "restSeconds": 90, "start": 918, "end": 1026, "notes": "Curl tri-set · 3 of 3"},
+      {"name": "Reverse pec deck", "reps": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10], "restSeconds": 20, "start": 1246, "end": 1305, "notes": "Bumstead describes ten short sets. Adjust the count and rest as needed."}
+    ]
+  },
+  {
+    "id": "nippard-legs-b",
+    "creator": "Jeff Nippard",
+    "title": "Legs B",
+    "video": "8zWDuWKdBZU",
+    "category": "bodybuilding",
+    "published": "2023-08-07",
+    "notes": "Deadlifts, leg press, hamstrings, calves and abs. The second leg session from the 2023 series.",
+    "exercises": [
+      {"name": "Deadlift", "reps": [5], "restSeconds": 180, "start": 19, "end": 48, "notes": "One working set after warming up.", "short": "ZaTM37cfiDs", "shortSeconds": 55},
+      {"name": "Stiff-legged deadlift", "reps": [8, 8], "restSeconds": 150, "start": 103, "end": 141},
+      {"name": "Leg press", "reps": [10, 10, 10, 10], "restSeconds": 120, "start": 145, "end": 183, "notes": "10–12 reps"},
+      {"name": "Glute-ham raise", "reps": [8, 8, 8], "restSeconds": 90, "start": 206, "end": 231, "notes": "8–10 reps"},
+      {"name": "Leg extension", "reps": [8, 8, 8], "restSeconds": 90, "start": 249, "end": 295, "notes": "8–10 reps with a slow lowering phase."},
+      {"name": "Seated calf raise", "reps": [15, 15, 15, 15], "restSeconds": 60, "start": 304, "end": 327, "notes": "15–20 reps"},
+      {"name": "Roman chair leg raise", "reps": [10, 10, 10], "restSeconds": 60, "start": 395, "end": 428, "notes": "10–20 reps"}
+    ]
+  },
+  {
+    "id": "nippard-pull-b",
+    "creator": "Jeff Nippard",
+    "title": "Pull B",
+    "video": "DXL18E7QRbk",
+    "category": "bodybuilding",
+    "published": "2023-07-10",
+    "notes": "Single-arm lat work, pull-ups, back and biceps. The second pull session from the 2023 series.",
+    "exercises": [
+      {"name": "Half-kneeling single-arm pulldown", "reps": [12, 12, 12], "restSeconds": 90, "start": 19, "end": 49, "notes": "12–15 reps per side"},
+      {"name": "Pull-up", "reps": [8], "restSeconds": 120, "start": 106, "end": 140, "notes": "Open rep count. Replace 8 with your actual reps.", "short": "npQCpz5UWwE", "shortSeconds": 27},
+      {"name": "Kroc row", "reps": [10, 10, 10], "restSeconds": 90, "start": 184, "end": 215, "notes": "10–12 reps per side"},
+      {"name": "Cable shrug", "reps": [10, 10, 10], "restSeconds": 75, "start": 277, "end": 307, "notes": "10–12 reps"},
+      {"name": "Reverse pec deck", "reps": [10, 10, 10], "restSeconds": 75, "start": 309, "end": 344, "notes": "10–12 reps"},
+      {"name": "Overhead cable curl", "reps": [10, 10, 10], "restSeconds": 75, "start": 393, "end": 413, "notes": "10–12 reps"}
+    ]
+  },
+  {
+    "id": "patty-pull",
+    "creator": "LeanBeefPatty",
+    "title": "Pull",
+    "video": "ILniO-j0PEU",
+    "category": "bodybuilding",
+    "published": "2023-07-09",
+    "notes": "Back, biceps, shoulders and forearms from the lifting portion of a gym and cycling day.",
+    "exercises": [
+      {"name": "Lat pulldown", "reps": [10, 10, 10], "restSeconds": 90, "start": 130, "end": 185},
+      {"name": "Lat pull-through", "reps": [12, 12, 12], "restSeconds": 75, "start": 210, "end": 265},
+      {"name": "Biceps curl", "reps": [10, 10, 10], "restSeconds": 75, "start": 306, "end": 366},
+      {"name": "Lateral raise", "reps": [12, 12, 12], "restSeconds": 60, "start": 494, "end": 547},
+      {"name": "Wrist curl", "reps": [15, 15], "restSeconds": 60, "start": 555, "end": 581}
+    ]
+  },
+  {
+    "id": "nippard-push-b",
+    "creator": "Jeff Nippard",
+    "title": "Push B",
+    "video": "b6ouj88iBZs",
+    "category": "bodybuilding",
+    "published": "2023-07-03",
+    "notes": "Incline pressing, shoulder work and triceps. The second push session from the 2023 series.",
+    "exercises": [
+      {"name": "Close-grip incline bench press", "reps": [8, 5, 15], "restSeconds": 150, "start": 136, "end": 167},
+      {"name": "Machine shoulder press", "reps": [10, 10, 10], "restSeconds": 120, "start": 184, "end": 211, "notes": "10–12 reps"},
+      {"name": "Floor reset skull crusher", "reps": [6, 6, 6], "restSeconds": 90, "start": 278, "end": 305, "notes": "6–8 reps"},
+      {"name": "Bent-over cable fly", "reps": [10, 10, 10], "restSeconds": 75, "start": 339, "end": 366, "notes": "10–12 reps"},
+      {"name": "Machine lateral raise", "reps": [20, 20, 20], "restSeconds": 90, "start": 394, "end": 433, "notes": "The video varies the tempo within each set."},
+      {"name": "Plate front raise", "reps": [15, 15], "restSeconds": 75, "start": 437, "end": 480, "notes": "15–20 reps"},
+      {"name": "Diamond push-up", "reps": [10], "restSeconds": 0, "start": 505, "end": 539, "notes": "Open rep count. Replace 10 with your actual reps."}
+    ]
+  },
+  {
+    "id": "nippard-legs-a",
+    "creator": "Jeff Nippard",
+    "title": "Legs A",
+    "video": "H6mRkx1x77k",
+    "category": "bodybuilding",
+    "published": "2023-02-21",
+    "notes": "Squat-focused leg day with a paused variation, hamstrings, calves and abs. First leg session in the 2023 series.",
+    "exercises": [
+      {"name": "Squat", "reps": [3], "restSeconds": 180, "start": 44, "end": 78, "notes": "Top set · 2–4 reps after warming up.", "short": "PPmvh7gBTi0", "shortSeconds": 52},
+      {"name": "Paused squat", "reps": [5, 5], "restSeconds": 150, "start": 118, "end": 155, "notes": "Lighter sets with a 1–2 second pause."},
+      {"name": "Romanian deadlift", "reps": [8, 8, 8], "restSeconds": 120, "start": 190, "end": 226, "notes": "8–10 reps", "short": "KmR_AaN7h58", "shortSeconds": 48},
+      {"name": "Dumbbell walking lunge", "reps": [10, 10], "restSeconds": 120, "start": 307, "end": 342, "notes": "10 reps per leg"},
+      {"name": "Seated leg curl", "reps": [10, 10, 10], "restSeconds": 90, "start": 387, "end": 420, "notes": "10–12 reps"},
+      {"name": "Leg press calf raise", "reps": [10, 10, 10, 10], "restSeconds": 60, "start": 501, "end": 535, "notes": "10–12 reps"},
+      {"name": "Weighted decline crunch", "reps": [10, 10, 10], "restSeconds": 60, "start": 585, "end": 620, "notes": "10–12 reps"}
+    ]
+  },
+  {
+    "id": "nippard-pull-a",
+    "creator": "Jeff Nippard",
+    "title": "Pull A",
+    "video": "spKGN0XzErU",
+    "category": "bodybuilding",
+    "published": "2023-02-12",
+    "notes": "Back, rear delts and biceps. The first pull session from the 2023 series, starting with progressively heavier pulldowns.",
+    "exercises": [
+      {"name": "Lat pulldown", "reps": [10, 10, 10, 10, 8], "restSeconds": 120, "start": 92, "end": 140, "notes": "Four progressively heavier sets of 10, then a repeat at the last weight. Log the actual reps. Nippard adds a short drop set.", "short": "s7c2XRX4y70", "shortSeconds": 55},
+      {"name": "Chest-supported machine row", "reps": [10, 10, 10], "restSeconds": 90, "start": 307, "end": 338, "notes": "10–12 reps. Wide, closer, then neutral or underhand."},
+      {"name": "Dumbbell pullover", "reps": [10, 10], "restSeconds": 90, "start": 381, "end": 424, "notes": "Bottom half. The video pairs these with a 30-second lat stretch on each side."},
+      {"name": "Face pull", "reps": [12, 12, 12], "restSeconds": 60, "start": 522, "end": 549, "notes": "12–15 reps. Low, middle, then high cable."},
+      {"name": "EZ-bar curl", "reps": [6, 6, 6], "restSeconds": 90, "start": 562, "end": 596, "notes": "6–8 reps"},
+      {"name": "Preacher curl", "reps": [10, 10], "restSeconds": 75, "start": 598, "end": 628, "notes": "10–12 reps in the bottom half."}
+    ]
+  },
+  {
+    "id": "nippard-push-a",
+    "creator": "Jeff Nippard",
+    "title": "Push A",
+    "video": "c3pbe3qzatQ",
+    "category": "bodybuilding",
+    "published": "2023-01-02",
+    "notes": "Bench press, shoulders and triceps. The first push session from the 2023 series. The last two partial movements form a superset.",
+    "exercises": [
+      {"name": "Bench press", "reps": [4], "restSeconds": 180, "start": 84, "end": 118, "notes": "Top set · 3–5 reps after warming up.", "short": "hWbUlkb5Ms4", "shortSeconds": 50},
+      {"name": "Larsen press", "reps": [10, 10], "restSeconds": 120, "start": 211, "end": 242},
+      {"name": "Standing Arnold press", "reps": [8, 8, 8], "restSeconds": 120, "start": 267, "end": 302, "notes": "8–10 reps"},
+      {"name": "Cable press-around", "reps": [12, 12], "restSeconds": 75, "start": 342, "end": 374, "notes": "12–15 reps per side. The video pairs these with a 30-second pec stretch."},
+      {"name": "Cross-body cable Y raise", "reps": [12, 12, 12], "restSeconds": 75, "start": 492, "end": 528, "notes": "12–15 reps"},
+      {"name": "Triceps pushdown", "reps": [8, 8, 8], "restSeconds": 0, "start": 585, "end": 612, "notes": "Superset · 1 of 2. Squeeze half."},
+      {"name": "Overhead triceps extension", "reps": [8, 8, 8], "restSeconds": 75, "start": 607, "end": 652, "notes": "Superset · 2 of 2. Stretched half."},
+      {"name": "Cross-body triceps extension", "reps": [10, 10], "restSeconds": 60, "start": 655, "end": 689, "notes": "10–12 reps per side"}
+    ]
+  }
+]

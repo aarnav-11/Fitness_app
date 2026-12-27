@@ -1,0 +1,217 @@
+import SwiftUI
+import WebKit
+
+struct CreatorWorkouts: View {
+    @State private var query = ""
+    @State private var category = "All"
+    @State private var showSplits = false
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                Picker("Show", selection: $showSplits) {
+                    Text("Latest").tag(false)
+                    Text("Training splits").tag(true)
+                }.pickerStyle(.segmented)
+                if showSplits {
+                    let filtered = TrainingSplit.all.filter { $0.matches(query) }
+                    if filtered.isEmpty { ContentUnavailableView.search(text: query) }
+                    ForEach(filtered) { split in
+                        NavigationLink { SplitDetail(split: split) } label: {
+                            VStack(alignment: .leading, spacing: 9) {
+                                Text(split.creator).font(.subheadline).foregroundStyle(Color.muted)
+                                HStack {
+                                    Text(split.title).font(.headline)
+                                    Spacer()
+                                    Chevron()
+                                }
+                                HStack(spacing: 5) {
+                                    ForEach(split.days.indices, id: \.self) { i in
+                                        Capsule().fill(split.days[i] == "Rest" ? Color.raised : Color.lime).frame(height: 5)
+                                    }
+                                }.accessibilityHidden(true)
+                                Text(split.days.map { split.session($0)?.title ?? $0 }.joined(separator: " · "))
+                                    .font(.subheadline).foregroundStyle(Color.muted)
+                            }.padding(18).card(radius: 20)
+                        }
+                    }
+                } else {
+                    let results = CreatorPreset.all.filter {
+                        (category == "All" || $0.category == category.lowercased()) && $0.matches(query)
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 7) {
+                            ForEach(CreatorPreset.categories, id: \.self) { item in
+                                Button { category = item } label: {
+                                    Text(item).font(.subheadline.weight(.medium))
+                                        .foregroundStyle(category == item ? Color.black : .white)
+                                        .padding(.horizontal, 13).frame(height: 36)
+                                        .background(category == item ? Color.lime : .panel, in: Capsule())
+                                }.accessibilityAddTraits(category == item ? .isSelected : [])
+                            }
+                        }
+                    }
+                    if results.isEmpty { ContentUnavailableView.search(text: query) }
+                    ForEach(results) { preset in
+                        NavigationLink { TrainingDetail(training: preset.training) } label: {
+                            HStack(spacing: 13) {
+                                MuscleMap(targets: preset.targets).frame(width: 64, height: 72)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(preset.creator).font(.subheadline).foregroundStyle(Color.muted)
+                                    Text(preset.title).font(.headline)
+                                    Text(preset.published + "  ·  " + preset.exercises.count.counted("exercise"))
+                                        .font(.caption).foregroundStyle(Color.muted)
+                                }
+                                Spacer(minLength: 0)
+                                Chevron()
+                            }.padding(14).card(radius: 21)
+                        }
+                    }
+                }
+            }.padding(18)
+        }
+        .buttonStyle(.plain).multilineTextAlignment(.leading)
+        .background(Color.canvas)
+        .searchable(text: $query, prompt: showSplits ? "Creator or split" : "Creator, exercise or muscle")
+        .pageTitle("Creator workouts")
+    }
+}
+
+struct SplitDetail: View {
+    let split: TrainingSplit
+    @Environment(AppStore.self) private var store
+    @State private var start = Date()
+    @State private var scheduled = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 15) {
+                Hint(text: split.creator)
+                Text(split.title).font(.title.bold())
+                Hint(text: split.notes)
+                VStack(spacing: 0) {
+                    ForEach(split.days.indices, id: \.self) { i in
+                        let day = split.days[i]
+                        let session = split.session(day)
+                        HStack(spacing: 12) {
+                            Text(String(i + 1)).font(.subheadline.monospacedDigit())
+                                .foregroundStyle(day == "Rest" ? Color.muted : .lime)
+                                .frame(width: 28, height: 28).background(Color.canvas, in: Circle())
+                            if let session {
+                                NavigationLink { TrainingDetail(training: session.training) } label: {
+                                    HStack {
+                                        Text(session.title).font(.headline)
+                                        Spacer()
+                                        Chevron()
+                                    }.contentShape(Rectangle())
+                                }
+                            } else {
+                                Text(day).foregroundStyle(day == "Rest" ? Color.muted : .white)
+                                Spacer()
+                            }
+                        }.frame(minHeight: 53)
+                        if i + 1 < split.days.count { Divider() }
+                    }
+                }.padding(.horizontal, 16).card(radius: 20)
+                if let source = URL(string: split.source) {
+                    Link("Original split ↗", destination: source).font(.subheadline.weight(.medium))
+                }
+                if split.complete {
+                    DatePicker("First day", selection: $start, in: Calendar.current.startOfDay(for: Date())...,
+                               displayedComponents: .date).onChange(of: start) { scheduled = false }
+                    MainAction(title: scheduled ? "Scheduled" : "Schedule these days") {
+                        scheduled = store.schedule(split, starting: start)
+                        if scheduled {
+                            store.historyDate = start
+                            store.ringCalendar = false
+                        }
+                    }.disabled(scheduled)
+                }
+            }.padding(18)
+        }.buttonStyle(.plain).background(Color.canvas).pageTitle("Training split")
+    }
+}
+
+struct DemoButton: View {
+    let demo: ExerciseDemo
+    @State private var showing = false
+    private var title: String {
+        if let duration = demo.shortSeconds { return "Short · " + duration.clockText }
+        return (demo.shared ? "Sequence" : "Watch") + " · " + demo.start.clockText
+    }
+
+    var body: some View {
+        Button { showing = true } label: {
+            Label(title, systemImage: "play.fill")
+                .font(.subheadline.weight(.medium).monospacedDigit())
+                .foregroundStyle(Color.lime).frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Watch \(demo.name), \(title)")
+        .sheet(isPresented: $showing) {
+            ScrollView {
+                VStack(spacing: 16) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(demo.name).font(.headline)
+                            Text(demo.channel.map { $0 + " · YouTube" } ?? "YouTube")
+                                .font(.subheadline).foregroundStyle(Color.muted)
+                        }
+                        Spacer()
+                        Button { showing = false } label: { RoundIcon(system: "xmark") }
+                            .buttonStyle(.plain).accessibilityLabel("Close video")
+                    }.padding(.horizontal, 18)
+                    Color.black.aspectRatio(demo.short == nil ? 16 / 9 : 9 / 16, contentMode: .fit)
+                        .frame(minHeight: 200, maxHeight: 530)
+                        .overlay { YouTubePlayer(demo: demo) }
+                    HStack {
+                        if let id = demo.short, let url = URL(string: "https://www.youtube.com/shorts/" + id) {
+                            Link("Full session ↗", destination: demo.watchURL)
+                            Spacer()
+                            Link("Open Short ↗", destination: url)
+                        } else {
+                            Text(demo.start.clockText + " – " + demo.end.clockText)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
+                            Spacer()
+                            Link("Open on YouTube ↗", destination: demo.watchURL)
+                        }
+                    }.font(.subheadline.weight(.medium)).padding(.horizontal, 18)
+                }.padding(.vertical, 24)
+            }
+            .background(Color.canvas)
+            .presentationDetents(demo.short == nil ? [.medium, .large] : [.large])
+            .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+@MainActor private struct YouTubePlayer {
+    let demo: ExerciseDemo
+
+    func player() -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        #if os(iOS)
+        configuration.allowsInlineMediaPlayback = true
+        #endif
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        var request = URLRequest(url: demo.embedURL)
+        if let id = Bundle.main.bundleIdentifier {
+            request.setValue("https://" + id.lowercased(), forHTTPHeaderField: "Referer")
+        }
+        view.load(request)
+        return view
+    }
+}
+
+#if os(iOS)
+extension YouTubePlayer: UIViewRepresentable {
+    func makeUIView(context: Context) -> WKWebView { player() }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}
+#else
+extension YouTubePlayer: NSViewRepresentable {
+    func makeNSView(context: Context) -> WKWebView { player() }
+    func updateNSView(_ view: WKWebView, context: Context) {}
+}
+#endif

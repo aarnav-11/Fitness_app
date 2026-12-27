@@ -1,0 +1,15 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+node_modules/
+.env
+.env.*
+!.env.example
+server/data/
+*.sqlite*
+/Setline.zip
+
+/.setline-git/

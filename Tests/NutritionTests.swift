@@ -1,0 +1,41 @@
+import XCTest
+@testable import Setline
+
+final class NutritionTests: XCTestCase {
+    func testWorkoutRingCountsOnlyFinishedSessionsOncePerLocalDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))
+        let midnight = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)))
+        var plan = Training(name: "Push", exercises: [Exercise(name: "Push-up", sets: [LiftSet(kg: 0, reps: 10)])])
+        plan.schedule(midnight)
+        let scheduled = Entry(.routine(plan), at: midnight)
+        XCTAssertTrue([scheduled].workoutDays(calendar: calendar).isEmpty)
+        let logs = [-60, 0, 60].map { Entry(.workout(plan), at: midnight.addingTimeInterval($0)) }
+        XCTAssertEqual(logs.workoutDays(calendar: calendar), [midnight.addingTimeInterval(-86400), midnight])
+        XCTAssertTrue(logs.nutritionByDay(calendar: calendar).isEmpty)
+    }
+
+    func testDailyNutritionUsesLocalDatesAndLeavesMissingDaysEmpty() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))
+        let midnight = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
+        let meal = Meal(name: "Snack", calories: 75, protein: 4, carbs: 8, fat: 3, estimated: true)
+        let entries = [-1, 0, 60].map { Entry(.meal(meal), at: midnight.addingTimeInterval($0)) }
+        let daily = (entries + [Entry(.weight(WeighIn(kg: 70)), at: midnight.addingTimeInterval(86400))])
+            .nutritionByDay(calendar: calendar)
+        XCTAssertEqual(daily.count, 2)
+        XCTAssertEqual(daily[midnight]?.calories, 150)
+        XCTAssertEqual(daily[midnight]?.protein, 8)
+        XCTAssertEqual(daily[midnight.addingTimeInterval(-86400)]?.carbs, 8)
+        XCTAssertNil(daily[midnight.addingTimeInterval(86400)])
+    }
+
+    func testMacroRingsCapProgressButKeepOveragesAndMissingGoalsSeparate() {
+        let totals = Nutrition([Meal(name: "Lunch", calories: 500, protein: 40, carbs: 30, fat: 10, estimated: false)])
+        let macros = totals.macros(toward: Goals(protein: 35, carbs: 60))
+        XCTAssertEqual(macros.map(\.name), ["Protein", "Carbs", "Fat"])
+        XCTAssertEqual(macros.map(\.fraction), [1, 0.5, 0])
+        XCTAssertEqual(macros.map(\.over), [5, 0, 0])
+        XCTAssertNil(macros[2].target)
+    }
+}

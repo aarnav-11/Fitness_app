@@ -1,0 +1,161 @@
+import SwiftUI
+
+struct SettingsScreen: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("restAlerts") private var restAlerts = false
+    @State private var setup = false
+    @State private var editGoals = false
+    @State private var alertsUnavailable = false
+
+    var body: some View {
+        @Bindable var store = store
+        NavigationStack {
+            Form {
+                Section("Training") {
+                    Picker("Weight unit", selection: $store.unit) {
+                        Text("Kilograms").tag(MassUnit.kg)
+                        Text("Pounds").tag(MassUnit.lb)
+                    }
+                    Toggle("Rest alerts", isOn: $restAlerts)
+                        .onChange(of: restAlerts) { _, enabled in
+                            guard enabled else { return }
+                            Task {
+                                if !(await RestAlerts.request()) {
+                                    restAlerts = false
+                                    alertsUnavailable = true
+                                }
+                            }
+                        }
+                    Button("Edit goals") { editGoals = true }
+                    Button("Walk through setup") { setup = true }
+                }
+                ConnectionSection()
+            }
+            .formBackground()
+            .pageTitle("Settings")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .alert("Rest alerts are off", isPresented: $alertsUnavailable) {
+                Button("OK") {}
+            } message: { Text("Allow notifications for Setline in iPhone Settings to get a reminder when your rest ends.") }
+            .sheet(isPresented: $editGoals) {
+                GoalsForm(store.journal.goals, unit: store.unit)
+            }
+            .sheet(isPresented: $setup) {
+                SetupScreen(unit: store.unit, goals: store.journal.goals) { setup = false }
+            }
+        }
+    }
+}
+
+struct ConnectionSection: View {
+    @Environment(AppStore.self) private var store
+    #if targetEnvironment(simulator)
+    @State private var address = "http://127.0.0.1:8787"
+    #else
+    @State private var address = ""
+    #endif
+    @State private var key = ""
+    @State private var disconnect = false
+
+    var body: some View {
+        Section {
+            if let connection = store.connection {
+                LabeledContent("Server", value: connection.url.host ?? "")
+                if let last = store.journal.lastSync {
+                    LabeledContent("Last sync") { Text(last, style: .relative) + Text(" ago") }
+                }
+                Button("Sync now") { Task { await store.sync() } }.disabled(store.isSyncing)
+                Button("Disconnect", role: .destructive) { disconnect = true }.disabled(store.isSyncing)
+                    .confirmationDialog("Disconnect this iPhone?", isPresented: $disconnect, titleVisibility: .visible) {
+                        Button("Disconnect", role: .destructive) { store.disconnect() }
+                    } message: { Text("Your journal stays on this device and on the server. Assistants can still log to the server.") }
+            } else {
+                TextField("Server URL", text: $address)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never).keyboardType(.URL)
+                    #endif
+                SecureField("App key", text: $key)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                if !address.trimmed.isEmpty && Connection.origin(address) == nil {
+                    Text("Use your HTTPS server address without a key or query, such as https://fitness.example.com.")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+                Button("Connect and sync") {
+                    guard let url = Connection.origin(address) else { return }
+                    Task {
+                        await store.connect(Connection(url: url, key: key.trimmed))
+                        if store.connection != nil { key = "" }
+                    }
+                }
+                .disabled(store.isSyncing || Connection.origin(address) == nil || key.trimmed.isEmpty)
+            }
+            if store.isSyncing { ProgressView() }
+            if let error = store.syncIssue { Text(error).font(.footnote).foregroundStyle(.orange) }
+        } header: { Text("Sync") } footer: {
+            if store.connection == nil {
+                Text("Enter your server URL and APP_KEY, or keep logging offline. ChatGPT and Claude use the same URL with /mcp at the end.")
+                #if os(iOS) && !targetEnvironment(simulator)
+                Text("On iPhone, use your hosted HTTPS address. Localhost refers to this phone.")
+                #endif
+            } else {
+                Text("This iPhone syncs when you open the app, save a change, or pull to refresh.")
+            }
+        }
+        ForEach(store.journal.conflicts.values.sorted { $0.id < $1.id }) { remote in
+            if let local = store.journal.entry(remote.id) {
+                Section("Choose which change to keep") {
+                    version("On this iPhone", local)
+                    version("On the server", remote)
+                    Button("Keep iPhone version") { store.resolve(remote.id, useLocal: true) }
+                    Button("Use server version") { store.resolve(remote.id, useLocal: false) }
+                }
+            }
+        }
+    }
+
+    private func version(_ label: String, _ entry: Entry) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(label).font(.caption).foregroundStyle(Color.muted)
+            Text(summary(entry))
+            if entry.weight != nil || entry.meal != nil || entry.workout != nil {
+                Text(entry.at.formatted(date: .abbreviated, time: .shortened))
+                    .font(.subheadline).foregroundStyle(Color.muted)
+            }
+            if let plan = entry.routine ?? entry.workout {
+                DisclosureGroup("Workout details") {
+                    if let seconds = plan.durationSeconds { Text(seconds.clockText) }
+                    if let notes = plan.notes { Text(notes) }
+                    ForEach(Array(plan.exercises.enumerated()), id: \.offset) { _, exercise in
+                        ExerciseSummary(exercise: exercise, unit: store.unit)
+                    }
+                }
+            }
+        }
+    }
+
+    private func summary(_ entry: Entry) -> String {
+        switch entry.content {
+        case .deleted: return "Deleted"
+        case .weight(let weight): return store.unit.text(weight.kg) + " " + store.unit.rawValue
+        case .meal(let meal):
+            return meal.name + " · " + meal.calories.number + " kcal\n" +
+                meal.protein.number + "g protein · " + meal.carbs.number + "g carbs · " + meal.fat.number + "g fat" +
+                (meal.estimated ? " · Estimated" : "")
+        case .workout(let plan), .routine(let plan):
+            let days = plan.scheduledDays?.joined(separator: ", ") ?? ""
+            return plan.name + " · " + plan.setCount.counted("set") + " " + days
+        case .goals(let goals):
+            if goals == Goals() { return "No goals set" }
+            return [goals.weeklyWorkouts.map { $0.counted("workout") },
+                    goals.targetWeightKg.map { store.unit.text($0) + " " + store.unit.rawValue },
+                    goals.calories.map { $0.number + " kcal" },
+                    goals.protein.map { $0.number + " g protein" }, goals.carbs.map { $0.number + " g carbs" },
+                    goals.fat.map { $0.number + " g fat" }].compactMap { $0 }.joined(separator: " · ")
+        }
+    }
+}

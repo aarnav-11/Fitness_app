@@ -1,0 +1,285 @@
+import XCTest
+@testable import Setline
+
+final class ModelTests: XCTestCase {
+    func testCreatorLibraryAndExerciseVideos() throws {
+        XCTAssertEqual(CreatorPreset.all.count, 40)
+        XCTAssertEqual(CreatorPreset.creators.count, 10)
+        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 303)
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("CBum   Pull") }.map(\.id), ["bumstead-pull"])
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Chris Bumstead's push day") }.map(\.id), ["bumstead-push"])
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Jeff Nippard Pull B") }.map(\.id), ["nippard-pull-b"])
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Jeff’s push A") }.map(\.id), ["nippard-push-a"])
+        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Nippard Kroc row") }.map(\.id), ["nippard-pull-b"])
+        for preset in CreatorPreset.all {
+            let plan = preset.training
+            XCTAssertTrue(plan.scheduledDays?.isEmpty == true)
+            XCTAssertEqual(CreatorPreset.source(plan.sourceURL)?.id, preset.id)
+            for exercise in plan.exercises {
+                XCTAssertFalse(MuscleTargets([exercise.name]).primary.isEmpty)
+                let demo = try XCTUnwrap(preset.demo(for: exercise.name))
+                XCTAssertTrue(demo.start < demo.end)
+                XCTAssertEqual(demo.watchURL.absoluteString, "\(preset.sourceURL)&t=\(demo.start)s")
+                XCTAssertEqual(demo.embedURL.host, "www.youtube-nocookie.com")
+                XCTAssertEqual(demo.embedURL.path, "/embed/" + (demo.short ?? preset.video))
+                XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(demo.short == nil ? demo.start : 0)&end=\(demo.shortSeconds ?? demo.end)"))
+                XCTAssertTrue(exercise.sets.allSatisfy { $0.kg == 0 && ($0.seconds ?? $0.reps) > 0 })
+            }
+        }
+        XCTAssertNil(CreatorPreset.source("https://example.invalid/?v=Ea5KbgVDdWQ"))
+        XCTAssertNil(CreatorPreset.source(nil))
+    }
+
+    func testCreatorVideosRemainWithTheirMovementsThroughEditsAndLogging() throws {
+        let preset = try XCTUnwrap(CreatorPreset.all.first { $0.id == "bumstead-trisets" })
+        var draft = WorkoutDraft(plan: preset.training.asRoutine, unit: .kg)
+        draft.exercises.swapAt(0, 6)
+        draft.exercises[0].setWeight("45")
+        draft.exercises[0].sets[0].done = true
+        let reopened = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
+        let log = try XCTUnwrap(reopened.completed(at: Date()))
+        let source = try XCTUnwrap(CreatorPreset.source(log.sourceURL))
+        XCTAssertEqual(log.exercises.count, 1)
+        XCTAssertEqual(log.exercises[0].sets.first?.kg, 45)
+        XCTAssertEqual(source.demo(for: log.exercises[0].name)?.start, 1246)
+        XCTAssertTrue(source.demo(for: " T-BAR ROW ")?.shared == true)
+        XCTAssertNil(source.demo(for: "Changed movement"))
+    }
+
+    func testMusclesAndSchedules() throws {
+        let press = MuscleTargets(["Incline dumbbell press"])
+        XCTAssertEqual(press.primary, ["Chest"])
+        XCTAssertEqual(press.support, ["Shoulders", "Triceps"])
+        XCTAssertEqual(MuscleTargets(["Unknown move"]).primary, [])
+        let full = MuscleTargets(["Bench press", "Shoulder press"])
+        XCTAssertTrue(full.primary.contains("Shoulders"))
+        XCTAssertFalse(full.support.contains("Shoulders"))
+        let split = try XCTUnwrap(TrainingSplit.all.first { $0.id == "nippard-ppl" })
+        XCTAssertEqual(split.days.last, "Rest")
+        XCTAssertEqual(split.plans(starting: Date()).count, 6)
+        let partial = try XCTUnwrap(TrainingSplit.all.first { $0.id == "bumstead-olympia" })
+        XCTAssertTrue(partial.plans(starting: Date()).isEmpty)
+        XCTAssertTrue(partial.matches("CBum’s split"))
+        XCTAssertTrue(split.matches("Jeff Nippard PPL"))
+        let bulk = try XCTUnwrap(TrainingSplit.all.first { $0.id == "sulek-rebirth" })
+        let start = Date()
+        let plans = bulk.plans(starting: start)
+        XCTAssertEqual(plans.map { $0.scheduledDays?.count }, [2, 2, 1])
+        XCTAssertTrue(bulk.plans(starting: start, existing: plans).isEmpty)
+        XCTAssertTrue(MuscleTargets(["Rower"]).primary.contains("Quads"))
+        XCTAssertTrue(MuscleTargets(["Diamond push-up"]).support.contains("Chest"))
+    }
+
+    func testImportedExerciseDemoSurvivesDraftAndHasOnlyTrustedURLs() throws {
+        let clip = YouTubeSegment(id: "DXL18E7QRbk", start: 184, end: 215)
+        let row = Exercise(name: "One-arm row", sets: [LiftSet(kg: 20, reps: 10)], youtube: clip)
+        var draft = WorkoutDraft(plan: Training(name: "Custom pull", exercises: [row]), unit: .lb)
+        draft.exercises[0].sets[0].done = true
+        let reopened = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
+        let result = try XCTUnwrap(reopened.completed(at: Date())?.exercises.first)
+        XCTAssertEqual(result.youtube, clip)
+        XCTAssertEqual(result.youtube?.demo(for: result.name)?.watchURL.absoluteString,
+                       "https://www.youtube.com/watch?v=DXL18E7QRbk&t=184s")
+        XCTAssertNil(YouTubeSegment(id: "../bad/path", start: 0, end: 12).demo(for: "Row"))
+        XCTAssertNil(YouTubeSegment(id: clip.id, start: 12, end: 12).demo(for: "Row"))
+        draft.exercises[0].name = "Biceps curl"
+        XCTAssertNil(draft.exercises[0].youtube)
+    }
+
+    func testExerciseWeightFillsOnlyUnfinishedSetsAndAllowsOverrides() throws {
+        var draft = WorkoutDraft(plan: Training.presets[0], unit: .kg)
+        draft.exercises[0].setWeight("60")
+        XCTAssertEqual(draft.exercises[0].sets.map(\.load), ["60", "60", "60"])
+        XCTAssertEqual(draft.exercises[1].sharedWeight, "")
+        draft.exercises[0].sets[0].done = true
+        draft.exercises[0].setWeight("62.5")
+        XCTAssertEqual(draft.exercises[0].sharedWeight, "62.5")
+        draft.exercises[0].sets[1].load = "65"
+        XCTAssertNil(draft.exercises[0].sharedWeight)
+        draft.exercises[0].addSet()
+        XCTAssertEqual(draft.exercises[0].sets.map(\.load), ["60", "65", "62.5", "62.5"])
+        draft.exercises[0].sets[1].done = true
+        let saved = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
+        let workout = try XCTUnwrap(saved.completed(at: Date()))
+        XCTAssertEqual(workout.exercises[0].sets.map(\.kg), [60, 65])
+        XCTAssertEqual(workout.volume, 1000)
+        draft.exercises[0].sets[2].done = true
+        draft.exercises[0].sets[3].done = true
+        draft.exercises[0].setWeight("70")
+        XCTAssertEqual(draft.exercises[0].sets.map(\.load), saved.exercises[0].sets.map(\.load))
+    }
+
+    func testExerciseWeightSupportsPoundsAndBodyweight() throws {
+        var draft = WorkoutDraft(plan: Training.presets[1], unit: .lb)
+        draft.exercises[0].setWeight("135")
+        draft.exercises[0].sets[0].done = true
+        draft.exercises[0].setWeight("")
+        let plan = try XCTUnwrap(draft.training(checkedOnly: false))
+        XCTAssertEqual(plan.exercises[0].sets[0].kg, 61.23496995, accuracy: 0.00001)
+        XCTAssertEqual(plan.exercises[0].sets[1].kg, 0)
+        draft.exercises[0].setWeight("-1")
+        XCTAssertNil(draft.training(checkedOnly: false))
+    }
+
+    func testUnitsAndDecimalEntry() {
+        XCTAssertEqual(MassUnit.lb.kilograms(135), 61.23496995, accuracy: 0.00001)
+        XCTAssertEqual(MassUnit.lb.display(70), 154.32358, accuracy: 0.0001)
+        XCTAssertEqual(MassUnit.kg.display(70), 70)
+        XCTAssertEqual("72,5".decimal, 72.5)
+        XCTAssertEqual("72.25".decimal, 72.25)
+        XCTAssertEqual(2300.formatted().decimal, 2300)
+        XCTAssertEqual(12345.5.formatted().decimal, 12345.5)
+        for invalid in ["-5", "NaN", "5,2.3", "10kg", "1e3", ""] {
+            XCTAssertNil(invalid.decimal)
+        }
+    }
+
+    func testUndoOnlyCancelsRestForItsOwnSet() {
+        var draft = WorkoutDraft(plan: Training.presets[1], unit: .kg)
+        var first = draft.exercises[0].sets[0]
+        var second = draft.exercises[0].sets[1]
+        first.done = true
+        draft.setCompletionChanged(first, seconds: 90)
+        XCTAssertNotNil(draft.restUntil)
+        second.done = true
+        draft.setCompletionChanged(second, seconds: 60)
+        first.done = false
+        draft.setCompletionChanged(first, seconds: 90)
+        XCTAssertNotNil(draft.restUntil)
+        second.done = false
+        draft.setCompletionChanged(second, seconds: 60)
+        XCTAssertNil(draft.restUntil)
+    }
+
+    func testTrainingLogSumsActualSets() {
+        let plan = Training(name: "Push", exercises: [
+            Exercise(name: "Press", sets: [LiftSet(kg: 60, reps: 8), LiftSet(kg: 65, reps: 6)]),
+            Exercise(name: "Dip", sets: [LiftSet(kg: 0, reps: 12)])
+        ])
+        XCTAssertEqual(plan.setCount, 3)
+        XCTAssertEqual(plan.volume, 870)
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        var draft = WorkoutDraft(plan: plan, unit: .lb, start: start)
+        XCTAssertNil(draft.completed(at: start))
+        draft.exercises[0].sets[0].done = true
+        let result = draft.completed(at: start.addingTimeInterval(82))
+        XCTAssertEqual(result?.durationSeconds, 82)
+        XCTAssertEqual(result?.exercises.count, 1)
+        XCTAssertEqual(result?.exercises.first?.sets, [LiftSet(kg: 60, reps: 8)])
+        XCTAssertEqual(result?.volume, 480)
+    }
+
+    func testTrendsUseLocalDaysAcrossDaylightSavingAndIgnoreFutureSessions() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        calendar.firstWeekday = 2
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: 8)))
+        let first = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 4)))
+        let plan = Training(name: "Pull", exercises: [Exercise(name: "Row", sets: [LiftSet(kg: 40, reps: 8)])])
+        let sessions = [now.addingTimeInterval(90), now, first, first.addingTimeInterval(-1)].map {
+            Entry(.workout(plan), at: $0)
+        }
+        XCTAssertEqual(sessions.lastDays(7, through: now, calendar: calendar).volume, 640)
+        XCTAssertEqual(sessions.thisWeek(through: now, calendar: calendar).count, 1)
+    }
+
+    func testLatestSetsAndBestLiftsIgnoreCaseAndUnfinishedPlans() {
+        func training(_ name: String, _ kg: Double, _ reps: Int) -> Training {
+            Training(name: "Push", exercises: [Exercise(name: name, sets: [LiftSet(kg: kg, reps: reps)])])
+        }
+        let sessions = [Entry(.routine(training("Press", 100, 10))),
+                        Entry(.workout(training("Press", 40, 8))),
+                        Entry(.workout(training("press", 50, 5))),
+                        Entry(.workout(training("PRESS", 50, 6)))]
+        XCTAssertEqual(sessions.previousSets(for: " press "), [LiftSet(kg: 40, reps: 8)])
+        XCTAssertEqual(sessions.bestLifts.map(\.set), [LiftSet(kg: 50, reps: 6)])
+        let totals = Nutrition([
+            Meal(name: "Lunch", calories: 510, protein: 39.5, carbs: 50, fat: 17, estimated: true),
+            Meal(name: "Milk", calories: 120, protein: 8.5, carbs: 12, fat: 4, estimated: false)
+        ])
+        XCTAssertEqual([totals.calories, totals.protein, totals.carbs, totals.fat], [630, 48, 62, 21])
+    }
+
+    func testAdjustingRestKeepsTheLinkToItsSetAndRemovingTheExerciseCancelsIt() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        var draft = WorkoutDraft(plan: Training.presets[1], unit: .kg, start: start)
+        let exercise = draft.exercises[0]
+        draft.rest(90, at: start, after: exercise.sets[0].id)
+        draft.adjustRest(15, at: start.addingTimeInterval(5))
+        XCTAssertEqual(draft.remaining(at: start.addingTimeInterval(5)), 100)
+        draft.removeExercise(draft.exercises[1].id)
+        XCTAssertNotNil(draft.restUntil)
+        draft.removeExercise(exercise.id)
+        XCTAssertNil(draft.restUntil)
+        draft.rest(10, at: start)
+        draft.adjustRest(-15, at: start)
+        XCTAssertNil(draft.restUntil)
+    }
+
+    func testTimedSetsValidateSecondsAndSurviveDraftRestoration() throws {
+        let interval = LiftSet(kg: 0, reps: 0, seconds: 30)
+        let plan = Training(name: "Core", exercises: [Exercise(name: "Plank", sets: [interval])])
+        var draft = WorkoutDraft(plan: plan, unit: .lb)
+        XCTAssertTrue(draft.exercises[0].isTimed)
+        XCTAssertNil(draft.exercises[0].sharedWeight)
+        for invalid in ["", "0", "-1", "1.5", "10000"] {
+            draft.exercises[0].sets[0].seconds = invalid
+            XCTAssertNil(draft.training(checkedOnly: false))
+        }
+        for valid in [1, 9999, 30] {
+            draft.exercises[0].sets[0].seconds = String(valid)
+            XCTAssertEqual(draft.training(checkedOnly: false)?.exercises.first?.sets.first?.seconds, valid)
+        }
+        draft.exercises[0].sets[0].done = true
+        draft.exercises[0].addSet()
+        let restored = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
+        XCTAssertEqual(restored.exercises[0].sets[1].seconds, "30")
+        XCTAssertFalse(restored.exercises[0].sets[1].done)
+        XCTAssertEqual(restored.completed(at: Date())?.exercises[0].sets, [interval])
+        let legacy = try JSONDecoder().decode(LiftSet.self, from: Data(#"{"reps":8,"kg":10}"#.utf8))
+        XCTAssertNil(legacy.seconds)
+    }
+
+    func testWorkCountdownCancelsAndNeverLogsAnIntervalAutomatically() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let interval = LiftSet(kg: 0, reps: 0, seconds: 30)
+        let plan = Training(name: "Core", exercises: [Exercise(name: "Plank", sets: [interval])])
+        var draft = WorkoutDraft(plan: plan, unit: .kg, start: start)
+        var set = draft.exercises[0].sets[0]
+        draft.rest(60, at: start)
+        draft.toggleTimer(for: set, at: start)
+        XCTAssertNil(draft.restUntil)
+        XCTAssertEqual(draft.timedSetID, set.id)
+        let restored = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
+        XCTAssertEqual(restored.remaining(at: start.addingTimeInterval(10)), 20)
+        XCTAssertEqual(restored.remaining(at: start.addingTimeInterval(30)), 0)
+        XCTAssertNil(restored.completed(at: start.addingTimeInterval(31)))
+        draft.toggleTimer(for: set, at: start)
+        XCTAssertNil(draft.timedSetID)
+        XCTAssertEqual(draft.remaining(at: start), 0)
+        draft.toggleTimer(for: set, at: start)
+        set.done = true
+        draft.setCompletionChanged(set, seconds: 15)
+        XCTAssertNil(draft.timedSetID)
+        XCTAssertNotNil(draft.restUntil)
+        set.done = false
+        draft.toggleTimer(for: set, at: start)
+        draft.removeExercise(draft.exercises[0].id)
+        XCTAssertEqual(draft.remaining(at: start), 0)
+    }
+
+    func testTimedMovementsUseCompatibleHistoryAndStayOutOfBestLifts() {
+        let timed = LiftSet(kg: 0, reps: 0, seconds: 30)
+        let reps = LiftSet(kg: 0, reps: 10)
+        let entries = [
+            Entry(.workout(Training(name: "Core", exercises: [
+                Exercise(name: "Crunch", sets: [timed]), Exercise(name: "Plank", sets: [timed])]))),
+            Entry(.workout(Training(name: "Abs", exercises: [Exercise(name: "Crunch", sets: [reps])])))
+        ]
+        XCTAssertEqual(entries.previousSets(for: "Crunch", timed: true), [timed])
+        XCTAssertEqual(entries.previousSets(for: "Crunch", timed: false), [reps])
+        XCTAssertNil(entries.previousSets(for: "Plank", timed: false))
+        XCTAssertEqual(entries.bestLifts.map(\.set), [reps])
+        XCTAssertEqual(entries.volume, 0)
+    }
+}

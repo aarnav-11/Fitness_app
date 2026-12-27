@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101014">
+  <link rel="icon" href="/icon.png">
+  <title>Setline · iPhone preview</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <div class="device">
+    <i class="key power"></i><i class="key silent"></i><i class="key up"></i><i class="key down"></i>
+    <div class="screen">
+      <div class="status" aria-hidden="true">
+        <time id="clock"></time><div class="island"></div>
+        <svg width="78" height="16" viewBox="0 0 78 16" fill="currentColor">
+          <rect x="0" y="9" width="3.5" height="5" rx="1"/><rect x="5" y="7" width="3.5" height="7" rx="1"/><rect x="10" y="4" width="3.5" height="10" rx="1"/><rect x="15" y="1" width="3.5" height="13" rx="1"/>
+          <path d="M23 5q9-8.5 18 0l-2.2 2.2q-6.8-6.2-13.6 0z M26.5 8.5q5.5-5 11 0L35.4 11q-3.4-3.4-6.8 0z M30 12.3q2-2 4 0L32 15z"/>
+          <rect x="47" y="1.8" width="25" height="12.6" rx="3.6" fill="none" stroke="currentColor" opacity=".54"/><rect x="48.8" y="3.6" width="21.4" height="9" rx="2"/><path d="M73.5 5.5a3 3 0 0 1 0 5" opacity=".55"/>
+        </svg>
+      </div>
+      <main id="page" tabindex="-1"><div class="loading">Opening Setline…</div></main>
+      <div id="resume"></div>
+      <nav id="tabs" aria-label="Main"></nav>
+      <div id="overlay"></div>
+      <div id="toast" role="status"></div>
+      <div class="home" aria-hidden="true"></div>
+    </div>
+  </div>
+</body>
+</html>

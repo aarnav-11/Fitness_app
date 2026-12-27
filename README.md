@@ -1,0 +1,156 @@
+# Setline
+
+A personal iPhone workout and meal log with an MCP server for ChatGPT, Claude and other assistants. The app works offline. A connected assistant can save a routine, meal or weigh-in while the iPhone app is closed. The iPhone picks up those changes the next time it connects.
+
+![Workouts with a three-month activity grid, Nutrition with three macro rings, and weight and training setup](docs/Preview.png)
+
+*SwiftUI layout previews with example data and system bars omitted. A new journal starts empty.*
+
+## Try the phone preview on your laptop
+
+With Node.js 22.16 or newer, run the following commands from the project folder. The first command installs dependencies on a fresh copy.
+
+```sh
+npm --prefix server ci --ignore-scripts
+npm --prefix server run preview
+```
+
+Open [the phone preview](http://localhost:4173/) or [the setup walkthrough](http://localhost:4173/?setup). Scroll inside the phone. Try a preset, check off a set, adjust the timer and tap **Finish**. Use **Workouts → Settings → Reset sample journal** to start over.
+
+The browser version recreates the SwiftUI screens and calls Setline’s MCP tools locally. It runs on loopback with a separate, in-memory sample journal. No account, app key or cloud connection is needed. Completed entries survive a page reload and disappear when you stop the preview with **Control-C**. The selected unit and unfinished workout stay in that browser. Use sample data only. Native iOS notifications, Keychain and server connection settings are available in the iPhone app.
+
+## Open the app
+
+1. Open [Setline.xcodeproj](Setline.xcodeproj) in Xcode 16 or newer. Choose **Setline** and an iPhone simulator running iOS 17 or later. Press **⌘R**.
+2. For a physical iPhone, select your team in **Signing & Capabilities**. Use a unique bundle identifier if Xcode reports a conflict. Choose the device as the run destination.
+3. Follow the three setup screens below. You can use **Skip setup** and start logging immediately.
+
+### Set your goals
+
+If you already have a Setline server, choose **Connect an existing journal** first. This loads its saved goals. To start offline, just enter what you want to track.
+
+| Screen | What to enter |
+| --- | --- |
+| **Weight & training** | Choose kg or lb for both lifting and body weight. Current weight adds a new weigh-in. Goal weight is a target. Enter your desired workouts per week. |
+| **Daily nutrition** | Enter daily calories in kcal and protein, carbs and fat in grams. All targets are optional. Blank targets stay unset. |
+| **Review your goals** | Check the units and numbers, use Back to change anything, then tap **Save and finish**. |
+
+Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytime. Leave the current weight field blank when you only want to change targets. Clearing a target in **Edit goals** removes that target.
+
+### Use it at the gym
+
+- Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.
+- To plan a preset, open it and tap **Save as routine → Save**. Go back to **Workouts**, open the saved copy, select **Schedule**, pick a day and tap **Schedule workout**. Once synced, that copy is available to your assistants too.
+- Enter **Weight for all sets** once per exercise in kg or lb. After you check off a set, **Weight for remaining sets** fills only the unchecked rows. Edit any row’s **Weight** for a warm-up, a heavier set or a correction. Leave weight blank or use zero for bodyweight.
+- Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.
+- Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar → Log** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
+- **Nutrition → +** accepts calories, macros and an estimated flag. Reuse a recent meal from the form. Tap a saved meal to correct an estimate.
+- **Progress** shows weigh-ins, lifting volume and best sets. Volume is external weight multiplied by completed reps. The activity grid counts unique training days.
+
+[Preview a scheduled chest workout, the live set tracker with its rest timer, and Progress](docs/Training.png). These layouts use sample data in a macOS SwiftUI host. The iPhone supplies its own navigation controls and keyboard.
+
+### Read the rings
+
+[Open Nutrition](http://localhost:4173/?nutrition). Each meal updates the daily calories and three rings. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each ring closes at its target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
+
+Tap **Calendar → Rings**, then the magnifying glass or **Zoom out** for [scrollable ring history](http://localhost:4173/?calendar=overview). Dates sit above the rings. A blue outer ring marks a completed workout. Planned sessions leave it empty. A gray dot means no workouts or meals were logged. Tapping a date shows its meals and workouts. Past days use your current targets, so changing a goal also changes how earlier days look.
+
+![Nutrition, calendar and ring history](docs/Nutrition.png)
+
+### Creator workouts
+
+Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 40 sessions from 10 channels, sorted by upload date. Filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).
+
+Tap **Muscles worked** or an exercise name. [Front and back views](docs/Muscles.png) highlight primary muscles in lime and supporting muscles in muted green. The maps use common exercise names and typical involvement. Technique and equipment can change the emphasis. An unrecognized movement can still be logged.
+
+**Short** opens a short demonstration posted by the creator. **Watch** and **Sequence** play a timed portion of the original YouTube upload. Use the full session link to see a Short in context, or **Open on YouTube** if the player is blocked. Only choosing a video contacts YouTube. The built-in workouts work offline.
+
+Try [Training splits](http://localhost:4173/?splits). Choose the first day and tap **Schedule these days** on a complete sequence. Rest days stay open. A repeating session in the same sequence uses one routine with multiple dates. The two partially matched splits show the published day order and link only the sessions verified for that training phase.
+
+These are editable adaptations. Enter your own weights, set counts, reps, seconds and rest times. For timed sets, tap play for a countdown and check off the set when you finish. Only completed sets go into your log. Timed exercises do not add to lifting volume or personal bests.
+
+[Library and exercise views](docs/Creators.png) · [Split and timed workout](docs/Splits.png) · [Source videos, dates and timestamps](docs/CreatorWorkouts.md)
+
+## Run the private server locally
+
+Use Node.js 22.16 or later with npm. Run these commands from the project folder.
+
+```sh
+cd server
+npm ci --ignore-scripts
+npm run setup
+npm start
+```
+
+Setup creates two independent random keys in `server/.env` and preserves existing keys on repeat runs. It also prints a local MCP client configuration with absolute paths. Set `TIME_ZONE` to your IANA time zone, for example `Asia/Kolkata`, and restart the server after configuration changes.
+
+1. In the **iPhone simulator**, open **Workouts → sliders → Sync**. Enter `http://127.0.0.1:8787` and the **APP_KEY** value from `server/.env`. Tap **Connect and sync**. The key is saved in the iPhone Keychain.
+2. For a **local MCP client**, merge the `setline` entry printed by setup into its existing `mcpServers` configuration. Restart the client. Follow [Claude Desktop’s local server guide](https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-local-servers) if your version supports local connections. The command starts a separate stdio process that uses the same SQLite file.
+3. For **ChatGPT, Claude on the web, or a physical iPhone**, use the [HTTPS hosting and connection guide](docs/Hosting.md). The iPhone’s loopback address refers to the iPhone itself. A Mac-only server stops accepting calls when the Mac sleeps.
+
+On macOS, `.env` is hidden in Finder. In a second terminal in the `server` folder, `open -e .env` opens the file in TextEdit. Paste only the part after `APP_KEY=` into the app. To check the server without sending a key, open [local health](http://127.0.0.1:8787/health). It should show `{"ok":true}`.
+
+Only enter **OWNER_KEY** on the approval page at your own server address. Keep both keys out of chats, screenshots, source control and URLs. This is a single-owner journal. Anyone with direct access to its database or local stdio process can read and change its data.
+
+## Try it from a chat
+
+Attach a meal photo or supply a video transcript to the assistant you connected. The assistant interprets the content and calls Setline with structured values. The server stores records and optional source links. It does not retrieve videos, process images, or call a paid AI API.
+
+> Estimate this meal’s calories and macros. Tell me what portion sizes you assumed, then log it in Setline as an estimate.
+
+> Find CBum’s pull day in Setline. Show me the sets and the video for the rows. Save the preset for Friday with the weights blank.
+
+> Turn this workout transcript into a reusable Push routine. Keep the original YouTube link. Attach a demo to each exercise with a clear start and end time. Leave out any times you’d have to guess. Schedule it for Friday and leave it uncompleted.
+
+> Log my bench press today. I did three sets of eight at 60 kg, 65 kg and 65 kg, then two sets of ten dumbbell rows at 25 kg.
+
+> Log my weight as 172 lb today. Change only my weekly workout goal to four.
+
+> Show what I’ve eaten today, how it compares with my goals, and which workout is planned.
+
+If the assistant cannot access the video, paste the relevant transcript or exercise list. Check photo estimates and review any proposed writes before approving them. To verify a connection, close the phone app, ask the assistant to create a routine, reopen the app and pull down on **Workouts**. It should appear under **Routines**, with a separate planned entry if scheduled.
+
+### MCP tools
+
+| Tool | Effect |
+| --- | --- |
+| `list_presets` | Searches sessions and splits by creator, category, muscle, day, exercise or ID. A single preset includes reps or seconds, rest, muscle groups and video links. |
+| `save_preset` | Saves an editable copy by `preset_id`, with optional `scheduled_for` date. Weights start blank. The session stays uncompleted. |
+| `create_routine` | Saves exercises, per-set reps and loads, rest seconds, notes, optional HTTPS source and optional `scheduled_for` date. |
+| `list_routines` | Reads saved routines and their IDs. Save an app preset as a routine to make it available here. |
+| `schedule_workout` | Adds a local calendar day to a saved routine. Repeating the same date keeps a single plan. |
+| `log_workout` | Records performed sets. Supply the scheduled `routine_id` to complete that day’s plan and retain its source link. |
+| `log_meal` | Saves kcal, protein, carbs, fat and whether the values are estimates. Omitted macros count as zero. |
+| `log_weight` | Saves a body weigh-in in kg or lb. |
+| `set_goals` | Changes only the specified targets. Provide both `target_weight` and `unit` for weight goals. |
+| `get_log` | Reads one local day of meals, totals, weigh-ins, workouts, pending plans and current goals. |
+
+For `create_routine` and `log_workout`, set `unit` to `kg` or `lb` for the workout. Each exercise accepts an optional `weight` that applies to all its sets. A set’s own `weight` overrides it, including `0` for a bodyweight set. When both are omitted, the set uses zero.
+
+For timed movements, give each set a duration in whole seconds, for example `"sets": [{"seconds": 30}, {"seconds": 45}]`. Omit weight and reps for that exercise. You can mix timed exercises and lifts in one workout.
+
+Try “Show me Jeff Nippard’s PPL split. Starting Monday, schedule its six linked workouts and leave day seven free.” The assistant can read the order with `list_presets`, save each distinct linked session using `save_preset` and add repeat dates with `schedule_workout`.
+
+A new video can have exercise demos even if it is outside the catalog. Give the assistant the source link and timed chapters or transcript. An exercise’s optional `youtube` field takes an 11-character video ID and absolute start and end times in seconds. See the [worked example](docs/CreatorWorkouts.md#adding-a-new-video-from-chat).
+
+Use `YYYY-MM-DD` for dates and an ISO timestamp with a UTC offset for optional `at` times. Dates default to the configured time zone. The server returns masses in kg and timestamps in Unix seconds. For retried writes, reuse the same `request_id` and arguments. Use a new ID for a different entry.
+
+## Sync and privacy
+
+The app saves to local storage first. It syncs at launch, when returning to the foreground, after edits, on pull-to-refresh, and periodically while open. Your active session stays on the device until you finish it. If two edits conflict, review both versions in **Settings → Sync**. Disconnecting the iPhone keeps the local copy. Reconnect to the same journal to resume.
+
+Keep `server/data` private. The SQLite file contains personal information in readable form. Protect the host and its backups. The phone remembers the server’s database ID to prevent accidental mixing of journals. Follow the migration instructions before moving an existing local journal to another host.
+
+## Verify
+
+Run these from the project root after installing the server dependencies.
+
+```sh
+npm --prefix server test
+swift test
+./scripts/check-sync.sh
+```
+
+The last command uses temporary data, two real transports and separate Swift processes. It checks an offline journal, MCP writes, a reopened journal, a scheduled workout, meal corrections and deletion, multiple batches of weigh-ins, and competing calorie-goal edits. No ChatGPT, Claude or AWS credentials are needed.
+
+See the [local test results and iPhone checklist](docs/Verification.md) for the overnight checks, backup recovery and remaining device tests.

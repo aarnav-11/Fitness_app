@@ -1,0 +1,170 @@
+import Foundation
+
+struct CreatorPreset: Decodable, Identifiable, Sendable {
+    struct Movement: Decodable, Sendable {
+        let name: String
+        let notes: String?
+        let reps: [Int]?
+        let seconds: [Int]?
+        let restSeconds: Int
+        let start: Int
+        let end: Int
+        let short: String?
+        let shortSeconds: Int?
+    }
+
+    let id: String
+    let creator: String
+    let title: String
+    let category: String
+    let published: String
+    let video: String
+    let publisher: String?
+    let notes: String
+    let exercises: [Movement]
+
+    static let all: [CreatorPreset] = Catalog.load("creators") ?? []
+    static let categories = ["All", "Bodybuilding", "Calisthenics", "Cardio", "Abs"]
+
+    var targets: MuscleTargets { MuscleTargets(exercises.map(\.name)) }
+
+    static let creators = all.reduce(into: [String]()) { names, preset in
+        if !names.contains(preset.creator) { names.append(preset.creator) }
+    }
+
+    var sourceURL: String { "https://www.youtube.com/watch?v=" + video }
+    var channel: String { publisher ?? creator }
+
+    var training: Training {
+        let lifts = exercises.map { movement in
+            Exercise(name: movement.name, notes: movement.notes, restSeconds: movement.restSeconds,
+                     sets: movement.seconds?.map { LiftSet(kg: 0, reps: 0, seconds: $0) }
+                        ?? (movement.reps ?? []).map { LiftSet(kg: 0, reps: $0) })
+        }
+        return Training(name: creator + " · " + title, notes: notes, sourceURL: sourceURL,
+                        exercises: lifts, scheduledDays: [])
+    }
+
+    func matches(_ query: String) -> Bool {
+        if query.trimmed.isEmpty || query.lowercased() == id { return true }
+        let alias = creator == "Chris Bumstead" ? "CBum" : ""
+        let text = ([creator, alias, category, title, id, "day workout"] + exercises.map(\.name) + targets.primary)
+            .joined(separator: " ").lowercased().replacingOccurrences(of: "-", with: " ")
+        let words = query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
+            .split { $0.isWhitespace || $0 == "-" }
+        return words.allSatisfy { word in
+            if !alias.isEmpty && ["push", "pull", "legs"].contains(word) && !words.contains("up") {
+                return id == "bumstead-" + word
+            }
+            return word == "a" || word == "b" ? title.lowercased().hasSuffix(" " + word) : text.contains(word)
+        }
+    }
+
+    static func source(_ url: String?) -> CreatorPreset? {
+        guard let url else { return nil }
+        return all.first { $0.sourceURL == url }
+    }
+
+    // Matching by name keeps the right clip after a reorder or a partial workout.
+    func demo(for name: String) -> ExerciseDemo? {
+        guard let move = exercises.first(where: { $0.name.lowercased() == name.trimmed.lowercased() }) else { return nil }
+        let shared = exercises.contains { $0.start == move.start && $0.name != move.name }
+        return ExerciseDemo(video: video, name: move.name, channel: channel,
+                            start: move.start, end: move.end, shared: shared, short: move.short, shortSeconds: move.shortSeconds)
+    }
+}
+
+struct TrainingSplit: Decodable, Identifiable, Sendable {
+    let id: String
+    let title: String
+    let creator: String
+    let source: String
+    let notes: String
+    let days: [String]
+
+    static let all: [TrainingSplit] = Catalog.load("splits") ?? []
+    func session(_ day: String) -> CreatorPreset? { CreatorPreset.all.first { $0.id == day } }
+    func matches(_ query: String) -> Bool {
+        let alias = creator == "Chris Bumstead" ? "cbum" : ""
+        let text = "\(creator) \(alias) \(title) \(id) training splits".lowercased()
+        return query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
+            .split(whereSeparator: \.isWhitespace).allSatisfy { text.contains($0) }
+    }
+    var complete: Bool { days.allSatisfy { $0 == "Rest" || session($0) != nil } }
+    func plans(starting start: Date, existing: [Training] = []) -> [Training] {
+        guard complete else { return [] }
+        var plans: [Training] = []
+        for (offset, day) in days.enumerated() {
+            guard let preset = session(day),
+                  let date = Calendar.current.date(byAdding: .day, value: offset, to: start) else { continue }
+            let key = date.dayKey()
+            if existing.contains(where: { $0.sourceURL == preset.sourceURL && $0.scheduledDays?.contains(key) == true }) {
+                continue
+            }
+            if let index = plans.firstIndex(where: { $0.sourceURL == preset.sourceURL }) {
+                plans[index].schedule(date)
+            } else {
+                var plan = preset.training
+                plan.schedule(date)
+                plans.append(plan)
+            }
+        }
+        return plans
+    }
+}
+
+struct YouTubeSegment: Codable, Equatable {
+    let id: String
+    let start: Int
+    let end: Int
+
+    func demo(for name: String) -> ExerciseDemo? {
+        guard id.utf8.count == 11, id.range(of: #"[A-Za-z0-9_-]{11}"#, options: .regularExpression) != nil,
+              start >= 0, end > start else { return nil }
+        return ExerciseDemo(video: id, name: name, channel: nil, start: start, end: end, shared: false)
+    }
+}
+
+struct ExerciseDemo {
+    let video: String
+    let name: String
+    let channel: String?
+    let start: Int
+    let end: Int
+    let shared: Bool
+    var short: String?
+    var shortSeconds: Int?
+
+    var watchURL: URL { URL(string: "https://www.youtube.com/watch?v=\(video)&t=\(start)s")! }
+    var embedURL: URL {
+        URL(string: "https://www.youtube-nocookie.com/embed/\(short ?? video)?start=\(short == nil ? start : 0)&end=\(shortSeconds ?? end)&playsinline=1&rel=0&autoplay=1")!
+    }
+}
+
+extension Training {
+    static let presets: [Training] = [
+        preset("Full body", [("Squat", 8), ("Bench press", 8), ("Dumbbell row", 10), ("Romanian deadlift", 10)]),
+        preset("Push", [("Bench press", 8), ("Incline dumbbell press", 10), ("Shoulder press", 10),
+                        ("Lateral raise", 12), ("Triceps pushdown", 12)]),
+        preset("Pull", [("Lat pulldown", 10), ("Barbell row", 8), ("Seated cable row", 10),
+                        ("Face pull", 12), ("Dumbbell curl", 12)]),
+        preset("Legs", [("Squat", 8), ("Romanian deadlift", 10), ("Leg press", 10),
+                        ("Leg curl", 12), ("Calf raise", 15)]),
+        preset("Bodyweight", [("Bodyweight squat", 12), ("Push-up", 10), ("Reverse lunge", 10), ("Glute bridge", 12)])
+    ]
+
+    private static func preset(_ name: String, _ moves: [(String, Int)]) -> Training {
+        let exercises = moves.map { movement, reps in
+            Exercise(name: movement, sets: Array(repeating: LiftSet(kg: 0, reps: reps), count: 3))
+        }
+        return Training(name: name, exercises: exercises, scheduledDays: [])
+    }
+
+    static let exerciseNames = Set(presets.flatMap { $0.exercises.map(\.name) } + [
+        "Arnold press", "Back extension", "Barbell curl", "Bulgarian split squat", "Cable curl", "Cable fly",
+        "Chest press", "Chin-up", "Crunch", "Deadlift", "Dip", "Dumbbell bench press", "Front squat",
+        "Goblet squat", "Hammer curl", "Hanging leg raise", "Hip thrust", "Incline bench press", "Leg extension",
+        "Lunge", "Overhead press", "Pull-up", "Rear delt fly", "Reverse fly", "Shrug", "Sit-up",
+        "Skull crusher", "Triceps extension", "Walking lunge"
+    ])
+}
