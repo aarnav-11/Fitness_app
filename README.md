@@ -2,7 +2,7 @@
 
 A personal iPhone workout and meal log with an MCP server for ChatGPT, Claude and other assistants. The app works offline. A connected assistant can save a routine, meal or weigh-in while the iPhone app is closed. The iPhone picks up those changes the next time it connects.
 
-![Workouts with a three-month activity grid, Nutrition with three macro rings, and weight and training setup](docs/Preview.png)
+![Workouts, Nutrition and Calendar with nested progress pills](docs/Preview.png)
 
 *SwiftUI layout previews with example data and system bars omitted. A new journal starts empty.*
 
@@ -84,20 +84,20 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 Open **Workouts → sliders → Notifications** and turn on just the alerts you want. Tap a reminder to open Workouts, Face or today’s Nutrition log. Rest alerts work independently.
 
 - Scheduled workouts get one reminder on the planned day, about 30 minutes before your usual start. The initial reminder is at 5:30 pm. Starting or completing a plan updates the queue.
-- The facial routine reminder starts at 7:30 am. Enable **Use morning movement** and allow Motion & Fitness access to shift it later if you usually get up later. Setline estimates your wake time from the median first walk or run with your iPhone between 4 am and noon over the previous six mornings. It needs at least three mornings and keeps motion data on the device. It can’t detect the exact moment you pick up your phone. **Mark face done** fills the pink half of your ring and cancels today’s pending reminder.
+- The facial routine reminder starts at 7:30 am. Enable **Use morning movement** and allow Motion & Fitness access to shift it later if you usually get up later. Setline estimates your wake time from the median first walk or run with your iPhone between 4 am and noon over the previous six mornings. It needs at least three mornings and keeps motion data on the device. It can’t detect the exact moment you pick up your phone. **Mark face done** fills the pink half of your daily progress outline and cancels today’s pending reminder.
 - Breakfast, lunch and dinner start at 8:30 am, 12:30 pm and 7 pm. Setline groups logs by local time, from 5 am to 11 am, 11 am to 4 pm and 4 pm to 11 pm. Logging in a window cancels its reminder for the day.
 
 After three days of logs, Setline uses the median first log time for each meal or workout over the past four weeks. Daily reminders stay between 7 am and 9 pm, at least 20 minutes apart. The phone queues up to 60 reminders over the next 60 days and refreshes them when you open the app or change the journal. Assistant edits take effect after sync. Timing and preferences stay on this device.
 
-### Read the rings
+### Daily progress
 
-[Open Nutrition](http://localhost:4173/?nutrition). Each meal updates the daily calories and three rings. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each ring closes at its target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
+[Open Nutrition](http://localhost:4173/?nutrition). Each meal updates your daily calories and three nested pills. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each pill fills clockwise from the top until you reach your target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
 
-Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable ring history](http://localhost:4173/?calendar=overview). The outer exercise ring has two equal halves. A completed workout fills the right half in blue. Marking a facial exercise done fills the left half in pink. Each half fills once per day. A lime dot marks a planned session. A gray dot means no exercise or meals were logged.
+Open **Calendar**, then the magnifying glass or **Zoom out** for [daily history](http://localhost:4173/?calendar=overview). The outer outline tracks two activities. A completed workout fills the right half in blue. Marking a facial exercise done fills the left half in pink. Each half fills once per day. A lime dot marks a planned session. A gray dot means no exercise or meals were logged.
 
 Tap a date to see both halves, workout count and macro totals, plus plans, meals, weigh-ins and completed sessions. Use **+** to mark or undo a facial exercise for that day. Past days use your current targets, so changing a goal also changes how earlier days look.
 
-![Nutrition, calendar and ring history](docs/Nutrition.png)
+![Nutrition, Calendar and daily history](docs/Nutrition.png)
 
 ### Exercise form
 

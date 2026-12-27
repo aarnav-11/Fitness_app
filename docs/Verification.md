@@ -24,9 +24,9 @@ swift test
 
 ## Nutrition and calendar
 
-- The Swift checks cover local midnight, days without meals, missing goals, overages and completed workouts. A planned routine leaves the outer ring empty. Multiple completions on one day still count as one workout day.
-- The local MCP test writes an estimated meal and a protein goal while Swift is closed. On reopen, Swift checks 40 g of protein toward 130 g, 60 g of carbs and 18 g of fat. Completing a set closes the workout ring for that day. Deleting the meal clears the nutrition rings and preserves the workout.
-- Preview DOM tests used a temporary journal to edit a meal, exceed a target, clear and restore a goal, and add food to a workout-only day and an empty day. A separate run checked 392 consecutive dates, month labels, training indicators and selecting an earlier date in [ring history](Nutrition.png). The home card showed 92 dates and counted 33 distinct completed workout days. The selected-day card combined the workout and three macro rings. The same calendar also opened planned sessions and allowed past meals, workouts and weigh-ins to be added.
+- The Swift checks cover local midnight, days without meals, missing goals, overages and completed workouts. A planned routine leaves the workout half of the outline empty. Multiple completions on one day still count as one workout day.
+- The local MCP test writes an estimated meal and a protein goal while Swift is closed. On reopen, Swift checks 40 g of protein toward 130 g, 60 g of carbs and 18 g of fat. Logging the completed workout fills the blue half for that day. Deleting the meal clears the macro pills and preserves the workout.
+- Preview DOM tests used a temporary journal to edit a meal, exceed a target, clear and restore a goal, and add food to a workout-only day and an empty day. A separate run checked 392 consecutive dates, month labels, training indicators and selecting an earlier date in [daily history](Nutrition.png). The home card showed 92 dates and counted 33 distinct completed workout days. The selected day showed the workout and all three macros. A separate check confirmed that marking or undoing Face updates the outline independently of workouts across Nutrition, Calendar and the Workouts mini-calendar. The same calendar also opened planned sessions and allowed past meals, workouts and weigh-ins to be added.
 
 ## Creator workout checks
 
@@ -34,7 +34,7 @@ swift test
 - Preview DOM tests selected each movement on its muscle map, checked each player’s video ID and time range, followed the fallback link target and exercised a blocked player. No player was loaded before selection. The tests also covered creator and category filters, search, back navigation and logging one 42-second interval.
 - Scheduling each of the three complete splits twice preserved the dates and open rest days. The five Sulek training days produced three saved routines. Partially sourced splits leave scheduling of the full sequence unavailable.
 - With the Swift process closed, a local MCP client scheduled Bumstead’s Olympia back workout. Swift reopened and checked all eight movements, rest times and demo references. A custom row exercise with its own YouTube segment also survived editing, logging and sync.
-- A macOS SwiftUI host rendered [the library and a preset](Creators.png), [the split and timer](Splits.png) and [the rings](Nutrition.png) at 320 and 393 points. Automatic approval review denied Safari access. Live video playback and the exact frames at the chosen timestamps remain unverified.
+- A macOS SwiftUI host rendered [the library and a preset](Creators.png), [the split and timer](Splits.png) and [the progress pills](Nutrition.png) at 320 and 393 points. Automatic approval review denied Safari access. Live video playback and the exact frames at the chosen timestamps remain unverified.
 
 ## Exercise weight checks
 
@@ -72,4 +72,4 @@ The local environment could not reach CoreSimulator. Automatic approval review a
 4. With the app closed, ask a linked assistant to schedule a routine for today. Reopen Setline and look for **Planned for today**. Finish it and ask the assistant for today’s log. It should show a completed workout with no outstanding plan for that routine.
 5. Ask for a meal estimate from a photo. Check the portion assumptions, approve the log and correct the calories on the phone. Confirm the next read shows the correction once.
 6. In **Creator workouts**, open **Chris Bumstead → Olympia chest & triceps**. Check its 37-second **Short**, switch to **Full video** at 0:52 and tap **Back to clip**. Open a video from **Form** and one from **Face**. Confirm that each plays inside Setline and closing the player preserves the current step, weight and timer.
-7. In **Nutrition**, check the three rings. Open **Calendar**, zoom out and pick a day. Confirm that logging a workout adds a blue outer ring and a scheduled workout alone leaves it empty.
+7. In **Nutrition**, check the three nested pills. Open **Calendar**, zoom out and pick a day. Check that logging a workout fills the right half in blue and scheduling one leaves it dim. Mark **Face** done and confirm that only the pink half changes.

@@ -119,14 +119,14 @@ struct FaceCheckIn: View {
         let trained = entries.contains { $0.workout != nil }
         let done = entries.contains { $0.content == .face }
         let status = HStack(spacing: 10) {
-            MacroRings(macros: [], workout: trained, face: done).frame(width: 40, height: 40)
+            MacroPills(macros: [], workout: trained, face: done).frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today’s exercise").font(.headline)
                 HStack(spacing: 8) {
                     Label("Workout", systemImage: trained ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(Color.workoutRing)
+                        .foregroundStyle(Color.workoutTrack)
                     Label("Face", systemImage: done ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(Color.faceRing)
+                        .foregroundStyle(Color.faceTrack)
                 }.font(.caption.weight(.medium))
             }
             .accessibilityElement(children: .ignore)

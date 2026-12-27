@@ -106,12 +106,12 @@ struct MonthCalendar: View {
                 Button { overview = true } label: {
                     Image(systemName: "minus.magnifyingglass")
                         .foregroundStyle(Color.lime).frame(width: 44, height: 44).contentShape(Circle())
-                }.accessibilityLabel("Zoom out to ring history")
+                }.accessibilityLabel("Zoom out to daily history")
                 Spacer()
                 monthButton(1)
             }
             grid(start) { date in
-                RingDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
+                CalendarDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
                         trained: training.contains(date), face: faceDays.contains(date), totals: daily[date], goals: goals, size: 30,
                         planned: planned.contains(date.dayKey())) {
                     day = date
@@ -120,7 +120,7 @@ struct MonthCalendar: View {
         }
         .padding(.horizontal, 12).padding(.top, 5).padding(.bottom, 15).card()
         .sheet(isPresented: $overview) {
-            RingHistory(day: $day, training: training, faceDays: faceDays, daily: daily, goals: goals)
+            DailyHistory(day: $day, training: training, faceDays: faceDays, daily: daily, goals: goals)
         }
     }
 
@@ -157,7 +157,7 @@ struct MonthCalendar: View {
     }
 }
 
-private struct RingDay: View {
+private struct CalendarDay: View {
     let date: Date
     let selected: Bool
     let trained: Bool
@@ -179,11 +179,11 @@ private struct RingDay: View {
                     .background(selected ? Color.lime : .clear, in: Circle())
                 Group {
                     if trained || face || totals != nil {
-                        MacroRings(macros: macros, workout: trained, face: face)
+                        MacroPills(macros: macros, workout: trained, face: face)
                     } else {
                         Circle().fill(Color.muted.opacity(0.4)).frame(width: 5, height: 5)
                     }
-                }.frame(width: size, height: size)
+                }.frame(maxWidth: 42).frame(height: size).padding(.horizontal, 2)
                     .overlay(alignment: .topTrailing) {
                         if planned && !trained {
                             Circle().fill(Color.lime).frame(width: 5, height: 5)
@@ -199,7 +199,7 @@ private struct RingDay: View {
     }
 }
 
-struct RingHistory: View {
+struct DailyHistory: View {
     @Binding var day: Date
     let training: Set<Date>
     let faceDays: Set<Date>
@@ -224,7 +224,7 @@ struct RingHistory: View {
                 HStack {
                     Button("Close") { dismiss() }.foregroundStyle(Color.lime)
                     Spacer()
-                    Text("Ring history").font(.headline)
+                    Text("Daily history").font(.headline)
                     Spacer()
                     Button("Today") { proxy.scrollTo(monday(today), anchor: .bottom) }.foregroundStyle(Color.lime)
                 }.font(.subheadline).padding(.horizontal, 14).frame(height: 48)
@@ -269,7 +269,7 @@ struct RingHistory: View {
             }
             HStack(spacing: 0) {
                 ForEach(dates, id: \.self) { date in
-                    RingDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
+                    CalendarDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
                             trained: training.contains(date), face: faceDays.contains(date), totals: daily[date], goals: goals, size: size) {
                         day = date
                         dismiss()

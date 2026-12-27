@@ -158,7 +158,7 @@ struct ActivityGrid: View {
                 ForEach(months, id: \.self) { start in
                     VStack(spacing: 12) {
                         Text(start, format: .dateTime.month(.abbreviated)).font(.caption.weight(.semibold))
-                        MonthRings(start: start, active: active, faceDays: faceDays, daily: daily, goals: goals, now: now)
+                        MonthPills(start: start, active: active, faceDays: faceDays, daily: daily, goals: goals, now: now)
                     }
                 }
             }
@@ -180,7 +180,7 @@ struct ActivityGrid: View {
     }
 }
 
-private struct MonthRings: View {
+private struct MonthPills: View {
     let start: Date
     let active: Set<Date>
     let faceDays: Set<Date>
@@ -201,7 +201,7 @@ private struct MonthRings: View {
                 let face = faceDays.contains(date)
                 Group {
                     if trained || face || daily[date] != nil {
-                        MacroRings(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained, face: face)
+                        MacroPills(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained, face: face)
                             .frame(width: min(14, step * 0.91))
                     } else {
                         Circle().fill(.white.opacity(date > now ? 0.055 : 0.2)).frame(width: 4.5, height: 4.5)

@@ -6,7 +6,8 @@ struct MealsScreen: View {
     var body: some View {
         @Bindable var store = store
         let day = store.mealDate
-        let meals = store.entries.meals.on(day)
+        let entries = store.entries.on(day)
+        let meals = entries.meals
         NavigationStack {
             ScrollView {
                 VStack(spacing: 15) {
@@ -20,7 +21,8 @@ struct MealsScreen: View {
                             .accessibilityLabel("Log meal")
                     }
                     DayControl(day: $store.mealDate)
-                    NutritionCard(totals: Nutrition(meals.compactMap(\.meal)), goals: store.journal.goals) {
+                    NutritionCard(totals: Nutrition(meals.compactMap(\.meal)), goals: store.journal.goals,
+                                  workouts: entries.workouts.count, face: entries.contains { $0.content == .face }) {
                         store.panel = .goals
                     }
                     if meals.isEmpty {
@@ -48,6 +50,8 @@ struct MealsScreen: View {
 struct NutritionCard: View {
     let totals: Nutrition
     let goals: Goals
+    let workouts: Int
+    let face: Bool
     var edit: () -> Void
 
     var body: some View {
@@ -81,7 +85,7 @@ struct NutritionCard: View {
                 }
             }
             Divider()
-            MacroSummary(macros: totals.macros(toward: goals))
+            MacroSummary(macros: totals.macros(toward: goals), workouts: workouts, face: face)
         }
         .padding(20).card()
     }
@@ -96,11 +100,11 @@ extension MacroProgress {
 }
 
 extension Color {
-    static let workoutRing = Color(red: 101 / 255, green: 215 / 255, blue: 1)
-    static let faceRing = Color(red: 1, green: 139 / 255, blue: 191 / 255)
+    static let workoutTrack = Color(red: 101 / 255, green: 215 / 255, blue: 1)
+    static let faceTrack = Color(red: 1, green: 139 / 255, blue: 191 / 255)
 }
 
-private let ringColors = [
+private let macroColors = [
     Color(red: 211 / 255, green: 250 / 255, blue: 114 / 255),
     Color(red: 182 / 255, green: 161 / 255, blue: 1),
     Color(red: 1, green: 167 / 255, blue: 120 / 255)
@@ -108,71 +112,92 @@ private let ringColors = [
 
 struct MacroSummary: View {
     let macros: [MacroProgress]
-    var workouts: Int? = nil
-    var face = false
+    let workouts: Int
+    let face: Bool
 
     var body: some View {
-        HStack(spacing: 20) {
-            MacroRings(macros: macros, workout: workouts.map { $0 > 0 }, face: face)
-                .frame(minWidth: 80, maxWidth: workouts == nil ? 126 : 150)
-            VStack(alignment: .leading, spacing: 11) {
-                if let workouts {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Exercise").font(.headline)
-                        Label(workouts.counted("workout"), systemImage: "circle.righthalf.filled")
-                            .foregroundStyle(Color.workoutRing)
-                        Label(face ? "Face done" : "Face pending", systemImage: "circle.lefthalf.filled")
-                            .foregroundStyle(Color.faceRing)
-                    }.font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.9)
-                        .accessibilityElement(children: .combine)
+        VStack(spacing: 16) {
+            MacroPills(macros: macros, workout: workouts > 0, face: face, large: true)
+                .overlay {
+                    GeometryReader { bounds in
+                        HStack(spacing: 0) {
+                            status("Face", face ? "Done" : "Pending", .faceTrack)
+                            Divider()
+                            status("Workout", workouts > 0 ? "\(workouts) logged" : "Pending", .workoutTrack)
+                        }
+                        .frame(width: bounds.size.width * 0.59, height: bounds.size.height * 0.28)
+                        .position(x: bounds.size.width / 2, y: bounds.size.height / 2)
+                    }
                 }
+            HStack(alignment: .top, spacing: 5) {
                 ForEach(macros.indices, id: \.self) { index in
                     let macro = macros[index]
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(macro.name).font(.subheadline.weight(.semibold)).foregroundStyle(ringColors[index])
+                    VStack(spacing: 3) {
+                        Text(macro.name).font(.subheadline.weight(.semibold)).foregroundStyle(macroColors[index])
                         macro.gramText.font(.system(.headline, design: .rounded))
                         if macro.over > 0 {
                             Text(macro.over.number + " g over").font(.caption).foregroundStyle(Color.muted)
                         }
-                    }.accessibilityElement(children: .combine)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
                 }
-            }.lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth: .infinity, alignment: .leading)
+            }.lineLimit(1).minimumScaleFactor(0.65)
         }
+    }
+
+    private func status(_ name: String, _ value: String, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(name).font(.caption.weight(.medium)).foregroundStyle(color)
+            Text(value).font(.caption2).foregroundStyle(Color.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .accessibilityElement(children: .combine)
     }
 }
 
-struct MacroRings: View {
+struct MacroPills: View {
     let macros: [MacroProgress]
-    var workout: Bool? = nil
-    var face = false
+    let workout: Bool
+    let face: Bool
+    var large = false
 
     var body: some View {
+        let width: CGFloat = large ? 312 : 236
         Canvas { context, size in
-            let side = min(size.width, size.height)
-            let line = side * (workout == nil ? 0.105 : 0.09)
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            if let workout {
-                for (start, color, done) in [(-90.0, Color.workoutRing, workout), (90.0, Color.faceRing, face)] {
-                    var half = Path()
-                    half.addArc(center: center, radius: (side - line) / 2,
-                                startAngle: .degrees(start + 2), endAngle: .degrees(start + 178), clockwise: false)
-                    context.stroke(half, with: .color(color.opacity(done ? 1 : 0.18)), lineWidth: line)
+            context.scaleBy(x: size.width / width, y: size.height / 160)
+            let left = CGPoint(x: 80, y: 80), right = CGPoint(x: width - 80, y: 80)
+            let mid = width / 2
+            for (center, color, done) in [(left, Color.faceTrack, face), (right, Color.workoutTrack, workout)] {
+                let x = mid + (center == left ? -6 : 6)
+                var half = Path()
+                half.move(to: CGPoint(x: x, y: 6))
+                half.addArc(center: center, radius: 74, startAngle: .degrees(-90),
+                            endAngle: .degrees(90), clockwise: center == left)
+                half.addLine(to: CGPoint(x: x, y: 154))
+                context.stroke(half, with: .color(color.opacity(done ? 1 : 0.18)),
+                               style: StrokeStyle(lineWidth: large ? 4 : 8, lineCap: .round))
+            }
+
+            for index in macros.indices {
+                let radius: CGFloat = large ? 61 - CGFloat(index) * 15 : 57 - CGFloat(index) * 18
+                let line: CGFloat = large ? 10 : 13
+                let color = macroColors[index]
+                // Start at the top center so every target reaches the halfway mark at the bottom center.
+                var track = Path()
+                track.move(to: CGPoint(x: mid, y: 80 - radius))
+                track.addArc(center: right, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+                track.addArc(center: left, radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+                track.closeSubpath()
+                context.stroke(track, with: .color(color.opacity(0.15)), lineWidth: line)
+                let fraction = macros[index].fraction
+                if fraction > 0 {
+                    context.stroke(track.trimmedPath(from: 0, to: fraction), with: .color(color), lineWidth: line)
                 }
             }
-            for index in macros.indices {
-                let level = index + (workout == nil ? 0 : 1)
-                let radius = (side - line) / 2 - CGFloat(level) * line * 1.235
-                let bounds = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-                context.stroke(Path(ellipseIn: bounds), with: .color(ringColors[index].opacity(0.15)), lineWidth: line)
-                let fraction = macros[index].fraction
-                guard fraction > 0 else { continue }
-                var arc = Path()
-                arc.addArc(center: center, radius: radius, startAngle: .degrees(-90),
-                           endAngle: .degrees(fraction * 360 - 90), clockwise: false)
-                context.stroke(arc, with: .color(ringColors[index]), style: StrokeStyle(lineWidth: line, lineCap: .round))
-            }
         }
-        .aspectRatio(1, contentMode: .fit)
+        .aspectRatio(width / 160, contentMode: .fit)
         .accessibilityHidden(true)
     }
 }
