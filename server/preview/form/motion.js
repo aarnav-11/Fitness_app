@@ -3,11 +3,11 @@ const guides = new Map();
 const keyFor = name => name.toLowerCase().replace(/[\s·()'’‐‑–—-]/g, '');
 
 function registerGuide(names, poses, steps, options = {}) {
-  for (const name of names.split('|')) {
-    if (!guides.has(keyFor(name))) guides.set(keyFor(name), { name, baseName:names.split('|')[0], poses, steps, ...options });
+  const aliases = names.split('|');
+  for (const name of aliases) {
+    if (!guides.has(keyFor(name))) guides.set(keyFor(name), { name, baseName:aliases[0], poses, steps, ...options });
   }
 }
-
 
 const mix = (a,b,t) => a.map((x,i)=>x+(b[i]-x)*t);
 const mid = (a,b) => mix(a,b,.5);

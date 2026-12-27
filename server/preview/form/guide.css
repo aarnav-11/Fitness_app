@@ -12,7 +12,7 @@ h2{margin:6px 0 7px;font-size:22px}
 p{margin:0;color:#d1d2da;line-height:1.45}
 .stage{border-radius:22px;background:radial-gradient(ellipse at 50% 60%,#3a4351,#222632 88%);box-shadow:inset 0 0 0 1px #ffffff12}
 #focus,#count{font-size:12px;letter-spacing:1.3px;font-weight:670;color:var(--accent);text-transform:uppercase}
-#focus{padding:15px 18px 0}
+.view{display:flex;justify-content:space-between;align-items:center;padding:15px 18px 0;font-size:13px;color:#c7cfdb}
 #focus:before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;background:var(--accent);border-radius:50%;box-shadow:0 0 0 4px #cefa721a}
 canvas{width:100%;height:clamp(180px,36vh,328px);display:block}
 .controls,.buttons,#steps{display:flex;align-items:center}

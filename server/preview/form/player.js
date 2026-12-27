@@ -14,7 +14,7 @@ customElements.define('form-guide', class extends HTMLElement {
     <button id="change" hidden>‹ Choose another movement</button>
     <h1 id="name"></h1>
     <div class="stage">
-      <div id="focus"></div>
+      <div class="view"><span id="focus"></span><span id="overhead" hidden>Overhead view</span></div>
       <canvas aria-hidden="true"></canvas>
       <div class="controls">
         <button id="play" aria-label="Pause animation">
@@ -79,6 +79,7 @@ function mountPlayer(host,root) {
     phase = playing ? 0 : .5;
     const [focus,title,cue] = item.steps[index];
     $('#focus').textContent = focus;
+    $('#overhead').hidden = !scene.overhead;
     $('h2').textContent = title;
     $('#cue').textContent = cue;
     $('#count').textContent = 'Step '+(step+1)+' of '+item.steps.length;

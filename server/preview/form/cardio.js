@@ -253,7 +253,7 @@
       steps.unshift(['hips','Secure the load','Use a dip belt with the weight centered between your legs. Start with a load you can hold still.']);
       props.push(['hip','belt',4],['hip2','belt',4],['belt','load',3],['load','bottom',16,6]);
     }
-    guide(name, poses, steps, {front:true,grasp:true,props});
+    guide(name, poses, steps, {front:true,grasp:true,gripStyle:chin?'underhand':null,props});
   }
   const dip = {head:[101,20], shoulder:[100,44], elbow:[99,76], hand:[100,108],
     hip:[98,108], knee:[101,155], ankle:[63,179], toe:[68,197]};

@@ -16,6 +16,23 @@ function axes(direction,side) {
   return [cross(down,front),down,front];
 }
 
+// Keep the thumb and dumbbell on the same axis as the forearm turns.
+function gripAxis(scene,p,s) {
+  const reach=unit(sub(p['hand'+s],p['elbow'+s]));
+  const side=scene.front ? X : mul(Z,-1);
+  const outward=mul(unit(cross(side,reach)),s?1:-1);
+  switch (scene.gripStyle) {
+    case 'neutral': return outward;
+    case 'underhand': return mul(side,-1);
+    case 'curl': return unit(mix(outward,mul(side,-1),Math.min(1,Math.max(0,(1-reach[1])*1.3))));
+    case 'arnold': {
+      const t=Math.min(1,Math.max(0,(69-p.elbow[1])/12));
+      return add(mul(side,-Math.cos(t*Math.PI)),mul(outward,Math.sin(t*Math.PI)));
+    }
+    default: return side;
+  }
+}
+
 function skeleton(bones,scene,p) {
   const shoulder = mid(p.shoulder,p.shoulder2), hip = mid(p.hip,p.hip2);
   const waist = p.spine ?? mid(shoulder,hip);
@@ -49,8 +66,10 @@ function skeleton(bones,scene,p) {
     const reach = unit(sub(hand,elbow));
     const grip = scene.grasp && !fingers;
     const direction = fingers ? unit(sub(fingers,hand)) : reach;
-    const handSide = scene.palmsDown && fingers && hand[1]>=200 ? cross(Y,direction)
-      : fingers || scene.weight==='bar' ? side : across(elbow,hand);
+    let handSide = across(elbow,hand);
+    if (fingers) handSide = scene.palmsDown && hand[1]>=200 ? cross(Y,direction) : side;
+    else if (scene.gripStyle || scene.weight?.startsWith('dumbbell')) handSide = gripAxis(scene,p,s);
+    else if (scene.weight==='bar' || scene.grasp) handSide = side;
     const thumb = mul(handSide,transforms.length===4?-1:1);
     const palm = unit(cross(direction,handSide));
     const wrist = sub(sub(hand,mul(direction,fingers?3:grip?8:6)),mul(palm,grip?2:0));

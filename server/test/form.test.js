@@ -7,8 +7,8 @@ import presets from '../preview/creators.json' with { type: 'json' };
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const scripts = [...read('../preview/form/index.html').matchAll(/src="(.+?\.js)"/g)]
   .filter(([,name])=>name!=='player.js').map(([,name])=>read('../preview/form/'+name));
-const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, drawFigure } = runInNewContext(
-  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, drawFigure })', {atob}
+const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure } = runInNewContext(
+  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure })', {atob}
 );
 
 test('all creator movements and both exercise pickers have form guides', () => {
@@ -54,6 +54,25 @@ test('bench setup shows both the side and overhead views', () => {
     assert.equal(!!scene.front,['hands','shoulders'].includes(part));
     assert.equal(scene.weight,'bar');
   }
+});
+
+test('bench setup separates the feet and widens the grip symmetrically', () => {
+  const bench = guides.get(keyFor('Bench press'));
+  const feet = sceneFor(bench,1), hands = sceneFor(bench,4);
+  const planted = feet.poses.at(-1);
+  assert.equal(planted.ankle[1],planted.ankle2[1]);
+  assert.ok(planted.ankle[2]>planted.ankle2[2]);
+  const [start,end] = hands.poses;
+  assert.equal(hands.overhead,true);
+  assert.ok(end.hand[0]>start.hand[0]);
+  assert.equal(end.hand[0]-end.shoulder[0],end.shoulder2[0]-end.hand2[0]);
+});
+
+test('hammer and supinated curls hold the weights on different axes', () => {
+  const curl = sceneFor(guides.get(keyFor('Dumbbell curl')),1);
+  const hammer = sceneFor(guides.get(keyFor('Hammer curl')),1);
+  assert.equal(Math.abs(gripAxis(curl,curl.poses.at(-1),'')[2]),1);
+  assert.equal(Math.abs(gripAxis(hammer,hammer.poses.at(-1),'')[2]),0);
 });
 
 test('the clothed 3D athlete renders different frames across exercise families', () => {

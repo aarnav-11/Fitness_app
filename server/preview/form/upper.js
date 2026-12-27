@@ -66,7 +66,7 @@
     [[34,157,z],[34,34,z],5],[[34,54,z],[48,54,z],5],[[23,157,z],[49,157,z],5]
   ])];
   const overhead = {head:[100,19],shoulder:[120,45],hip:[110,109],hip2:[90,109],knee:[124,141],ankle:[126,145],toe:[132,163]};
-  const overheadPad = [[[100,6,-18],[100,128,-18],10,36],
+  const overheadPad = [[[100,4,-18],[100,128,-18],39,10],[[45,34,-56],[155,34,-56],7],
     ...[48,152].map(x=>[[x,34,-56],[x,34,47],6])];
   const grip = (width,elbow) => arm(overhead,[100+elbow,69],[100+width,46]);
   const fromAbove = {front:true,overhead:true,matZ:false,upperBody:true,yaw:0,pitch:16,props:overheadPad};
@@ -202,7 +202,7 @@
         base,['hands','Start palms in','Hold dumbbells in front of your shoulders with palms facing you and elbows forward.'],
         ['elbows','Open as you press','Move the elbows outward and rotate your palms forward as the weights rise. Use only a comfortable rotation.'],
         overheadPress,['hands','Reverse the turn','Lower the weights slowly and turn your palms toward you as your elbows come forward.']
-      ],{...bells,props:standing?[]:stool});
+      ],{...bells,gripStyle:'arnold',props:standing?[]:stool});
     if (standing) {
       guide('Overhead press|Military press|Barbell overhead press|OHP',[
         arm(stand,[122,66],[116,36]),arm({...stand,head:[98,20]},[134,45],[126,15]),arm(stand,[103,13],[102,-18])], [
@@ -236,7 +236,7 @@
       machine?['shoulders','Line up the pivots','Adjust the seat so the pivots align with your shoulders. Rest your upper arms against the pads.']:
         ['hands','Start at your sides',standing?'Stand tall with a light dumbbell in each hand and palms facing in.':'Sit upright with feet flat and a light dumbbell beside each thigh.'],
       brace,lateral,down
-    ],{front:true,weight:machine?null:'dumbbells',props:standing?[]:machine?[...stool,[[125,44],'elbow',9],[[75,44],'elbow2',9]]:stool});
+    ],{front:true,gripStyle:'neutral',weight:machine?null:'dumbbells',props:standing?[]:machine?[...stool,[[125,44],'elbow',9],[[75,44],'elbow2',9]]:stool});
   }
   guide('High cable lateral raise', [-21,19,54,90].map(a=>raise(oneArm,a)),[
     ['feet','Stand sideways','Set the pulley near hand height with your arm down. Stand side-on and hold the handle in the farther hand.'],
@@ -268,7 +268,7 @@
       ['hands','Set a light grip','Start with hands in front of the chest and keep a gentle bend in the elbows.'],
       ['elbows','Open wide','Sweep the elbows apart until your upper arms are roughly in line with your torso. Keep your shoulders down.'],
       ['shoulders','Return slowly','Control the arc back to the start without lifting your chest or swinging.']
-    ],{front:true,weight:machine||cable?'handle':'dumbbells',props}];
+    ],{front:true,gripStyle:'neutral',weight:machine||cable?'handle':'dumbbells',props}];
   };
   guide('Rear delt fly|Reverse fly|Dumbbell reverse fly',...fly(false,false));
   guide('Bent-over cable fly',...fly(false,true));
@@ -350,7 +350,7 @@
         ['hands','Grip the bar',reverse?'Use a palms-up grip around shoulder width. Keep wrists straight and thumbs wrapped.':'Take an overhand grip a little wider than your shoulders. Wrap both thumbs around the bar.'],
         ['elbows','Draw the elbows down','Pull in front of your face toward the top of your chest. Keep elbows moving down without rocking back.'],
         ['shoulders','Reach up slowly','Allow your arms to straighten overhead while keeping your thighs under the pad.']
-      ],{front:true,props:[...stool,[[72,104,23],[128,104,23],9],['hand','hand2',5],[[100,-37],'hub',2]]});
+      ],{front:true,gripStyle:reverse?'underhand':null,props:[...stool,[[72,104,23],[128,104,23],9],['hand','hand2',5],[[100,-37],'hub',2]]});
   }
   const kneel = {...stand,knee:[145,111],ankle:[145,156],toe:[164,161],knee2:[90,155],ankle2:[43,155],toe2:[28,161],elbow2:[114,74],hand2:[135,99]};
   guide('Half-kneeling single-arm pulldown',[arm(kneel,[115,16],[130,-11]),arm(kneel,[91,74],[119,59])],[
@@ -387,10 +387,12 @@
     ['Cable curl|Cable biceps curl','handle','Face a low pulley. Hold the handle palms up and step back enough to keep the cable taut.']
   ]) {
     const props = sitting?seat:weight==='handle'?[[[163,202],'hand',2]]:[];
+    const gripStyle=instruction===hammer ? 'neutral' : instruction===reverseGrip ? null
+      : weight==='dumbbells' ? 'curl' : 'underhand';
     guide(name,bend(sitting?seated:stand,[106,75],[14,50,90,121,151]),[
       sitting?['hips','Sit upright','Plant your feet and let both arms hang beside the bench.']:['feet','Set your base','Stand hip-width apart with soft knees. Let your arms hang at your sides.'],
       ['hands','Set the grip',instruction],curl,extend
-    ],{weight,props});
+    ],{weight,props,gripStyle});
   }
   guide('Bayesian cable curl',bend({...split,elbow2:[123,64],hand2:[119,95]},[84,72],[-23,18,61,98,125]),[
     ['feet','Face away from the pulley','Hold one low cable in a staggered stance. Step forward just enough to put light tension on the cable.'],
@@ -413,7 +415,7 @@
       ['hands','Set the grip',gripText],
       ['elbows','Curl toward your shoulders','Keep your upper arms heavy on the pad. Bend at the elbows without lifting your chest.'],
       ['hands','Lower smoothly','Stop just short of forcing your elbows straight. Keep tension as you start the next curl.']
-    ],{weight:machine?'handle':'bar',props:[...seat,[104,58,142,90,9],[134,84,134,162,6]]});
+    ],{gripStyle:gripText===reverseGrip?null:'underhand',weight:machine?'handle':'bar',props:[...seat,[104,58,142,90,9],[134,84,134,162,6]]});
   }
   for (const cable of [false,true]) {
     const body = cable?arm(stand,[106,75],[115,106]):arm({...seated,shoulder:[128,53],head:[142,33]},[130,85],[161,85]);

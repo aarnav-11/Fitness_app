@@ -149,7 +149,7 @@ function drawEquipment(buffer,cam,scene,p) {
       beam(a,b,2,11,depth ?? 79);
       continue;
     }
-    const pad=w>=9 && w<=16;
+    const pad=(w>=9 && w<=16) || (scene.overhead && w>=30);
     beam(a,b,w,w<=3?12:pad?10:9,depth ?? (pad?30:w));
   }
   function weight(at,direction,size,radius) {
@@ -159,10 +159,11 @@ function drawEquipment(buffer,cam,scene,p) {
       const disk=(d,w,r,mat)=>beam(point(sign*(d-w/2)),point(sign*(d+w/2)),r*2,mat,r*2,20);
       const center=size>20?size-12:size-3;
       if (size>20) {
-        disk(41,1.8,2.1,4);
+        disk(41,2.4,2.3,4);
         disk(61,5,3,9);
       }
-      disk(center,7,radius,11);
+      disk(center,7,radius,8);
+      disk(center-2.5,1.4,radius*1.02,9);
       disk(center+3.6,1,radius*.83,9);
       disk(center+4.2,1,radius*.66,10);
       disk(center+4.8,1.5,radius*.24,12);
@@ -174,15 +175,19 @@ function drawEquipment(buffer,cam,scene,p) {
     case 'bar': weight(bar,axis,82,15); break;
     case 'dumbbells':
     case 'dumbbell': {
-      const dir=scene.front?X:Z;
-      weight(p.hand,dir,11,7);
-      if (scene.weight==='dumbbells') weight(p.hand2,dir,11,7);
+      weight(p.hand,gripAxis(scene,p,''),11,7);
+      if (scene.weight==='dumbbells') weight(p.hand2,gripAxis(scene,p,'2'),11,7);
       break;
     }
     case 'goblet': weight(bar,Y,11,8); break;
-    case 'plate':
+    case 'plate': {
+      const normal=unit(sub(bar,mid(p.shoulder,p.shoulder2)));
+      beam(sub(bar,mul(normal,2)),add(bar,mul(normal,2)),22,9,22,20);
+      break;
+    }
     case 'wheel': beam(sub(bar,mul(axis,3)),add(bar,mul(axis,3)),22,9,22,20); break;
     case 'handle':
+      if (!scene.front) beam(p.hand,p.hand2,3,9);
       for (const hand of [p.hand,p.hand2]) beam(sub(hand,mul(Y,6)),add(hand,mul(Y,6)),4,11);
   }
 }

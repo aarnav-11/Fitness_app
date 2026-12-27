@@ -308,7 +308,7 @@
   guide('Dumbbell walking lunge|Dumbbell walking lunges', steps.map(looseArms), [
     ['hands','Carry the dumbbells','Hold one weight on either side with palms facing in. Keep your arms long and the weights still.'],
     stepForward,balance,lower,walkUp
-  ], {weight:'dumbbells',loop:true,seconds:7});
+  ], {weight:'dumbbells',gripStyle:'neutral',loop:true,seconds:7});
   guide('Barbell split squat', [stride,low].map(backBar), [
     rack,grip,['feet','Stagger your stance','Plant your front foot and set the back foot on its toes. Keep both feet in place through the set.'],
     lower,['hips','Rise in place','Drive up through your front foot. Keep your hips square to the front, then switch sides after the set.']
