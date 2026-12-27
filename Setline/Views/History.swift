@@ -6,10 +6,10 @@ struct HistoryScreen: View {
 
     var body: some View {
         @Bindable var store = store
-        let rings = store.ringCalendar
-        let entries = store.entries.on(day).filter { $0.meal != nil || $0.workout != nil || (!rings && $0.weight != nil) }
-        let planned = rings ? [] : store.journal.planned(on: day)
-        let daily = rings ? store.entries.nutritionByDay() : nil
+        let entries = store.entries.on(day).filter { $0.meal != nil || $0.workout != nil || $0.weight != nil }
+        let planned = store.journal.planned(on: day)
+        let daily = store.entries.nutritionByDay()
+        let calendarDay = Calendar.current.startOfDay(for: day)
         let canLog = Date.logRange.contains(day) || Calendar.current.isDateInToday(day)
         NavigationStack {
             ScrollView {
@@ -17,10 +17,7 @@ struct HistoryScreen: View {
                     ScreenHeader(title: "Calendar") {
                         Button("Today") { store.historyDate = Date() }
                             .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime).frame(minHeight: 44)
-                        if rings && canLog {
-                            Button { store.panel = .meal(nil, day) } label: { RoundIcon(system: "plus") }
-                                .accessibilityLabel("Log meal")
-                        } else if canLog {
+                        if canLog {
                             Menu {
                                 Button("Log workout", systemImage: "dumbbell") {
                                     store.panel = .editWorkout(Entry(.workout(Training(name: "Workout", exercises: [])), at: min(day, Date())))
@@ -31,28 +28,21 @@ struct HistoryScreen: View {
                             .accessibilityLabel("Add an entry")
                         }
                     }
-                    Picker("Calendar", selection: $store.ringCalendar) {
-                        Text("Log").tag(false)
-                        Text("Rings").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .onChange(of: rings) {
-                        if rings && day > Date() { store.historyDate = Date() }
-                    }
                     MonthCalendar(day: $store.historyDate, entries: store.entries,
                                   daily: daily, goals: store.journal.goals)
                     HStack {
                         SectionTitle(title: day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
-                        if let totals = daily?[Calendar.current.startOfDay(for: day)] {
+                        if let totals = daily[calendarDay] {
                             Text(totals.calories.number + " kcal").font(.subheadline).foregroundStyle(Color.muted).fixedSize()
                         }
                     }.padding(.top, 8)
+                    let completed = entries.workouts.count
+                    if let totals = daily[calendarDay] ?? (completed > 0 ? Nutrition([]) : nil) {
+                        MacroSummary(macros: totals.macros(toward: store.journal.goals), workouts: completed)
+                            .padding(18).card()
+                    }
                     if entries.isEmpty && planned.isEmpty {
-                        Hint(text: rings ? "No meals or workouts logged." : "No entries for this day.")
-                        if rings && canLog {
-                            MainAction(title: "Log meal") { store.panel = .meal(nil, day) }
-                        }
+                        Hint(text: "No entries for this day.")
                     }
                     ForEach(planned) { entry in
                         if let routine = entry.routine {
@@ -89,55 +79,42 @@ struct MonthCalendar: View {
     @Binding var day: Date
     @State private var overview = false
     let entries: [Entry]
-    let daily: [Date: Nutrition]?
+    let daily: [Date: Nutrition]
     let goals: Goals
     private var calendar: Calendar {
         var calendar = Calendar.current
-        if daily != nil { calendar.firstWeekday = 2 }
+        calendar.firstWeekday = 2
         return calendar
     }
 
     var body: some View {
         let start = calendar.dateInterval(of: .month, for: day)!.start
         let training = entries.workoutDays()
+        let planned = Set(entries.compactMap(\.routine).flatMap { $0.scheduledDays ?? [] })
         VStack(spacing: 10) {
             HStack {
                 monthButton(-1)
                 Spacer()
                 Text(start, format: .dateTime.month(.wide).year()).font(.headline)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                if daily != nil {
-                    Button { overview = true } label: {
-                        Image(systemName: "minus.magnifyingglass")
-                            .foregroundStyle(Color.lime).frame(width: 44, height: 44).contentShape(Circle())
-                    }.accessibilityLabel("Zoom out to ring history")
-                }
+                Button { overview = true } label: {
+                    Image(systemName: "minus.magnifyingglass")
+                        .foregroundStyle(Color.lime).frame(width: 44, height: 44).contentShape(Circle())
+                }.accessibilityLabel("Zoom out to ring history")
                 Spacer()
                 monthButton(1)
             }
-            if let daily {
-                grid(start) { date in
-                    RingDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
-                            trained: training.contains(date), totals: daily[date], goals: goals, size: 30) {
-                        day = date
-                    }
-                }
-                Divider().padding(.top, 3)
-                macroLegend(daily[calendar.startOfDay(for: day)])
-                Text("Blue shows a completed workout. Macros use current goals.")
-                    .font(.caption).foregroundStyle(Color.muted)
-            } else {
-                let planned = Set(entries.compactMap(\.routine).flatMap { $0.scheduledDays ?? [] })
-                let other = Set(entries.filter { $0.meal != nil || $0.weight != nil }.map { calendar.startOfDay(for: $0.at) })
-                grid(start) { date in
-                    dayButton(date, hasWorkout: training.contains(date),
-                              isPlanned: planned.contains(date.dayKey()), hasOther: other.contains(date))
+            grid(start) { date in
+                RingDay(date: date, selected: calendar.isDate(date, inSameDayAs: day),
+                        trained: training.contains(date), totals: daily[date], goals: goals, size: 30,
+                        planned: planned.contains(date.dayKey())) {
+                    day = date
                 }
             }
         }
         .padding(.horizontal, 12).padding(.top, 5).padding(.bottom, 15).card()
         .sheet(isPresented: $overview) {
-            RingHistory(day: $day, training: training, daily: daily ?? [:], goals: goals)
+            RingHistory(day: $day, training: training, daily: daily, goals: goals)
         }
     }
 
@@ -165,58 +142,12 @@ struct MonthCalendar: View {
         }
     }
 
-    private func macroLegend(_ totals: Nutrition?) -> some View {
-        let macros = (totals ?? Nutrition([])).macros(toward: goals)
-        return HStack(alignment: .top, spacing: 6) {
-            ForEach(macros.indices, id: \.self) { index in
-                let macro = macros[index]
-                VStack(alignment: .leading, spacing: 4) {
-                    MacroKey(name: macro.name, index: index)
-                    if totals != nil {
-                        macro.gramText.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.6)
-                        if macro.over > 0 {
-                            Text(macro.over.number + " g over").font(.caption).foregroundStyle(Color.muted)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
     private func monthButton(_ step: Int) -> some View {
         Button { day = calendar.date(byAdding: .month, value: step, to: day) ?? day } label: {
             Image(systemName: step > 0 ? "chevron.right" : "chevron.left")
                 .font(.subheadline.bold()).frame(width: 44, height: 44).contentShape(Circle())
         }
-        .disabled(daily != nil && step > 0 && calendar.isDate(day, equalTo: Date(), toGranularity: .month))
         .accessibilityLabel(step > 0 ? "Next month" : "Previous month")
-    }
-
-    private func dayButton(_ date: Date, hasWorkout: Bool, isPlanned: Bool, hasOther: Bool) -> some View {
-        let selected = calendar.isDate(date, inSameDayAs: day)
-        let label = hasWorkout ? "Workout" : isPlanned ? "Planned workout" : hasOther ? "Logged" : ""
-        return Button { day = date } label: {
-            VStack(spacing: 3) {
-                Text(String(calendar.component(.day, from: date)))
-                    .font(.body.weight(hasWorkout || selected ? .semibold : .regular))
-                    .foregroundStyle(selected ? Color.black : hasWorkout ? .lime : .white)
-                    .frame(width: 31, height: 31)
-                    .background(selected ? Color.lime : .clear, in: Circle())
-                    .overlay {
-                        if !selected && calendar.isDateInToday(date) {
-                            Circle().strokeBorder(.white.opacity(0.7), lineWidth: 1)
-                        }
-                    }
-                Circle().fill(isPlanned && !hasWorkout ? Color.lime : hasOther ? .muted : .clear)
-                    .frame(width: 4, height: 4)
-            }
-            .frame(maxWidth: .infinity).contentShape(Rectangle())
-        }
-        .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-        .accessibilityValue(label)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -227,6 +158,7 @@ private struct RingDay: View {
     let totals: Nutrition?
     let goals: Goals
     let size: CGFloat
+    var planned = false
     let choose: () -> Void
 
     var body: some View {
@@ -245,11 +177,16 @@ private struct RingDay: View {
                         Circle().fill(Color.muted.opacity(0.4)).frame(width: 5, height: 5)
                     }
                 }.frame(width: size, height: size)
+                    .overlay(alignment: .topTrailing) {
+                        if planned && !trained {
+                            Circle().fill(Color.lime).frame(width: 5, height: 5)
+                        }
+                    }
             }.frame(maxWidth: .infinity).contentShape(Rectangle())
         }
-        .disabled(date > Date()).opacity(date > Date() ? 0.35 : 1)
+        .opacity(date > Date() && !planned ? 0.42 : 1)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-        .accessibilityValue((trained ? "Workout completed, " : "") + description)
+        .accessibilityValue((trained ? "Workout completed, " : planned ? "Workout planned, " : "") + description)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -282,17 +219,6 @@ struct RingHistory: View {
                     Spacer()
                     Button("Today") { proxy.scrollTo(monday(today), anchor: .bottom) }.foregroundStyle(Color.lime)
                 }.font(.subheadline).padding(.horizontal, 14).frame(height: 48)
-                HStack(spacing: 0) {
-                    HStack(spacing: 5) {
-                        Circle().fill(Color.workoutRing).frame(width: 7, height: 7)
-                        Text("Workout").foregroundStyle(Color.muted)
-                    }.frame(maxWidth: .infinity)
-                    let labels = ["Protein", "Carbs", "Fat"]
-                    ForEach(labels.indices, id: \.self) { index in
-                        MacroKey(name: labels[index], index: index)
-                            .frame(maxWidth: .infinity)
-                    }
-                }.font(.subheadline)
                 HStack(spacing: 0) {
                     ForEach(0..<7, id: \.self) { index in
                         Text(calendar.veryShortStandaloneWeekdaySymbols[(index + 1) % 7])

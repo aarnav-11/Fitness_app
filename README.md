@@ -41,11 +41,11 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 
 - Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.
 - To plan a preset, open it and tap **Save as routine → Save**. Go back to **Workouts**, open the saved copy, select **Schedule**, pick a day and tap **Schedule workout**. Once synced, that copy is available to your assistants too.
-- Enter **Weight for all sets** once per exercise in kg or lb. After you check off a set, **Weight for remaining sets** fills only the unchecked rows. Edit any row’s **Weight** for a warm-up, a heavier set or a correction. Leave weight blank or use zero for bodyweight.
+- Enter each load directly in its set row under **Weight (kg)** or **Weight (lb)**. Leave the field blank or use zero for bodyweight.
 - Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.
-- Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar → Log** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
+- Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
 - **Nutrition → +** accepts calories, macros and an estimated flag. Reuse a recent meal from the form. Tap a saved meal to correct an estimate.
-- **Progress** shows weigh-ins, lifting volume and best sets. Volume is external weight multiplied by completed reps. The activity grid counts unique training days.
+- **Progress** shows weigh-ins, lifting volume and best sets. Volume is external weight multiplied by completed reps. The three-month grid uses miniature rings. Its count includes only distinct days with completed workouts.
 
 [Preview a scheduled chest workout, the live set tracker with its rest timer, and Progress](docs/Training.png). These layouts use sample data in a macOS SwiftUI host. The iPhone supplies its own navigation controls and keyboard.
 
@@ -53,7 +53,7 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 
 [Open Nutrition](http://localhost:4173/?nutrition). Each meal updates the daily calories and three rings. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each ring closes at its target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
 
-Tap **Calendar → Rings**, then the magnifying glass or **Zoom out** for [scrollable ring history](http://localhost:4173/?calendar=overview). Dates sit above the rings. A blue outer ring marks a completed workout. Planned sessions leave it empty. A gray dot means no workouts or meals were logged. Tapping a date shows its meals and workouts. Past days use your current targets, so changing a goal also changes how earlier days look.
+Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable ring history](http://localhost:4173/?calendar=overview). Dates sit above the rings. A blue outer ring marks a completed workout. A lime dot marks a planned session without closing the workout ring. A gray dot means no workouts or meals were logged. Tap a date to see its workout count and macro totals together, plus plans, meals, weigh-ins and completed sessions. Past days use your current targets, so changing a goal also changes how earlier days look.
 
 ![Nutrition, calendar and ring history](docs/Nutrition.png)
 

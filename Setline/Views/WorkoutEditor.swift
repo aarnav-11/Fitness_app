@@ -242,25 +242,6 @@ struct ExerciseEditor: View {
     var rest: (DraftSet, Int) -> Void
     @State private var addingNote = false
 
-    private var weightField: some View {
-        let finished = exercise.sets.allSatisfy(\.done)
-        let title = finished ? "Weight logged" : exercise.sets.contains(where: \.done) ? "Weight for remaining sets" : "Weight for all sets"
-        let weight = Binding<String>(get: { exercise.sharedWeight ?? "" }, set: { exercise.setWeight($0) })
-        return HStack(spacing: 8) {
-            Text(title).font(.subheadline.weight(.medium))
-            Spacer(minLength: 0)
-            TextField(exercise.sharedWeight == nil ? "Varies" : "0", text: weight)
-                .numberPad(decimal: true).multilineTextAlignment(.center)
-                .font(.body.weight(.semibold).monospacedDigit()).minimumScaleFactor(0.7)
-                .foregroundStyle(finished ? Color.muted : Color.lime)
-                .frame(width: 86, height: 40)
-                .background(Color.canvas.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
-                .disabled(finished)
-                .accessibilityLabel("\(exercise.name) \(title), \(unit.rawValue)")
-            Text(unit.rawValue).font(.subheadline).foregroundStyle(Color.muted)
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
@@ -295,11 +276,11 @@ struct ExerciseEditor: View {
             if exercise.name.nonempty == nil || exercise.name.utf16.count > 120 || exercise.notes.utf16.count > 2000 {
                 Hint(text: "Add a name up to 120 characters and keep notes under 2,000.")
             }
-            if !exercise.isTimed { weightField }
             HStack(spacing: 8) {
                 Text("Set").frame(width: 31)
                 if live { Text("Previous").frame(maxWidth: .infinity) }
-                Text(exercise.isTimed ? "Seconds" : "Weight").lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
+                Text(exercise.isTimed ? "Seconds" : "Weight (\(unit.rawValue))")
+                    .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity)
                 if !exercise.isTimed || live {
                     Text(exercise.isTimed ? "Timer" : "Reps").frame(maxWidth: .infinity)
                 }

@@ -181,7 +181,6 @@ struct ScheduleScreen: View {
                             next.schedule(date)
                             if save(next) {
                                 store.historyDate = date
-                                store.ringCalendar = false
                                 dismiss()
                             }
                         }.disabled(plan.scheduledDays?.contains(date.dayKey()) == true)

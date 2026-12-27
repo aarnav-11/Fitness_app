@@ -26,10 +26,10 @@ struct WorkoutsScreen: View {
                         }
                     }
                     TimelineView(.everyMinute) { _ in
-                        TrainingOverview(entries: store.entries, target: store.journal.goals.weeklyWorkouts, unit: store.unit,
+                        TrainingOverview(entries: store.entries, targets: store.journal.goals, unit: store.unit,
                                          now: Date(), goals: { store.panel = .goals },
                                          weighIn: { store.panel = .weight(nil, Date()) },
-                                         history: { store.historyDate = Date(); store.ringCalendar = false; store.tab = .history },
+                                         history: { store.historyDate = Date(); store.tab = .history },
                                          progress: { store.tab = .progress })
                     }
                     if store.active == nil {
@@ -59,7 +59,8 @@ struct WorkoutsScreen: View {
 
 struct TrainingOverview: View {
     let entries: [Entry]
-    let target: Int?
+    let targets: Goals
+    private var target: Int? { targets.weeklyWorkouts }
     let unit: MassUnit
     let now: Date
     let goals: () -> Void
@@ -93,7 +94,7 @@ struct TrainingOverview: View {
                 }
             }
             Button(action: history) {
-                ActivityGrid(now: now, dates: workouts.map(\.at))
+                ActivityGrid(now: now, entries: entries, goals: targets)
             }
             Button(action: progress) {
                 HStack(spacing: 12) {
@@ -146,19 +147,22 @@ private struct SummaryTile<Metric: View>: View {
 
 struct ActivityGrid: View {
     let now: Date
-    let dates: [Date]
+    let entries: [Entry]
+    let goals: Goals
 
     var body: some View {
         let calendar = Calendar.current
         let month = calendar.dateInterval(of: .month, for: now)!.start
         let months = (-2...0).map { calendar.date(byAdding: .month, value: $0, to: month)! }
-        let active = Set(dates.filter { $0 >= months[0] && $0 <= now }.map { calendar.startOfDay(for: $0) })
+        let recent = entries.filter { $0.at >= months[0] && $0.at <= now }
+        let active = recent.workoutDays()
+        let daily = recent.nutritionByDay()
         VStack(spacing: 17) {
-            HStack(alignment: .top, spacing: 15) {
+            HStack(alignment: .top, spacing: 10) {
                 ForEach(months, id: \.self) { start in
                     VStack(spacing: 12) {
                         Text(start, format: .dateTime.month(.abbreviated)).font(.caption.weight(.semibold))
-                        MonthDots(start: start, active: active, now: now)
+                        MonthRings(start: start, active: active, daily: daily, goals: goals, now: now)
                     }
                 }
             }
@@ -176,39 +180,38 @@ struct ActivityGrid: View {
         .padding(.horizontal, 19).padding(.top, 20).padding(.bottom, 18)
         .card()
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Open calendar log")
+        .accessibilityHint("Open calendar")
     }
 }
 
-private struct MonthDots: View {
+private struct MonthRings: View {
     let start: Date
     let active: Set<Date>
+    let daily: [Date: Nutrition]
+    let goals: Goals
     let now: Date
 
     var body: some View {
         let calendar = Calendar.current
-        let offset = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
+        let offset = (calendar.component(.weekday, from: start) + 5) % 7
         let days = calendar.range(of: .day, in: .month, for: start)!.count
-        Canvas { context, size in
-            let step = size.width / 7
-            for index in 0..<days {
+        GeometryReader { proxy in
+            let step = proxy.size.width / 7
+            ForEach(0..<days, id: \.self) { index in
                 let date = calendar.date(byAdding: .day, value: index, to: start)!
                 let slot = offset + index
-                let x = (CGFloat(slot % 7) + 0.5) * step
-                let y = (CGFloat(slot / 7) + 0.5) * size.height / 6
                 let trained = active.contains(date)
-                let today = calendar.isDate(date, inSameDayAs: now)
-                let radius: CGFloat = trained ? 3.6 : (today ? 3.2 : 2.25)
-                let dot = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius))
-                if today && !trained {
-                    context.stroke(dot, with: .color(.white), lineWidth: 1.3)
-                } else {
-                    let fill: Color = trained ? .lime : .white.opacity(date > now ? 0.055 : 0.2)
-                    context.fill(dot, with: .color(fill))
+                Group {
+                    if trained || daily[date] != nil {
+                        MacroRings(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained)
+                            .frame(width: min(14, step * 0.91))
+                    } else {
+                        Circle().fill(.white.opacity(date > now ? 0.055 : 0.2)).frame(width: 4.5, height: 4.5)
+                    }
                 }
+                .position(x: (CGFloat(slot % 7) + 0.5) * step, y: (CGFloat(slot / 7) + 0.5) * 15)
             }
-        }
-        .frame(maxWidth: .infinity).frame(height: 78)
+        }.frame(height: 90)
     }
 }
 

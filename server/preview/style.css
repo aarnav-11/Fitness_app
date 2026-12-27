@@ -46,12 +46,14 @@ header h1,.grow{flex:1;min-width:0}
 .mass span,.metric span{font-size:19px;color:var(--muted);font-weight:540;letter-spacing:-.5px}
 .ring{display:grid;place-items:center;width:66px;height:66px;font-size:25px;font-weight:650;position:relative}
 .ring svg{position:absolute;inset:0}
-.activity{height:202px;border-radius:26px;padding:18px 19px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.months{display:flex;align-items:start;gap:15px;width:100%}
-.month{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:26px;grid-auto-rows:13px;text-align:center;align-items:center;justify-items:center;font-size:12px}
+.activity{border-radius:26px;padding:18px 15px;display:flex;flex-direction:column;gap:17px}
+.months{display:flex;align-items:start;gap:10px;width:100%}
+.month{min-width:0;flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:26px;grid-auto-rows:15px;text-align:center;align-items:center;justify-items:center;font-size:12px}
 .month b{grid-column:span 7;margin-bottom:12px;font-weight:600}
-.month div{width:4.6px;height:4.6px;background:#ffffff38;border-radius:50%}
-.month .on{background:var(--accent);width:7.1px;height:7.1px}.month .now{background:transparent;border:1.3px solid white;width:7px;height:7px}.month .future{opacity:.25}
+.month div{width:100%;display:grid;place-items:center}
+.month .macro-rings{width:91%;max-width:14px}
+.month i{width:4.5px;height:4.5px;border-radius:50%;background:#ffffff38}
+.month .future{opacity:.25}
 .activity .row{width:100%}.activity strong{font-size:23px}
 .chevron{color:var(--muted)}
 .volume{min-height:74px;padding:13px 18px;background:#ffffff10}
@@ -89,8 +91,6 @@ header h1,.grow{flex:1;min-width:0}
 .macro b{font-size:14px;font-weight:550}
 .macro strong{display:block;font-size:20px;font-weight:610;letter-spacing:-.45px}
 .macro strong span{font-size:15px;color:var(--muted);font-weight:470}
-.macro-key{display:flex;justify-content:space-evenly;gap:5px;font-size:13px;font-weight:550;margin:12px 0 0}
-.macro-note{font-size:12px;margin:10px 3px}
 .calcard .between .link{width:auto;gap:4px;font-size:13px}
 .food-grid,.weekday-row,.month-marker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;row-gap:5px}
 .food-grid button{flex-direction:column;width:100%;gap:3px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -106,14 +106,12 @@ header h1,.grow{flex:1;min-width:0}
 .month-marker{grid-column:1/-1;width:100%;margin:18px 0 1px;align-items:end;font-size:19px}
 .month-marker strong{text-align:center;letter-spacing:-.5px}
 .month-marker small{display:block;font-size:12px}
-.sheet.full>.macro-key{margin:0 0 5px}
 .meal p{margin:9px 0 5px}.meal b{font-size:15px;font-weight:580}
 .calcard{padding:6px 12px 18px}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;justify-items:center;row-gap:10px;margin:7px 0}
-.calendar button{width:32px;height:32px;position:relative;border-radius:100%;font-weight:450;font-size:17px}
-.calendar .on{color:var(--accent);font-weight:660}.calendar .now{border:1px solid #fff9}.calendar .chosen{background:var(--accent);color:#10110e;font-weight:630}
-.calendar .planned:after,.calendar .logged:after{position:absolute;content:'';background:var(--accent);bottom:-6px;border-radius:9px;width:4px;height:4px}
-.calendar .logged:after{background:var(--muted)}.plannedLabel{display:block;color:var(--accent);padding:13px 0 6px}
+.food-grid .future{opacity:.42}
+.food-grid .planned{position:relative}
+.food-grid .planned:after{position:absolute;content:'';background:var(--accent);top:23px;right:5px;border-radius:50%;width:5px;height:5px}
+.plannedLabel{display:block;color:var(--accent);padding:13px 0 6px}
 .bars{align-items:flex-end;height:116px}.bars>div{flex:1;text-align:center;color:var(--muted);font-size:13px}
 .bars i{display:block;margin-bottom:8px;border-radius:5px}
 .shade{position:absolute;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:4;animation:shade .14s ease}
@@ -153,11 +151,7 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 .workoutName{font-size:27px;font-weight:680;letter-spacing:-.8px}
 .exercise{padding:14px}
 .exercise .row input{width:40%;font-weight:620;font-size:17px}
-.exercise-load{display:flex;align-items:center;gap:8px;margin-top:13px;font-size:14px;font-weight:510}
-.exercise-load>span:first-child{flex:1}
-.exercise-load input{width:86px;height:39px;background:#19191e;border-radius:10px;text-align:center;font-weight:580;color:var(--accent);font-variant-numeric:tabular-nums}
-.exercise-load input:disabled{color:var(--muted);cursor:default}
-.exercise-load input:invalid,.setrow input:invalid{color:#ffad61}
+.setrow input:invalid{color:#ffad61}
 .restSelect,.restSelect select{gap:3px;font-size:13px;color:var(--muted)}
 .setrow{margin:9px 0;display:grid;grid-template-columns:30px 1fr 1fr;align-items:center;text-align:center;gap:8px}
 .setrow.live{grid-template-columns:30px 1fr 1fr 1fr 40px}

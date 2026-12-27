@@ -100,7 +100,7 @@ See [Claude’s custom connector instructions](https://support.claude.com/en/art
 
 1. Under **Connectors**, add a custom web connector using `https://fitness.example.com/mcp` on the default HTTPS port.
 2. Choose **OAuth** and automatic registration (DCR). Connect to your server. Confirm the callback host is `claude.ai` before entering **OWNER_KEY** on your own HTTPS page.
-3. Enable the connector for the conversation. Request a list of saved routines. Ask Claude to schedule one for tomorrow and confirm it in **Calendar → Log** on the phone.
+3. Enable the connector for the conversation. Request a list of saved routines. Ask Claude to schedule one for tomorrow and confirm it in **Calendar** on the phone.
 
 ## Link another MCP client
 

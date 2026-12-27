@@ -27,7 +27,6 @@ final class AppStore {
     private(set) var today = Date()
     var mealDate = Date()
     var historyDate = Date()
-    var ringCalendar = true
     var showWorkout = false
     var message: String?
     var unit: MassUnit {

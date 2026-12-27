@@ -121,10 +121,7 @@ struct SplitDetail: View {
                                displayedComponents: .date).onChange(of: start) { scheduled = false }
                     MainAction(title: scheduled ? "Scheduled" : "Schedule these days") {
                         scheduled = store.schedule(split, starting: start)
-                        if scheduled {
-                            store.historyDate = start
-                            store.ringCalendar = false
-                        }
+                        if scheduled { store.historyDate = start }
                     }.disabled(scheduled)
                 }
             }.padding(18)

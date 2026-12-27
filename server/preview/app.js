@@ -71,20 +71,16 @@ async function request(op='read',args={}) {
   entries=data.entries.sort((a,b)=>b.at-a.at);
   goals=rows('goals')[0]?.data||{};
 }
-function calendar(d,full=false) {
-  const y=d.getFullYear(), m=d.getMonth(), offset=new Date(y,m,1).getDay();
-  const days = new Date(y,m+1,0).getDate(), trained=new Set(rows('workout').map(asDate));
-  let html=full?'SMTWTFS'.split('').map(k=>`<small>${k}</small>`).join(''):`<b>${dayLabel(d,{month:'short'})}</b>`;
+function workoutMonth(d,meals,trained) {
+  const y=d.getFullYear(), m=d.getMonth(), offset=mondayOffset(d);
+  const days=new Date(y,m+1,0).getDate();
+  let html=`<b>${dayLabel(d,{month:'short'})}</b>`;
   for(let i=1;i<=days;i++){
     const k=dateKey(new Date(y,m,i)), start=i===1?`style="grid-column:${offset+1}"`:'';
-    const tone=trained.has(k)?'on':k===today()?'now':k>today()?'future':'';
-    if(!full) html+=`<div ${start} class="${tone}"></div>`;
-    else {
-      const marker=plans(k).length?'planned':entries.some(e=>['meal','weight'].includes(e.kind)&&asDate(e)===k)?'logged':'';
-      html+=`<button ${start} data-go="day:${k}" aria-label="${k}" class="${tone} ${history===k?'chosen':''} ${marker}">${i}</button>`;
-    }
+    const food=meals.get(k), workout=trained.has(k);
+    html+=`<div ${start} data-date="${k}" class="${k>today()?'future':''}">${food||workout?macroRings(food,workout):'<i></i>'}</div>`;
   }
-  return `<div class="${full?'calendar':'month'}">${html}</div>`;
+  return `<div class="month">${html}</div>`;
 }
 function routineItem(r) {
   const n=r.data.exercises.length, sets=r.data.exercises.reduce((t,x)=>t+x.sets.length,0);
@@ -99,7 +95,7 @@ function workouts() {
   const now=new Date(), latest=rows('weight')[0], target=goals.weeklyWorkouts;
   const count=recent((now.getDay()+6)%7+1).length;
   const first=dateKey(new Date(now.getFullYear(),now.getMonth()-2,1));
-  const days=new Set(rows('workout').map(asDate).filter(k=>k>=first&&k<=today())).size;
+  const trained=new Set(rows('workout').map(asDate).filter(k=>k>=first&&k<=today())), meals=foodDays();
   const ring=`<div class="ring"><svg width="66" height="66" viewBox="0 0 66 66" fill="none"><circle cx="33" cy="33" r="31" stroke="#414148" stroke-width="3.6"/><circle cx="33" cy="33" r="31" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${target&&count?194.78*Math.min(count/target,1):0} 195" transform="rotate(-90 33 33)"/></svg>${count}</div>`;
   const planned=plans(today()), saved=rows('routine');
   return header('Workouts',round('settings','settings','Settings')+round('add','plus','Add'))+`<div class="stack">
@@ -107,7 +103,7 @@ function workouts() {
     ${button('goals',ring+label('This week',target?'Goal of '+target+' workout'+(target===1?'':'s'):'Set a weekly goal'),'tile card')}
     ${button('weight',`<div class="mass ${latest&&fmt(fromKg(latest.data.kg)).length>5?'long':''}">${latest?fmt(fromKg(latest.data.kg)):'—'} <span>${unit}</span></div>`+label('Body weight',ago(latest)),'tile card')}
     </div>
-    ${button('workout-calendar',`<div class="months">${[-2,-1,0].map(i=>calendar(new Date(now.getFullYear(),now.getMonth()+i,1))).join('')}</div><div class="row">${label('Workout days','Last 3 months')}<strong>${days}</strong>${arrow}</div>`,'activity card')}
+    ${button('workout-calendar',`<div class="months">${[-2,-1,0].map(i=>workoutMonth(new Date(now.getFullYear(),now.getMonth()+i,1),meals,trained)).join('')}</div><div class="row">${label('Workout days','Last 3 months')}<strong>${trained.size}</strong>${arrow}</div>`,'activity card')}
     ${button('tab:3',label('Volume lifted','Last 7 days')+`<strong>${fmt(Math.round(fromKg(total(recent(7)))))} <span>${unit}</span></strong>`+arrow,'volume card row')}
     ${planned.length?`<h2>Planned for today</h2><div class="card list">${planned.map(routineItem).join('')}</div>`:''}
     ${active?'':button('start',planned.length?'Start an empty workout':'Start workout','primary')}
@@ -151,8 +147,9 @@ function macroRings(sum,trained){
   });
   return `<svg class="macro-rings" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke-width="${day?9:10.5}"><g transform="rotate(-90 50 50)">${circles.join('')}</g></svg>`;
 }
-function macroSummary(sum){
-  return `<div class="macro">${macroRings(sum)}<div>${macros.map(k=>
+function macroSummary(sum,workouts){
+  const exercise=workouts===undefined?'':`<div><b style="color:var(--workout)">Exercise</b><strong>${workouts}<span> workout${workouts===1?'':'s'}</span></strong></div>`;
+  return `<div class="macro">${macroRings(sum,workouts===undefined?undefined:workouts>0)}<div>${exercise}${macros.map(k=>
     `<div><b style="color:var(--${k})">${macroName(k)}</b>
     <strong>${fmt(sum?.[k]||0)}<span>${goals[k]?' / '+fmt(goals[k]):''} g</span></strong>
     ${goals[k]&&sum?.[k]>goals[k]?`<small>${fmt(sum[k]-goals[k])} g over</small>`:''}</div>`
@@ -174,15 +171,14 @@ function meals(){
 function weightCard(e){
   return button('weight:'+e.id,label('Body weight',dayLabel(localDate(e))+' · '+timeLabel(localDate(e)))+`<b>${mass(e.data.kg)}</b>`+arrow,'row card');
 }
-let foodMode=true;
-const ringLegend=()=>`<div class="macro-key">${['workout',...macros].map(k=>`<span style="color:var(--${k})">${macroName(k)}</span>`).join('')}</div>`;
 const weekdays=()=>'MTWTFSS'.split('').map(letter=>`<small>${letter}</small>`).join('');
 const mondayOffset=d=>(d.getDay()+6)%7;
 function ringGrid(start,through,overview,days=foodDays()){
   const workouts=new Set(rows('workout').map(asDate)), current=today();
+  const planned=new Set(rows('routine').flatMap(r=>r.data.scheduledDays));
   let html='';
   for(let d=start;d<=through;d=shift(d,1)){
-    const k=dateKey(d), sum=days.get(k), trained=workouts.has(k);
+    const k=dateKey(d), sum=days.get(k), trained=workouts.has(k), upcoming=!overview&&!trained&&planned.has(k);
     if(overview&&d.getDay()===1){
       const end=shift(d,6);
       if(end.getMonth()!==d.getMonth()||d.getDate()===1){
@@ -192,7 +188,7 @@ function ringGrid(start,through,overview,days=foodDays()){
     }
     const label=sum?macros.map(key=>macroName(key)+' '+fmt(sum[key])+' g').join(', '):'No meals';
     const first=d===start?`style="grid-column:${mondayOffset(d)+1}"`:'';
-    html+=`<button ${first} data-go="day:${k}" aria-label="${k}, ${trained?'Workout completed, ':''}${label}" aria-pressed="${k===history}" ${k>current?'disabled':''}>
+    html+=`<button ${first} data-go="day:${k}" aria-label="${k}, ${trained?'Workout completed, ':upcoming?'Workout planned, ':''}${label}" aria-pressed="${k===history}" class="${upcoming?'planned':k>current?'future':''}">
       <span>${d.getDate()}</span>${sum||trained?macroRings(sum,trained):'<i></i>'}</button>`;
   }
   return `<div class="food-grid">${overview?'':weekdays()}${html}</div>`;
@@ -204,36 +200,25 @@ function ringHistory(){
   show('Ring history',ringGrid(shift(d,-mondayOffset(d)),date(today()),true),'close',button('ring-today','Today','link'),true);
   const body=$('.sheetbody');
   body.classList.add('ring-history');
-  body.insertAdjacentHTML('beforebegin',ringLegend()+`<div class="weekday-row">${weekdays()}</div>`);
+  body.insertAdjacentHTML('beforebegin',`<div class="weekday-row">${weekdays()}</div>`);
   const selected=body.querySelector('[aria-pressed="true"]');
   body.scrollTop=selected?selected.offsetTop-body.offsetTop-body.clientHeight/2:body.scrollHeight;
 }
-function foodCalendar(d){
-  const days=foodDays(), sum=days.get(history), y=d.getFullYear(), m=d.getMonth();
+function calendarView(){
+  const d=date(history), y=d.getFullYear(), m=d.getMonth(), pending=plans(history);
+  const days=foodDays(), sum=days.get(history);
   const grid=ringGrid(new Date(y,m,1),new Date(y,m+1,0),false,days);
   const head=`<div class="between">${button('month-prev',icon('back',17),'','Previous month')}<h3>${dayLabel(d,{month:'long',year:'numeric'})}</h3>
-    ${button('food-zoom',icon('minus',16)+'Zoom out','link','Zoom out to ring history')}
-    <button data-go="month-next" aria-label="Next month" ${dateKey(new Date(y,m+1,1))>today()?'disabled':''}>${icon('next',17)}</button></div>`;
-  const log=entries.filter(e=>['workout','meal'].includes(e.kind)&&asDate(e)===history);
-  return `<div class="card calcard">${head}${grid}${ringLegend()}</div>
-    <p class="macro-note">Rings show completed workouts and progress toward current goals.</p>`+
-    heading(dayLabel(d,{weekday:'long',month:'short',day:'numeric'}),sum?`<small>${fmt(sum.calories)} kcal</small>`:'')+
-    `<div class="stack">${sum?`<div class="card">${macroSummary(sum)}</div>`:''}
-    ${log.map(e=>e.kind==='meal'?mealCard(e):`<div class="card list">${routineItem(e)}</div>`).join('')}
-    ${sum?'':'<p>No meals logged.</p>'}${button('calendar-meal','Log meal','link')}</div>`;
-}
-function calendarView(){
-  const d=date(history);
-  const tools=foodMode?round('calendar-meal','plus','Log meal'):history<=today()?round('add-history','plus','Add an entry'):'';
-  const top=header('Calendar',button('today','Today','link')+tools)+
-    `<div class="library-toggle">${['Log','Rings'].map((name,i)=>button('calendar-mode:'+i,name,+foodMode===i?'picked':'')).join('')}</div>`;
-  if(foodMode)return top+foodCalendar(d);
-  const pending=plans(history);
+    ${button('food-zoom','Zoom out','link','Zoom out to ring history')}
+    ${button('month-next',icon('next',17),'','Next month')}</div>`;
   const logs=entries.filter(e=>['workout','meal','weight'].includes(e.kind)&&asDate(e)===history);
-  return top+
-    `<div class="card calcard"><div class="between">${button('month-prev',icon('back',17),'','Previous month')}<h3>${dayLabel(d,{month:'long',year:'numeric'})}</h3>${button('month-next',icon('next',17),'','Next month')}</div>${calendar(d,true)}</div>
-    ${heading(dayLabel(d,{weekday:'long',month:'short',day:'numeric'}))}
-    <div class="stack">${pending.map(e=>`<div class="card list"><small class="plannedLabel">Planned</small>${routineItem(e)}</div>`).join('')}
+  const completed=logs.filter(e=>e.kind==='workout').length;
+  return header('Calendar',button('today','Today','link')+(history<=today()?round('add-history','plus','Add an entry'):''))+
+    `<div class="card calcard">${head}${grid}</div>`+
+    heading(dayLabel(d,{weekday:'long',month:'short',day:'numeric'}),sum?`<small>${fmt(sum.calories)} kcal</small>`:'')+
+    `<div class="stack">
+    ${sum||completed?`<div class="card">${macroSummary(sum||{},completed)}</div>`:''}
+    ${pending.map(e=>`<div class="card list"><small class="plannedLabel">Planned</small>${routineItem(e)}</div>`).join('')}
     ${logs.map(e=>e.kind==='workout'?`<div class="card list">${routineItem(e)}</div>`:e.kind==='meal'?mealCard(e):weightCard(e)).join('')||(!pending.length?'<p>No entries for this day.</p>':'')}</div>`;
 }
 function progress(){
@@ -503,7 +488,7 @@ async function scheduleSplit(id){
     else changes.push({id:crypto.randomUUID(),at:Date.now()/1000,kind:'routine',data:{...plan,scheduledDays:[day]}});
   }
   if(changes.length)await request('sync',changes);
-  foodMode=false;history=first.value;close();toast(changes.length?'Workouts scheduled':'Already scheduled');
+  history=first.value;close();toast(changes.length?'Workouts scheduled':'Already scheduled');
 }
 function demoButton(plan,exercise,position){
   const {name,youtube}=exercise;
@@ -578,11 +563,6 @@ function setValues(s,u=unit) {
   if(s.seconds!=null)return {seconds:s.seconds,done:false};
   return {weight:s.kg?fix(fromKg(s.kg,u)):'',originalKg:s.kg,reps:s.reps,done:false};
 }
-function sharedWeight(sets) {
-  const open=sets.filter(s=>!s.done);
-  const weights=(open.length?open:sets).map(s=>String(s.weight));
-  return weights.every(w=>w===weights[0])?weights[0]:null;
-}
 function persist(){
   if(active)localStorage.setItem('session',JSON.stringify(active));
   else localStorage.removeItem('session');
@@ -604,21 +584,14 @@ function drawEditor(scrollTop=0) {
   const cards=editor.exercises.map((x,i)=>{
     const timed=x.sets[0].seconds!=null, last=previous(x.name,timed)||[];
     const rowClass='setrow'+(live?' live':'')+(timed?' timed':'');
-    const weight=timed?null:sharedWeight(x.sets), finished=x.sets.every(s=>s.done);
-    const scope=finished?'Weight logged':x.sets.some(s=>s.done)?'Weight for remaining sets':'Weight for all sets';
     return `<div class="card exercise">
       <div class="row"><input class="grow" data-bind="${i}:name" maxlength="120" aria-label="Exercise" placeholder="Exercise" value="${esc(x.name)}">
       <label class="row restSelect">Rest <select data-bind="${i}:rest" aria-label="Rest between sets">${[...new Set([0,10,15,20,30,45,60,75,90,120,150,180,240,300,x.rest])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${x.rest===n?'selected':''}>${n?seconds(n):'Off'}</option>`).join('')}</select></label>
       ${button('remove-ex:'+i,icon('close',16),'muted','Remove exercise')}</div>
       <div class="demo-row">${editLinks(plan,x,i)}</div>
       ${x.notes?`<p class="exercise-note">${esc(x.notes)}</p>`:''}
-      ${timed?'':`<label class="exercise-load"><span>${scope}</span>
-        <input type="number" inputmode="decimal" step="any" min="0" max="5000" data-bind="${i}:weight"
-          aria-label="${esc(x.name)} weight in ${u}" value="${esc(weight)}" placeholder="${weight===null?'Varies':'0'}" ${finished?'disabled':''}>
-        <span class="muted">${u}</span>
-      </label>`}
       <div class="${rowClass} muted"><span>Set</span>${live?'<span>Previous</span>':''}
-        ${timed?'<span>Seconds</span>'+(live?'<span>Timer</span>':''):'<span>Weight</span><span>Reps</span>'}${live?icon('check',15):''}</div>
+        ${timed?'<span>Seconds</span>'+(live?'<span>Timer</span>':''):'<span>Weight ('+esc(u)+')</span><span>Reps</span>'}${live?icon('check',15):''}</div>
       ${x.sets.map((s,j)=>{
         const key=i+':'+j, timing=editor.working&&editor.resting===key;
         const prior=last[j]&&(timed?seconds(last[j].seconds):fmt(fromKg(last[j].kg,u))+' × '+last[j].reps);
@@ -732,24 +705,19 @@ async function action(command){
     case 'weight':case 'meal':return entry(a,id,a==='meal'?day:today());
     case 'add-weight':case 'add-meal':return entry(a.slice(4),null,formDay);
     case 'day-prev':case 'day-next':day=dateKey(shift(date(day),a==='day-prev'?-1:1));return render();
-    case 'workout-calendar':foodMode=false;tab=2;history=today();return render(true);
-    case 'food-calendar':foodMode=true;tab=2;history=day;return render(true);
-    case 'calendar-mode':
-      foodMode=id==='1';
-      if(foodMode&&history>today())history=today();
-      return render(true);
-    case 'calendar-meal':return entry('meal',null,history);
+    case 'workout-calendar':tab=2;history=today();return render(true);
+    case 'food-calendar':tab=2;history=day;return render(true);
     case 'food-zoom':return ringHistory();
     case 'ring-today':$('.sheetbody').scrollTop=$('.sheetbody').scrollHeight;return;
     case 'month-prev':case 'month-next':{
       const d=date(history);d.setDate(1);d.setMonth(d.getMonth()+(a==='month-prev'?-1:1));
-      history=foodMode&&dateKey(d)>today()?today():dateKey(d);return render();
+      history=dateKey(d);return render();
     }
     case 'today':case 'day':history=id||today();if($('.ring-history'))close();return render(true);
     case 'weights':return show('Weight history','<div class="stack">'+rows('weight').map(weightCard).join('')+'</div>');
     case 'reset':
       if(!await ask('Clear the sample journal and active test workout?', 'Reset preview'))return;
-      await request('reset');unit='kg';localStorage.removeItem('unit');active=null;persist();tab=0;foodMode=true;day=history=today();close();render(true);return;
+      await request('reset');unit='kg';localStorage.removeItem('unit');active=null;persist();tab=0;day=history=today();close();render(true);return;
     case 'delete':
       if(!await ask('Delete this entry?', 'Delete'))return;
       await request('sync',[{id,kind:'deleted',at:Date.now()/1000}]);close();return;
@@ -774,7 +742,7 @@ async function action(command){
     case 'schedule-save':
       if(!$('#schedule').value||!$('#schedule').reportValidity())return;
       await request('schedule_workout',{routine_id:selected.id,date:$('#schedule').value});
-      foodMode=false;history=$('#schedule').value;close();toast('Workout scheduled');return;
+      history=$('#schedule').value;close();toast('Workout scheduled');return;
     case 'unschedule':
       await request('sync',[{...selected,data:{...selected.data,scheduledDays:selected.data.scheduledDays.filter(k=>k!==id)}}]);
       selected=byId(selected.id);return schedule();
@@ -835,14 +803,7 @@ document.addEventListener('input',({target:t})=>{
   if(!t.dataset.bind)return;
   const [i,j,k]=t.dataset.bind.split(':');
   if(j===undefined)editor[i]=t.value;
-  else if(j==='weight'){
-    t.placeholder='0';
-    editor.exercises[i].sets.forEach((s,index)=>{
-      if(s.done)return;
-      s.weight=t.value;
-      $(`[data-bind="${i}:${index}:weight"]`).value=s.weight;
-    });
-  }else if(k===undefined){
+  else if(k===undefined){
     const x=editor.exercises[i];
     if(j==='name'&&x.name.trim().toLowerCase()!==t.value.trim().toLowerCase())delete x.youtube;
     x[j]=j==='rest'?+t.value:t.value;
@@ -854,11 +815,6 @@ document.addEventListener('input',({target:t})=>{
     if(k==='seconds'&&editor===active){
       const timer=t.closest('.setrow').querySelector('.interval');
       timer.disabled=sets[j].done||!valid(sets[j]);
-    }
-    if(k==='weight'){
-      const weight=sharedWeight(sets), input=$(`[data-bind="${i}:weight"]`);
-      input.value=weight??'';
-      input.placeholder=weight===null?'Varies':'0';
     }
   }
   persist();
@@ -904,9 +860,7 @@ try{
   await request();
   const query=new URLSearchParams(location.search);
   if(query.has('nutrition'))tab=1;
-  if(query.has('calendar')){
-    tab=2;foodMode=query.get('calendar')!=='log';
-  }
+  if(query.has('calendar'))tab=2;
   render();
   if(query.get('calendar')==='overview')ringHistory();
   else if(query.has('setup'))initGoals(true);
@@ -919,4 +873,3 @@ try{
   }
   else if(creatorPlans.some(p=>p.id===query.get('preset')))detail(query.get('preset'));
 }catch{page.innerHTML='<p class="loading">Couldn’t open the local preview. Reload to retry.</p>';}
-

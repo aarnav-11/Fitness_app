@@ -55,19 +55,6 @@ struct DraftExercise: Identifiable, Codable, Equatable {
 
     var isTimed: Bool { sets.first?.seconds != nil }
 
-    var sharedWeight: String? {
-        guard !isTimed else { return nil }
-        let open = sets.filter { !$0.done }
-        let group = open.isEmpty ? sets : open
-        guard let first = group.first, group.allSatisfy({ $0.load == first.load }) else { return nil }
-        return first.load
-    }
-
-    mutating func setWeight(_ value: String) {
-        guard !isTimed else { return }
-        for i in sets.indices where !sets[i].done { sets[i].load = value }
-    }
-
     mutating func addSet() {
         var next = sets.last(where: { !$0.done }) ?? sets.last ?? DraftSet()
         next.id = UUID()

@@ -26,7 +26,7 @@ swift test
 
 - The Swift checks cover local midnight, days without meals, missing goals, overages and completed workouts. A planned routine leaves the outer ring empty. Multiple completions on one day still count as one workout day.
 - The local MCP test writes an estimated meal and a protein goal while Swift is closed. On reopen, Swift checks 40 g of protein toward 130 g, 60 g of carbs and 18 g of fat. Completing a set closes the workout ring for that day. Deleting the meal clears the nutrition rings and preserves the workout.
-- Preview DOM tests used a temporary journal to edit a meal, exceed a target, clear and restore a goal, and add food to a workout-only day and an empty day. A separate run checked 392 consecutive dates, month labels, training indicators and selecting an earlier date in [ring history](Nutrition.png). The dashboard links still open the appropriate views after removing the decorative badges.
+- Preview DOM tests used a temporary journal to edit a meal, exceed a target, clear and restore a goal, and add food to a workout-only day and an empty day. A separate run checked 392 consecutive dates, month labels, training indicators and selecting an earlier date in [ring history](Nutrition.png). The home card showed 92 dates and counted 33 distinct completed workout days. The selected-day card combined the workout and three macro rings. The same calendar also opened planned sessions and allowed past meals, workouts and weigh-ins to be added.
 
 ## Creator workout checks
 
@@ -38,9 +38,9 @@ swift test
 
 ## Exercise weight checks
 
-The laptop preview ran against a separate in-memory journal. DOM tests covered setting a weight for one exercise, changing only unfinished sets, adding sets, saving kg and lb workouts, zero for bodyweight, resuming and editing history. Changing units and editing reps preserved the original unrounded load.
+In the phone preview, the live workout and routine editors both showed the chosen unit on the column heading and one weight field per set. DOM tests checked independent loads of 45.5 and 50 kg or 105 and 115 lb, including resuming the active workout and saving. Timed sets show seconds. MCP supports defaults on individual exercises and overriding the weight per set.
 
-A macOS SwiftUI host entered 60 kg across three sets, marked one complete, changed the remaining weight to 62.5 kg and adjusted the second row to 65 kg. After reopening and finishing, the two checked sets of eight totaled 1,000 kg. The updated SwiftUI screens compiled with the standalone Swift 6 compiler. The current Xcode license prompt blocked a fresh iPhone build and XCTest run for this update.
+The updated SwiftUI screens compiled with the standalone Swift 6 compiler. The current Xcode license prompt blocked a fresh iPhone build and XCTest run for this update.
 
 ## Additional checks during development
 
@@ -67,9 +67,9 @@ All three runs used local test clients with real elapsed time and short-lived ac
 The local environment could not reach CoreSimulator. Automatic approval review also denied interaction with Simulator. A full iOS asset build, device signing, notifications, Keychain access on iPhone and live vendor account linking remain unverified. The MCP tests used protocol clients on loopback. No request was sent to an actual ChatGPT or Claude callback.
 
 1. In Xcode, run the **Setline** scheme on iOS 17 or newer. Verify the icon, launch color, numeric keyboard and Done action. Save goals, quit and reopen.
-2. Start a preset and enter **Weight for all sets**. Check off a set and lock the phone. Check the alert if enabled, resume the workout and change **Weight for remaining sets**. Complete one more set, finish and confirm **Calendar → Log** shows only those two sets with their respective weights.
+2. Start a preset, enter a weight under **Weight (kg)** or **Weight (lb)** and check off a set. Lock the phone and check the alert if enabled. Resume and enter a different weight on the next row. Finish and confirm both loads in **Calendar**.
 3. Follow the [hosting and connection guide](Hosting.md) for your chosen host. Connect the phone, reopen it and verify the app key is remembered.
 4. With the app closed, ask a linked assistant to schedule a routine for today. Reopen Setline and look for **Planned for today**. Finish it and ask the assistant for today’s log. It should show a completed workout with no outstanding plan for that routine.
 5. Ask for a meal estimate from a photo. Check the portion assumptions, approve the log and correct the calories on the phone. Confirm the next read shows the correction once.
 6. In **Creator workouts**, open **Chris Bumstead → Olympia chest & triceps**. Tap the incline dumbbell press for its muscle map. Check its 37-second **Short** and the **Full session** link at 0:52. Confirm that opening and closing a video preserves the current weight and timer.
-7. In **Nutrition**, check the three rings. Open **Calendar → Rings**, zoom out and pick a day. Confirm that logging a workout adds a blue outer ring and a scheduled workout alone leaves it empty.
+7. In **Nutrition**, check the three rings. Open **Calendar**, zoom out and pick a day. Confirm that logging a workout adds a blue outer ring and a scheduled workout alone leaves it empty.

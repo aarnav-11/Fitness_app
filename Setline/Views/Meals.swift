@@ -13,7 +13,6 @@ struct MealsScreen: View {
                     ScreenHeader(title: "Nutrition") {
                         Button("Calendar") {
                             store.historyDate = day
-                            store.ringCalendar = true
                             store.tab = .history
                         }.font(.subheadline.weight(.medium)).foregroundStyle(Color.lime).frame(minHeight: 44)
                             .accessibilityLabel("Open nutrition calendar")
@@ -82,25 +81,7 @@ struct NutritionCard: View {
                 }
             }
             Divider()
-            let macros = totals.macros(toward: goals)
-            HStack(spacing: 20) {
-                MacroRings(macros: macros).frame(minWidth: 80, maxWidth: 126)
-                VStack(alignment: .leading, spacing: 11) {
-                    ForEach(macros.indices, id: \.self) { index in
-                        let macro = macros[index]
-                        VStack(alignment: .leading, spacing: 2) {
-                            MacroKey(name: macro.name, index: index)
-                            macro.gramText
-                                .font(.system(.headline, design: .rounded))
-                                .lineLimit(1).minimumScaleFactor(0.65)
-                            if macro.over > 0 {
-                                Text(macro.over.number + " g over").font(.caption).foregroundStyle(Color.muted)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }
+            MacroSummary(macros: totals.macros(toward: goals))
         }
         .padding(20).card()
     }
@@ -124,14 +105,32 @@ private let ringColors = [
     Color(red: 1, green: 167 / 255, blue: 120 / 255)
 ]
 
-struct MacroKey: View {
-    let name: String
-    let index: Int
+struct MacroSummary: View {
+    let macros: [MacroProgress]
+    var workouts: Int? = nil
 
     var body: some View {
-        HStack(spacing: 5) {
-            Circle().fill(ringColors[index]).frame(width: 7, height: 7)
-            Text(name).font(.subheadline).foregroundStyle(Color.muted)
+        HStack(spacing: 20) {
+            MacroRings(macros: macros, workout: workouts.map { $0 > 0 })
+                .frame(minWidth: 80, maxWidth: workouts == nil ? 126 : 150)
+            VStack(alignment: .leading, spacing: 11) {
+                if let workouts {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Exercise").font(.subheadline.weight(.semibold)).foregroundStyle(Color.workoutRing)
+                        Text(workouts.counted("workout")).font(.headline)
+                    }.accessibilityElement(children: .combine)
+                }
+                ForEach(macros.indices, id: \.self) { index in
+                    let macro = macros[index]
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(macro.name).font(.subheadline.weight(.semibold)).foregroundStyle(ringColors[index])
+                        macro.gramText.font(.system(.headline, design: .rounded))
+                        if macro.over > 0 {
+                            Text(macro.over.number + " g over").font(.caption).foregroundStyle(Color.muted)
+                        }
+                    }.accessibilityElement(children: .combine)
+                }
+            }.lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

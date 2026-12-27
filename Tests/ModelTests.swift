@@ -34,7 +34,7 @@ final class ModelTests: XCTestCase {
         let preset = try XCTUnwrap(CreatorPreset.all.first { $0.id == "bumstead-trisets" })
         var draft = WorkoutDraft(plan: preset.training.asRoutine, unit: .kg)
         draft.exercises.swapAt(0, 6)
-        draft.exercises[0].setWeight("45")
+        draft.exercises[0].sets[0].load = "45"
         draft.exercises[0].sets[0].done = true
         let reopened = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
         let log = try XCTUnwrap(reopened.completed(at: Date()))
@@ -86,16 +86,13 @@ final class ModelTests: XCTestCase {
         XCTAssertNil(draft.exercises[0].youtube)
     }
 
-    func testExerciseWeightFillsOnlyUnfinishedSetsAndAllowsOverrides() throws {
+    func testIndividualSetWeightsPersistThroughLogging() throws {
         var draft = WorkoutDraft(plan: Training.presets[0], unit: .kg)
-        draft.exercises[0].setWeight("60")
-        XCTAssertEqual(draft.exercises[0].sets.map(\.load), ["60", "60", "60"])
-        XCTAssertEqual(draft.exercises[1].sharedWeight, "")
+        draft.exercises[0].sets[0].load = "60"
+        XCTAssertEqual(draft.exercises[0].sets.map(\.load), ["60", "", ""])
         draft.exercises[0].sets[0].done = true
-        draft.exercises[0].setWeight("62.5")
-        XCTAssertEqual(draft.exercises[0].sharedWeight, "62.5")
         draft.exercises[0].sets[1].load = "65"
-        XCTAssertNil(draft.exercises[0].sharedWeight)
+        draft.exercises[0].sets[2].load = "62.5"
         draft.exercises[0].addSet()
         XCTAssertEqual(draft.exercises[0].sets.map(\.load), ["60", "65", "62.5", "62.5"])
         draft.exercises[0].sets[1].done = true
@@ -103,21 +100,17 @@ final class ModelTests: XCTestCase {
         let workout = try XCTUnwrap(saved.completed(at: Date()))
         XCTAssertEqual(workout.exercises[0].sets.map(\.kg), [60, 65])
         XCTAssertEqual(workout.volume, 1000)
-        draft.exercises[0].sets[2].done = true
-        draft.exercises[0].sets[3].done = true
-        draft.exercises[0].setWeight("70")
-        XCTAssertEqual(draft.exercises[0].sets.map(\.load), saved.exercises[0].sets.map(\.load))
     }
 
-    func testExerciseWeightSupportsPoundsAndBodyweight() throws {
+    func testSetWeightSupportsPoundsAndBodyweight() throws {
         var draft = WorkoutDraft(plan: Training.presets[1], unit: .lb)
-        draft.exercises[0].setWeight("135")
+        draft.exercises[0].sets[0].load = "135"
         draft.exercises[0].sets[0].done = true
-        draft.exercises[0].setWeight("")
+        draft.exercises[0].sets[1].load = ""
         let plan = try XCTUnwrap(draft.training(checkedOnly: false))
         XCTAssertEqual(plan.exercises[0].sets[0].kg, 61.23496995, accuracy: 0.00001)
         XCTAssertEqual(plan.exercises[0].sets[1].kg, 0)
-        draft.exercises[0].setWeight("-1")
+        draft.exercises[0].sets[1].load = "-1"
         XCTAssertNil(draft.training(checkedOnly: false))
     }
 
@@ -221,7 +214,6 @@ final class ModelTests: XCTestCase {
         let plan = Training(name: "Core", exercises: [Exercise(name: "Plank", sets: [interval])])
         var draft = WorkoutDraft(plan: plan, unit: .lb)
         XCTAssertTrue(draft.exercises[0].isTimed)
-        XCTAssertNil(draft.exercises[0].sharedWeight)
         for invalid in ["", "0", "-1", "1.5", "10000"] {
             draft.exercises[0].sets[0].seconds = invalid
             XCTAssertNil(draft.training(checkedOnly: false))
