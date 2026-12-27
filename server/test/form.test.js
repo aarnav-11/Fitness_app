@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import presets from '../preview/creators.json' with { type: 'json' };
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const scripts = [...read('../preview/form/index.html').matchAll(/src="(.+?\.js)"/g)]
   .filter(([,name])=>name!=='player.js').map(([,name])=>read('../preview/form/'+name));
-const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure } = runInNewContext(
-  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure })', {atob}
+const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeLinks } = runInNewContext(
+  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeLinks })', {atob,URLSearchParams}
 );
 
 test('all creator movements and both exercise pickers have form guides', () => {
@@ -23,6 +23,48 @@ test('all creator movements and both exercise pickers have form guides', () => {
   for (const [,name] of picker.matchAll(/'([^']+)'/g)) names.add(name);
   for (const name of names) assert.ok(guides.has(keyFor(name)),name);
   assert.equal(guides.has(keyFor('My custom press')),false);
+});
+
+test('every movement and alias has a local film or a playable YouTube reference', () => {
+  const files = new Set();
+  for (const item of guides.values()) {
+    const demo = demonstrationFor(item,presets);
+    assert.ok(demo,item.name);
+    if (demo.file) {
+      assert.match(demo.file,/^films\/[a-z-]+\.mp4$/);
+      files.add(demo.file.slice(6));
+      continue;
+    }
+    assert.match(demo.video,/^[\w-]{11}$/);
+    assert.ok(demo.publisher,item.name);
+    const {embed,watch} = youtubeLinks(demo);
+    const player = new URL(embed);
+    assert.equal(player.origin,'https://www.youtube-nocookie.com');
+    assert.equal(player.pathname,'/embed/'+demo.video);
+    assert.equal(new URL(watch).searchParams.get('v'),demo.video);
+    if (demo.end!==undefined) {
+      assert.ok(demo.start>=0 && demo.end>demo.start);
+      assert.equal(Number(player.searchParams.get('start')),demo.start);
+      assert.equal(Number(player.searchParams.get('end')),demo.end);
+    }
+  }
+  const folder = new URL('../preview/form/films/', import.meta.url);
+  assert.deepEqual([...files].sort(),readdirSync(folder).filter(n=>n.endsWith('.mp4')).sort());
+  for (const file of files) {
+    const data = readFileSync(new URL(file,folder));
+    assert.equal(data.toString('ascii',4,8),'ftyp',file);
+    assert.ok(data.includes('avc1') && data.includes('mdat'),file);
+  }
+});
+
+test('video selection respects aliases, equipment and known time ranges', () => {
+  const demo = name=>demonstrationFor(guides.get(keyFor(name)),presets);
+  assert.equal(demo('Barbell bench press').file,'films/bench-press.mp4');
+  assert.ok(demo('Dumbbell bench press').video);
+  assert.notEqual(demo('Hammer curl').file,demo('Seated hammer curl').file);
+  assert.equal(demo('Hip rotation').start,53);
+  assert.equal(demo('Hip rotation').end,95);
+  assert.equal(demo('Jumping jabs').estimated,true);
 });
 
 test('all steps animate finite joint and equipment coordinates', () => {

@@ -61,6 +61,14 @@ Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable rin
 
 ![Nutrition, calendar and ring history](docs/Nutrition.png)
 
+### Exercise form
+
+Tap **Form** in the exercise picker, a routine or a workout. **Video** shows a filmed demonstration with step-by-step cues underneath. [Bench press](http://localhost:4173/form/index.html#Bench%20press) plays offline in the app. [Barbell row](http://localhost:4173/form/index.html#Barbell%20row) opens a YouTube demonstration when you press play. Some movements use a timed section of an original workout. **Approx.** marks estimated start times.
+
+**Animated steps** works offline and keeps your current step. For a custom exercise, choose the matching movement without changing its name in the log.
+
+The 15 bundled MP4s are resized for mobile playback. [Exercise video by Your Move](https://ymove.app/) · [Source and usage terms](https://ymove.app/free-exercise-videos). The licence covers credited use within the app and excludes standalone redistribution of the clips. YouTube demonstrations play through the original publisher’s embedded player and require an internet connection.
+
 ### Creator workouts
 
 Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 40 sessions from 10 channels, sorted by upload date. Filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).

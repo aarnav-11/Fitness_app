@@ -160,7 +160,7 @@ struct DemoButton: View {
                     }.padding(.horizontal, 18)
                     Color.black.aspectRatio(demo.short == nil ? 16 / 9 : 9 / 16, contentMode: .fit)
                         .frame(minHeight: 200, maxHeight: 530)
-                        .overlay { YouTubePlayer(demo: demo) }
+                        .overlay { YouTubePlayer(url: demo.embedURL) }
                     HStack {
                         if let id = demo.short, let url = URL(string: "https://www.youtube.com/shorts/" + id) {
                             Link("Full session ↗", destination: demo.watchURL)
@@ -182,8 +182,8 @@ struct DemoButton: View {
     }
 }
 
-@MainActor private struct YouTubePlayer {
-    let demo: ExerciseDemo
+@MainActor struct YouTubePlayer {
+    let url: URL
 
     func player() -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -192,7 +192,7 @@ struct DemoButton: View {
         configuration.allowsInlineMediaPlayback = true
         #endif
         let view = WKWebView(frame: .zero, configuration: configuration)
-        var request = URLRequest(url: demo.embedURL)
+        var request = URLRequest(url: url)
         if let id = Bundle.main.bundleIdentifier {
             request.setValue("https://" + id.lowercased(), forHTTPHeaderField: "Referer")
         }

@@ -473,6 +473,7 @@ function showForm(name){
     <div class="between"><h3>Form guide</h3>${button('end-form',icon('close'),'round','Close form guide')}</div>
     <form-guide exercise="${esc(name)}"></form-guide></section>`;
   const done=mask.querySelector('button');
+  mask.querySelector('form-guide').sessions=creatorPlans.map(plan=>plan.info);
   overlay.inert=true;
   $('.screen').append(mask);
   done.focus();
