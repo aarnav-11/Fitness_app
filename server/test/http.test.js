@@ -19,7 +19,7 @@ const appKey = key(), ownerKey = key();
 const chatGPT = 'https://chatgpt.com/connector/oauth/callback-id';
 const claude = 'https://claude.ai/api/mcp/auth_callback';
 
-async function fixture(t, extraRedirect) {
+async function fixture(t, extraRedirect, hosted = false) {
   const dir = mkdtempSync(resolve(tmpdir(), 'setline-'));
   const path = resolve(dir, 'journal.sqlite');
   const journal = new Journal(path);
@@ -27,8 +27,8 @@ async function fixture(t, extraRedirect) {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + server.address().port;
-  const origin = new URL(base);
-  const resource = base + '/mcp';
+  const origin = new URL(hosted ? base.replace('http:', 'https:') : base);
+  const resource = origin.origin + '/mcp';
   server.on('request', httpApp(journal, { origin, appKey, ownerKey, timeZone: 'UTC', extraRedirect }));
   t.after(() => {
     server.close();
@@ -109,6 +109,21 @@ test('invalid redirects, owner approval, state and resource are enforced', async
   assert.equal(replay.status, 400);
   const invalid = await fetch(base + '/authorize?' + new URLSearchParams({ ...params, resource: base + '/v1/sync' }), { redirect: 'manual' });
   assert.equal(new URL(invalid.headers.get('location')).searchParams.get('error'), 'invalid_target');
+});
+
+test('hosted Codex pairing accepts the native callback and binds approval to its exact address', async t => {
+  const { authorization, register, token, sync } = await fixture(t, undefined, true);
+  const callback = 'http://127.0.0.1:58472/callback/8WFXH4TVhk0a';
+  const { grant } = await authorization(callback);
+  assert.equal((await token({ ...grant, redirect_uri: callback.replace('58472', '59888') })).status, 400);
+  const response = await token(grant);
+  assert.equal(response.status, 200);
+  assert.equal((await sync(0, [], (await response.json()).access_token)).status, 401);
+  assert.equal((await register('http://127.0.0.1:51401/callback')).status, 201);
+  for (const bad of [callback + '/next', callback + '?next=x', callback.replace('127.0.0.1', '127.0.0.1.example.org'),
+    callback.replace('58472', '80'), callback.replace('/callback/', '/redirect/')]) {
+    assert.equal((await register(bad)).status, 400, bad);
+  }
 });
 
 test('an optional third-party callback has to match exactly and still needs owner consent', async t => {

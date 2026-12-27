@@ -27,6 +27,7 @@ struct SettingsScreen: View {
                         }
                         .disabled(store.isSyncing)
                     }
+                    AssistantLinks()
                 }
                 Section("Training") {
                     Picker("Weight unit", selection: $store.unit) {
@@ -67,6 +68,82 @@ struct SettingsScreen: View {
     }
 }
 
+struct AssistantLinks: View {
+    @Environment(AppStore.self) private var store
+    @State private var selected: Assistant?
+    var afterConnect: () -> Void = {}
+
+    enum Assistant: String, Identifiable {
+        case codex = "Codex", claude = "Claude"
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        if store.journal.accountEmail != nil {
+            HStack(spacing: 12) {
+                Button("Add to Codex") { selected = .codex }.frame(minHeight: 44)
+                Text("·").foregroundStyle(Color.muted).accessibilityHidden(true)
+                if let link = store.connection?.claudeInstallURL {
+                    Link("Add to Claude", destination: link).frame(minHeight: 44)
+                } else {
+                    Button("Add to Claude") { selected = .claude }.frame(minHeight: 44)
+                }
+            }
+            .font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+            .buttonStyle(.borderless).foregroundStyle(Color.lime).tint(.lime).frame(maxWidth: .infinity)
+            .sheet(item: $selected, onDismiss: afterConnect) { assistant in
+                AssistantSetup(assistant: assistant)
+            }
+        }
+    }
+}
+
+struct AssistantSetup: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var copied = false
+    let assistant: AssistantLinks.Assistant
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let connection = store.connection {
+                    if assistant == .codex {
+                        Section {
+                            Text(connection.codexCommand).font(.callout.monospaced()).textSelection(.enabled)
+                            Button(copied ? "Copied" : "Copy command") {
+                                #if os(iOS)
+                                UIPasteboard.general.string = connection.codexCommand
+                                #else
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(connection.codexCommand, forType: .string)
+                                #endif
+                                copied = true
+                            }
+                        } header: { Text("Run in Terminal on your Mac") } footer: {
+                            Text("Approve access on your Setline server, then restart Codex and type /mcp.")
+                        }
+                    } else if let link = connection.claudeInstallURL {
+                        Link("Open Claude", destination: link)
+                    } else {
+                        Text("Claude needs a public HTTPS address. Connect this journal to your hosted Setline server first.")
+                    }
+                } else {
+                    Text("Connect your journal first. You’ll approve \(assistant.rawValue) separately on your Setline server.")
+                    ConnectionSection()
+                }
+            }
+            .formBackground().pageTitle("Add to \(assistant.rawValue)")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.disabled(store.isSyncing)
+                }
+            }
+        }
+        .interactiveDismissDisabled(store.isSyncing)
+    }
+}
+
 struct ConnectionSection: View {
     @Environment(AppStore.self) private var store
     #if targetEnvironment(simulator)
@@ -81,6 +158,9 @@ struct ConnectionSection: View {
         Section {
             if let connection = store.connection {
                 LabeledContent("Server", value: connection.url.host ?? "")
+                if store.journal.accountEmail != nil {
+                    ShareLink("Share MCP address", item: connection.mcpURL)
+                }
                 if let last = store.journal.lastSync {
                     LabeledContent("Last sync") { Text(last, style: .relative) + Text(" ago") }
                 }

@@ -15,6 +15,9 @@ export function matchesKey(value, expected) {
 }
 
 function permittedRedirect(uri, local, extraRedirect) {
+  // Codex listens on a temporary loopback port and can append a per-server callback ID.
+  const desktop = /^http:\/\/127\.0\.0\.1:(\d{4,5})\/callback(?:\/[A-Za-z0-9_-]{12})?$/.exec(uri);
+  if (desktop && Number(desktop[1]) >= 1024 && Number(desktop[1]) <= 65535) return true;
   return uri === 'https://claude.ai/api/mcp/auth_callback'
     || uri === 'https://chatgpt.com/connector_platform_oauth_redirect'
     || /^https:\/\/chatgpt\.com\/connector\/oauth\/[A-Za-z0-9_-]+$/.test(uri)

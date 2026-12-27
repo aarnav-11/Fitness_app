@@ -126,17 +126,12 @@ struct SetupScreen: View {
             }
             .disabled(!canContinue).opacity(canContinue ? 1 : 0.45)
             .padding(.vertical, 12)
+            if step == 0 { AssistantLinks(afterConnect: refreshGoals) }
         }
         .padding(.horizontal, 20)
         .background(Color.canvas)
         .keyboardDone()
-        .sheet(isPresented: $connecting, onDismiss: {
-            if store.connection != nil && draft.targets.initial != store.journal.goals {
-                let current = draft.current
-                draft = SetupDraft(unit: draft.unit, goals: store.journal.goals)
-                draft.current = current
-            }
-        }) {
+        .sheet(isPresented: $connecting, onDismiss: refreshGoals) {
             NavigationStack {
                 Form { ConnectionSection() }
                     .formBackground().pageTitle("Connect journal")
@@ -147,6 +142,14 @@ struct SetupScreen: View {
                     }
             }
             .interactiveDismissDisabled(store.isSyncing)
+        }
+    }
+
+    private func refreshGoals() {
+        if store.connection != nil && draft.targets.initial != store.journal.goals {
+            let current = draft.current
+            draft = SetupDraft(unit: draft.unit, goals: store.journal.goals)
+            draft.current = current
         }
     }
 }

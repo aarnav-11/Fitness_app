@@ -136,6 +136,26 @@ final class JournalTests: XCTestCase {
         XCTAssertTrue(journal.planned(on: instant).isEmpty)
     }
 
+    func testAssistantLinksUseOnlyTheServerEndpoint() throws {
+        let server = try XCTUnwrap(Connection.origin("https://gym.example.com:8443/mcp/"))
+        let connection = Connection(url: server, key: "private-app-key")
+        let endpoint = "https://gym.example.com:8443/mcp"
+        XCTAssertEqual(connection.codexCommand, "codex mcp add setline --url '\(endpoint)'")
+        let link = try XCTUnwrap(connection.claudeInstallURL)
+        XCTAssertEqual(link.host, "claude.ai")
+        XCTAssertEqual(link.path, "/customize/connectors")
+        let fields = URLComponents(url: link, resolvingAgainstBaseURL: false)?.queryItems
+        XCTAssertEqual(fields, [
+            URLQueryItem(name: "modal", value: "add-custom-connector"),
+            URLQueryItem(name: "connectorName", value: "Setline"),
+            URLQueryItem(name: "connectorUrl", value: endpoint)
+        ])
+        for address in ["http://127.0.0.1:8787", "https://localhost:8787", "https://gym.local"] {
+            let local = Connection(url: try XCTUnwrap(Connection.origin(address)), key: "private")
+            XCTAssertNil(local.claudeInstallURL)
+        }
+    }
+
     func testOnlySecureOriginsAndLoopbackAcceptCredentials() {
         for value in ["http://192.0.2.55", "https://name:key@example.com", "https://example.com/other", "file:///tmp/a", "https://example.org/?key=123"] {
             XCTAssertNil(Connection.origin(value))

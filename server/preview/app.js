@@ -74,6 +74,7 @@ async function request(op='read',args={}) {
   const response = await fetch('/journal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const data = await response.json();
   if(!response.ok) throw Error(data.error||'Save failed. Please try again.');
+  if(op==='desktop')return data;
   cursor=data.cursor;
   entries=data.entries.sort((a,b)=>b.at-a.at);
   goals=rows('goals')[0]?.data||{};
@@ -442,9 +443,75 @@ function accountScreen(fromSettings=false){
     if(fromSettings)settings();else initGoals(true);
   };
 }
+function assistantLinks(source){
+  if(!localStorage.getItem('accountEmail'))return '';
+  return `<div class="assistants">${button('pair:codex:'+source,'Add to Codex','link')}<span>·</span>${button('pair:claude:'+source,'Add to Claude','link')}</div>`;
+}
+function hostedEndpoint(address){
+  try{
+    const u=new URL(address);
+    if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!/^\/(mcp\/?)?$/.test(u.pathname))return;
+    if(/^(localhost|127\..*|\[::1\]|.*\.local)$/.test(u.hostname))return;
+    return u.origin+'/mcp';
+  }catch{return;}
+}
+async function pairAssistant(client,source){
+  if(!localStorage.getItem('accountEmail'))return;
+  if(source==='setup')Object.assign(setup,editingForm());
+  const codex=client==='codex';
+  const saved=sessionStorage.getItem('setlineServer')||'';
+  const desktop=await request('desktop').catch(()=>null);
+  const quote=s=>"'"+s.replaceAll("'","'\\''")+"'";
+  show(codex?'Add to Codex':'Add to Claude',`<div class="stack pairing">
+    <div class="segment"><button type="button" id="mac">This Mac</button><button type="button" id="hosted">Hosted</button></div>
+    <div id="server-address"><label for="mcp-host">Setline server URL</label>
+      <input id="mcp-host" type="url" placeholder="https://fitness.example.com" autocomplete="off" spellcheck="false" value="${esc(saved)}"></div>
+    <p id="pair-how"></p><pre id="pair-value" tabindex="0"></pre>
+    <a id="open-claude" class="primary" target="_blank" rel="noopener noreferrer"></a>
+    ${button('copy-pair','Copy','primary')}
+    <small id="pair-note"></small></div>`,'back-'+source,'',true);
+  const input=$('#mcp-host'), copy=$('[data-go="copy-pair"]'), open=$('#open-claude'), value=$('#pair-value');
+  function draw(hosted){
+    $('#mac').classList.toggle('selected',!hosted);
+    $('#hosted').classList.toggle('selected',hosted);
+    $('#server-address').hidden=!hosted;
+    const endpoint=hosted&&hostedEndpoint(input.value.trim());
+    const ready=hosted?!!endpoint:!!desktop;
+    value.hidden=copy.hidden=!ready;
+    open.hidden=codex||!endpoint;
+    open.removeAttribute('href');
+    copy.className=open.hidden?'primary':'link';
+    $('#pair-note').textContent=hosted?'Approve access only on your Setline server. Keep your keys out of chat.':'This connects to your private local journal. Preview entries stay separate.';
+    if(!ready){
+      $('#pair-how').textContent=hosted?'Enter your public HTTPS address without keys or query parameters.':'Restart the preview to load the setup details for this Mac.';
+      return;
+    }
+    if(hosted)sessionStorage.setItem('setlineServer',endpoint);
+    if(codex){
+      const args=hosted?'--url '+quote(endpoint):'-- '+[desktop.command,...desktop.args].map(quote).join(' ');
+      value.textContent='codex mcp add setline '+args;
+      copy.textContent='Copy command';
+      $('#pair-how').textContent='Run this in Terminal on your Mac. '+(hosted?'Approve access, then restart':'Restart')+' Codex and type /mcp.';
+    }else if(hosted){
+      value.textContent=endpoint;
+      open.textContent='Open Claude';
+      open.href='https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Setline&connectorUrl='+encodeURIComponent(endpoint);
+      copy.textContent='Copy server URL';
+      $('#pair-how').textContent='Review Setline in Claude and choose Connect. If the form is blank, paste this URL in Add custom connector.';
+    }else{
+      value.textContent=JSON.stringify({mcpServers:{setline:desktop}},null,2);
+      copy.textContent='Copy configuration';
+      $('#pair-how').textContent='In Claude Desktop, open Settings → Developer → Edit Config. Merge Setline into mcpServers and restart Claude.';
+    }
+  }
+  $('#mac').onclick=()=>draw(false);
+  $('#hosted').onclick=()=>draw(true);
+  input.oninput=()=>{sessionStorage.removeItem('setlineServer');draw(true)};
+  draw(!!saved||!desktop);
+}
 function settings(){
   const email=localStorage.getItem('accountEmail');
-  show('Settings',`${heading('Account')}${list(line('account',email||'Create account'))}
+  show('Settings',`${heading('Account')}${list(line('account',email||'Create account')+assistantLinks('settings'))}
     ${heading('Weight unit')}${units(unit,'unit')}${heading('Training & nutrition')}
     ${list(line('goals','Edit goals')+line('setup','Walk through setup'))}
     ${heading('Local preview')}${list(line('reset','Reset sample journal'))}
@@ -489,7 +556,7 @@ function goalSheet(){
     `<h1>Review your goals</h1><p>You can change these anytime in Settings.</p>${list(review.filter(([,v])=>v).map(([name,val,s])=>`<div class="item"><span class="muted">${name}</span><b>${esc(val)} ${s||''}</b></div>`).join(''))}`
   ][step];
   show('Setline',`<form class="setup" id="entry" data-kind="goals"><div class="steps">${[0,1,2].map(i=>`<i class="${i<=step?'lit':''}"></i>`).join('')}</div>${content}
-    ${button('save',step===2?'Save and finish':'Continue','primary')}</form>`,step?'setup-back':'close',button('close','Skip setup','link'),true);
+    ${button('save',step===2?'Save and finish':'Continue','primary')}${step===0?assistantLinks('setup'):''}</form>`,step?'setup-back':'close',button('close','Skip setup','link'),true);
   $('.toolbar>button').textContent=step?'Back':'Close';
 }
 async function saveEntry(){
@@ -874,6 +941,15 @@ async function action(command){
       return watchDemo(move.youtube.id,move.name,move.youtube,faceLibrary.instructor,move.cue);
     }
     case 'settings':return settings();
+    case 'pair':return pairAssistant(id,j);
+    case 'back-setup':return goalSheet();
+    case 'back-settings':return settings();
+    case 'copy-pair':{
+      const value=$('#pair-value');
+      try{await navigator.clipboard.writeText(value.textContent);toast('Copied');}
+      catch{window.getSelection().selectAllChildren(value);toast('Press ⌘C to copy');}
+      return;
+    }
     case 'account':return accountScreen(true);
     case 'skip-account':localStorage.setItem('skippedAccount','1');return initGoals(true);
     case 'unit':unit=id;localStorage.setItem('unit',unit);render();settings();return;
@@ -900,7 +976,7 @@ async function action(command){
     case 'weights':return show('Weight history','<div class="stack">'+rows('weight').map(weightCard).join('')+'</div>');
     case 'reset':
       if(!await ask('Clear the sample journal and active test workout?', 'Reset preview'))return;
-      await request('reset');localStorage.removeItem('accountEmail');localStorage.removeItem('skippedAccount');
+      await request('reset');sessionStorage.removeItem('setlineServer');localStorage.removeItem('accountEmail');localStorage.removeItem('skippedAccount');
       unit='kg';localStorage.removeItem('unit');active=null;persist();tab=0;day=history=today();close();render(true);return;
     case 'delete':
       if(!await ask('Delete this entry?', 'Delete'))return;

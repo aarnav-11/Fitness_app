@@ -69,6 +69,9 @@ app.post('/journal', (req, res, next) => {
   next();
 }, express.json({ limit: '1mb' }), async (req, res) => {
   const { op, args, changes, cursor } = req.body;
+  if (op === 'desktop') {
+    return res.json({ command: process.execPath, args: [import.meta.dirname + '/src/index.js', '--stdio'] });
+  }
   if (op === 'reset') {
     journal.db.exec('DELETE FROM entries; DELETE FROM requests;');
     seed();

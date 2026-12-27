@@ -33,6 +33,13 @@ Setline keeps one owner per journal. On iPhone, your email is saved locally with
 
 Use the updated server before pairing. **Connect and sync** registers the email using your app key. A different email stops the sync before any entries are merged. To reconnect on another device, skip signup, choose **Connect an existing journal** and enter the server URL and app key. The paired address loads with your journal. There is no email verification, password reset or sign-in link.
 
+### Add to Codex or Claude
+
+After email signup, tap **Add to Codex** or **Add to Claude** under **Continue**. The same links are in **Workouts → Settings → Account**. If you skipped signup, add an email in Settings first.
+
+- **On iPhone**, pair your server when prompted. Codex provides a command to run on your Mac. Claude opens a connector form for your hosted journal. [Finish authorization](docs/Hosting.md#link-codex) on your Setline server.
+- **In the laptop preview**, choose **This Mac** to copy the local command or Claude Desktop configuration. Both use the private local journal. They do not use the preview’s sample entries. Choose **Hosted** to enter your public HTTPS address. Only the server endpoint is included in the Claude link.
+
 ### How MCP works
 
 The Model Context Protocol (MCP) lets an assistant call Setline’s tools. Connect each assistant to your server’s `/mcp` address and approve its access on Setline’s own page. The app key is for the phone. The owner key is for approving the assistant. Your email alone grants no access.

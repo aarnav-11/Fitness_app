@@ -4,6 +4,21 @@ struct Connection: Codable, Equatable {
     var url: URL
     var key: String
 
+    var mcpURL: URL { url.appending(path: "mcp") }
+
+    var codexCommand: String {
+        let endpoint = mcpURL.absoluteString.replacingOccurrences(of: "'", with: "'\\''")
+        return "codex mcp add setline --url '\(endpoint)'"
+    }
+
+    var claudeInstallURL: URL? {
+        guard url.scheme == "https", let host = url.host?.lowercased(),
+              !["localhost", "127.0.0.1", "[::1]"].contains(host), !host.hasSuffix(".local"),
+              let endpoint = mcpURL.absoluteString.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+        else { return nil }
+        return URL(string: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Setline&connectorUrl=" + endpoint)
+    }
+
     static func origin(_ text: String) -> URL? {
         guard var parts = URLComponents(string: text.trimmed),
               let host = parts.host, !host.isEmpty,

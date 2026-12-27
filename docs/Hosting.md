@@ -85,6 +85,12 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://fitness.example.com/mcp
 3. Use `https://fitness.example.com` and the server’s **APP_KEY**. Tap **Connect and sync**.
 4. Check the latest weigh-in and a known routine. If the database ID differs, Setline pauses sync to avoid mixing journals. Restore the correct database on the host.
 
+## Link Codex
+
+1. After email signup, choose **Add to Codex** below **Continue** or in **Settings → Account**. If you haven’t connected to a server, pair your iPhone first.
+2. Copy the command and run it in Terminal on the Mac where you use Codex. For a hosted journal it looks like `codex mcp add setline --url 'https://fitness.example.com/mcp'`. Alternatively, use [Codex MCP settings](https://developers.openai.com/codex/mcp/) to add the URL with Streamable HTTP.
+3. Approve access on your own Setline page with **OWNER_KEY**. Codex returns to a temporary address on your Mac. Restart Codex and type `/mcp` to check the connection.
+
 ## Link ChatGPT
 
 Use [OpenAI’s custom MCP guide](https://developers.openai.com/api/docs/guides/custom-mcp-server) for current account availability and labels.
@@ -98,7 +104,7 @@ Use [OpenAI’s custom MCP guide](https://developers.openai.com/api/docs/guides/
 
 See [Claude’s custom connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) for plan and workspace controls.
 
-1. Under **Connectors**, add a custom web connector using `https://fitness.example.com/mcp` on the default HTTPS port.
+1. Choose **Add to Claude** after signup or in **Settings → Account**. The [Claude install link](https://claude.com/docs/connectors/building/directory-vs-custom#share-an-install-link) prefills your server’s MCP address. If the form does not open, use **Share MCP address** in Setline Settings and paste it into Claude’s **Add custom connector** form on the web.
 2. Choose **OAuth** and automatic registration (DCR). Connect to your server. Confirm the callback host is `claude.ai` before entering **OWNER_KEY** on your own HTTPS page.
 3. Enable the connector for the conversation. Request a list of saved routines. Ask Claude to schedule one for tomorrow and confirm it in **Calendar** on the phone.
 
@@ -109,7 +115,7 @@ Setline supports local stdio and remote Streamable HTTP. Both accept the [2026-0
 - For a trusted desktop client with stdio, use the configuration printed by `npm run setup` while your journal is on the Mac. If it has moved to the host, you can run the hosted process over SSH with `ssh -T ubuntu@fitness.example.com 'cd ~/setline && sudo -n docker compose exec -T setline node src/index.js --stdio'` if you already have noninteractive access to that command. Do not give a chat assistant your SSH keys.
 - For another remote client that supports OAuth dynamic registration and PKCE, get its exact HTTPS callback URL from its own documentation. Add `EXTRA_MCP_REDIRECT_URI=https://client.example.com/oauth/callback` to the server’s private `.env` with that URL and run `sudo docker compose up -d --force-recreate setline`. Use the same `/mcp` address as above. Carefully check the callback host when approving it. Remove the setting and recreate the container to stop accepting that callback.
 
-By default hosted registration permits only ChatGPT and Claude callbacks. A local development server also permits HTTP callbacks on loopback. Allowing a callback still requires owner approval.
+Hosted registration accepts the listed ChatGPT and Claude callbacks and the Codex desktop loopback format on `127.0.0.1` with a temporary port and `/callback` or `/callback/{id}`. A local development server also accepts other loopback paths. Each assistant requires owner approval.
 
 ## Keep the journal private
 
