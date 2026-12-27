@@ -1,6 +1,9 @@
 import Foundation
 import Observation
 import UserNotifications
+#if os(iOS)
+import CoreMotion
+#endif
 
 @MainActor @Observable
 final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
@@ -12,6 +15,18 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
     private(set) var failed = false
     private(set) var requesting = false
     private(set) var upcoming: [Reminder] = []
+
+    #if os(iOS)
+    private let motion = CMMotionActivityManager()
+    private var morningEstimate: (day: Date, minute: Int?)?
+    private(set) var motionUnavailable = false
+    var useMorningMovement = UserDefaults.standard.bool(forKey: "useMorningMovement") {
+        didSet {
+            UserDefaults.standard.set(useMorningMovement, forKey: "useMorningMovement")
+            refresh()
+        }
+    }
+    #endif
 
     var enabled = Set((UserDefaults.standard.stringArray(forKey: "reminders") ?? []).compactMap(ReminderKind.init)) {
         didSet {
@@ -53,19 +68,57 @@ final class AppNotifications: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    #if os(iOS)
+    private func wakeMinute() async -> Int? {
+        let status = CMMotionActivityManager.authorizationStatus()
+        motionUnavailable = !CMMotionActivityManager.isActivityAvailable() || status == .denied || status == .restricted
+        guard !motionUnavailable else {
+            morningEstimate = nil
+            return nil
+        }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        if let morningEstimate, morningEstimate.day == today { return morningEstimate.minute }
+        let start = calendar.date(byAdding: .day, value: -6, to: today)!
+        let minute: Int? = await withCheckedContinuation { continuation in
+            motion.queryActivityStarting(from: start, to: today, to: .main) { activities, _ in
+                let movement = (activities ?? []).compactMap { activity in
+                    activity.confidence != .low && (activity.walking || activity.running) ? activity.startDate : nil
+                }
+                continuation.resume(returning: Reminder.usualWakeMinute(movement: movement, today: today, calendar: calendar))
+            }
+        }
+        motionUnavailable = CMMotionActivityManager.authorizationStatus() != .authorized
+        guard !motionUnavailable else { return nil }
+        morningEstimate = (today, minute)
+        return minute
+    }
+    #endif
+
     private func reconcile() async {
         let status = await center.notificationSettings().authorizationStatus
         blocked = status == .denied
         let allowed = status == .authorized || status == .provisional || status == .ephemeral
+        var wake: Int?
+        #if os(iOS)
+        if allowed && enabled.contains(.face) && useMorningMovement && !store.loadFailed {
+            wake = await wakeMinute()
+        } else {
+            morningEstimate = nil
+        }
+        #endif
         let pending = await center.pendingNotificationRequests().filter { $0.identifier.hasPrefix(Reminder.prefix) }
         let delivered = Set(await center.deliveredNotifications().map { $0.request.identifier })
         guard !needsUpdate else { return }
         failed = false
+        let now = Date()
+        let pendingIDs = Set(pending.map(\.identifier))
         upcoming = allowed && !store.loadFailed
             ? Reminder.schedule(entries: store.entries, enabled: enabled,
-                                activeStart: store.active?.start, now: Date()).filter { !delivered.contains($0.id) } : []
+                                activeStart: store.active?.start, now: now, wakeMinute: wake)
+                .filter { $0.shouldQueue(now: now, pending: pendingIDs, delivered: delivered) } : []
         let ids = Set(upcoming.map(\.id))
-        let stale = pending.map(\.identifier).filter { !ids.contains($0) }
+        let stale = Array(pendingIDs.subtracting(ids))
         if !stale.isEmpty { center.removePendingNotificationRequests(withIdentifiers: stale) }
 
         for item in upcoming {

@@ -35,6 +35,44 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(result, schedule([], [.face, .breakfast, .lunch, .dinner]))
     }
 
+    func testWakeEstimateCountsFirstActivityPerCompleteMorningInLocalTime() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let today = date(10, 0)
+        let activity = [date(8, 10), date(8, 9, 10), date(7, 9), date(7, 2), date(5, 14),
+                        date(3, 7), date(10, 8)]
+        XCTAssertNil(Reminder.usualWakeMinute(movement: activity, today: today, calendar: calendar))
+        let estimate = Reminder.usualWakeMinute(movement: activity + [date(4, 11, 45)],
+                                                today: today, calendar: calendar)
+        XCTAssertEqual(estimate, 9 * 60 + 10)
+    }
+
+    func testWakeEstimateOnlyDelaysFaceAndStillRespectsCompletionAndSpacing() {
+        func reminders(_ wake: Int?, entries: [Entry] = []) -> [Reminder] {
+            Reminder.schedule(entries: entries, enabled: [.face, .breakfast], activeStart: nil,
+                              now: date(7, 6), zone: zone, wakeMinute: wake)
+        }
+        XCTAssertEqual(reminders(nil).first?.date, date(7, 7, 30))
+        XCTAssertEqual(reminders(6 * 60).first?.date, date(7, 7, 30))
+        let later = reminders(9 * 60)
+        XCTAssertEqual(later.prefix(2).map(\.kind), [.breakfast, .face])
+        XCTAssertEqual(later.prefix(2).map(\.date), [date(7, 8, 30), date(7, 9)])
+        XCTAssertEqual(reminders(8 * 60 + 30).prefix(2).map(\.date), [date(7, 8, 30), date(7, 8, 50)])
+        let done = reminders(9 * 60, entries: [Entry(.face, at: date(7, 5))])
+        XCTAssertEqual(done.first(where: { $0.kind == .face })?.date, date(8, 9))
+    }
+
+    func testChangingTheEstimateDoesNotRepeatAnAlreadyOpenedAlert() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let reminder = try XCTUnwrap(Reminder.schedule(entries: [], enabled: [.face], activeStart: nil,
+                                                      now: date(7, 6), zone: zone, wakeMinute: 540).first)
+        XCTAssertTrue(reminder.shouldQueue(now: date(7, 7), pending: [], delivered: [], calendar: calendar))
+        XCTAssertFalse(reminder.shouldQueue(now: date(7, 8), pending: [], delivered: [], calendar: calendar))
+        XCTAssertTrue(reminder.shouldQueue(now: date(7, 8), pending: [reminder.id], delivered: [], calendar: calendar))
+        XCTAssertFalse(reminder.shouldQueue(now: date(7, 8), pending: [], delivered: [reminder.id], calendar: calendar))
+    }
+
     func testMealsLearnSeparateDailyMediansAndIgnoreFutureAndOldLogs() {
         var entries = [meal(4, 13, 20), meal(4, 14), meal(4, 14, 30), meal(5, 13, 10), meal(5, 9)]
         XCTAssertEqual(schedule(entries, [.lunch]).first?.date, date(7, 12, 30))

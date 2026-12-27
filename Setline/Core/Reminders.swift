@@ -2,6 +2,7 @@ import Foundation
 
 enum ReminderKind: String, CaseIterable {
     case workout, face, breakfast, lunch, dinner
+    static let faceStart = 7 * 60 + 30
 
     var label: String {
         switch self {
@@ -38,11 +39,11 @@ enum ReminderKind: String, CaseIterable {
         }
     }
 
-    func minute(history: [Int]) -> Int {
+    func minute(history: [Int], wakeMinute: Int?) -> Int {
         let usual = usualMinute(history)
         switch self {
         case .workout: return (usual ?? 18 * 60) - 30
-        case .face: return 7 * 60 + 30
+        case .face: return max(Self.faceStart, wakeMinute ?? 0)
         case .breakfast: return usual ?? 8 * 60 + 30
         case .lunch: return usual ?? 12 * 60 + 30
         case .dinner: return usual ?? 19 * 60
@@ -56,8 +57,32 @@ struct Reminder: Equatable, Identifiable {
     let date: Date
     let id: String
 
+    func shouldQueue(now: Date, pending: Set<String>, delivered: Set<String>, calendar: Calendar = .current) -> Bool {
+        guard !delivered.contains(id) else { return false }
+        // A tapped alert can disappear from Notification Center. Don't recreate it at a later learned time.
+        if kind == .face && calendar.isDate(date, inSameDayAs: now) && !pending.contains(id) {
+            return calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now) < ReminderKind.faceStart
+        }
+        return true
+    }
+
+    static func usualWakeMinute(movement: [Date], today: Date, calendar: Calendar) -> Int? {
+        // Use only complete mornings so opening the app won't change today's estimate.
+        let start = calendar.date(byAdding: .day, value: -6, to: today)!
+        var first: [Date: Int] = [:]
+        for date in movement where date >= start && date < today {
+            let hour = calendar.component(.hour, from: date)
+            guard (4..<12).contains(hour) else { continue }
+            let minute = hour * 60 + calendar.component(.minute, from: date)
+            let day = calendar.startOfDay(for: date)
+            first[day] = min(first[day] ?? minute, minute)
+        }
+        return usualMinute(Array(first.values))
+    }
+
     static func schedule(entries: [Entry], enabled: Set<ReminderKind>,
-                         activeStart: Date?, now: Date, zone: TimeZone = .current) -> [Reminder] {
+                         activeStart: Date?, now: Date, zone: TimeZone = .current,
+                         wakeMinute: Int? = nil) -> [Reminder] {
         guard !enabled.isEmpty else { return [] }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
@@ -96,7 +121,7 @@ struct Reminder: Equatable, Identifiable {
         }
 
         let times = ReminderKind.allCases.filter(enabled.contains).map { kind in
-            (kind, kind.minute(history: Array((history[kind] ?? [:]).values)))
+            (kind, kind.minute(history: Array((history[kind] ?? [:]).values), wakeMinute: wakeMinute))
         }
         var result: [Reminder] = []
         // Leave room for rest timers. Refill the nearest 60 one-shot requests on each refresh.

@@ -59,6 +59,7 @@ private struct NotificationSection: View {
     @AppStorage("restAlerts") private var restAlerts = false
 
     var body: some View {
+        @Bindable var notifications = notifications
         Section {
             if notifications.blocked {
                 Text("Notifications are off in iPhone Settings.").foregroundStyle(.orange)
@@ -82,6 +83,19 @@ private struct NotificationSection: View {
                         }
                     }
                 }
+                #if os(iOS)
+                if kind == .face && notifications.enabled.contains(.face) {
+                    Toggle(isOn: $notifications.useMorningMovement) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Use morning movement")
+                            Text(notifications.useMorningMovement && notifications.motionUnavailable
+                                 ? "Motion access unavailable. The reminder stays at 7:30 AM."
+                                 : "Move the 7:30 AM reminder later if your first walk or run with your iPhone is usually later. Uses at least three recent mornings.")
+                                .font(.caption).foregroundStyle(Color.muted)
+                        }
+                    }
+                }
+                #endif
             }
         } header: { Text("Notifications") } footer: {
             Text("On planned days, get a reminder about 30 minutes before your usual workout. Setline learns workout and meal times from three or more days of recent logs. Log a meal early to skip its reminder.")
