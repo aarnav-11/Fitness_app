@@ -2,12 +2,19 @@ import SwiftUI
 
 @main
 struct SetlineApp: App {
-    @State private var store = AppStore()
+    private let store: AppStore
+    private let notifications: AppNotifications
+
+    init() {
+        store = AppStore()
+        notifications = AppNotifications(store: store)
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(notifications)
                 .preferredColorScheme(.dark)
                 .tint(.lime)
         }
@@ -16,6 +23,8 @@ struct SetlineApp: App {
 
 struct RootView: View {
     @Environment(AppStore.self) private var store
+    @Environment(AppNotifications.self) private var notifications
+    @Environment(\.timeZone) private var timeZone
     @Environment(\.scenePhase) private var phase
     @AppStorage("didSetUp") private var didSetUp = false
     @State private var skippedAccount = false
@@ -73,12 +82,18 @@ struct RootView: View {
         } message: { Text(store.message ?? "") }
         .task(id: phase) {
             guard phase == .active else { return }
+            notifications.refresh()
+            if restAlerts { RestAlerts.update(deadline: store.active?.restUntil) }
             while !Task.isCancelled {
                 store.refreshDay()
                 if didSetUp && store.connection != nil && store.panel == nil { await store.sync() }
                 do { try await Task.sleep(for: .seconds(30)) } catch { return }
             }
         }
+        .onChange(of: store.entries) { notifications.refresh() }
+        .onChange(of: store.active?.start) { notifications.refresh() }
+        .onChange(of: store.today) { notifications.refresh() }
+        .onChange(of: timeZone) { notifications.refresh() }
         .onChange(of: store.active?.restUntil) { _, deadline in
             if restAlerts { RestAlerts.update(deadline: deadline) }
         }

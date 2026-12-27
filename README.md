@@ -74,6 +74,16 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 
 [Preview a scheduled chest workout, the live set tracker with its rest timer, and Progress](docs/Training.png). These layouts use sample data in a macOS SwiftUI host. The iPhone supplies its own navigation controls and keyboard.
 
+### Reminders on iPhone
+
+Open **Workouts → sliders → Notifications** and turn on just the alerts you want. Tap a reminder to open Workouts, Face or today’s Nutrition log. Rest alerts work independently.
+
+- Scheduled workouts get one reminder on the planned day, about 30 minutes before your usual start. The initial reminder is at 5:30 pm. Starting or completing a plan updates the queue.
+- The facial routine reminder starts at 7:30 am. On **Face**, tap **Mark facial routine done** to skip it today.
+- Breakfast, lunch and dinner start at 8:30 am, 12:30 pm and 7 pm. Setline groups logs by local time, from 5 am to 11 am, 11 am to 4 pm and 4 pm to 11 pm. Logging in a window cancels its reminder for the day.
+
+After three days of logs, Setline uses the median first log time for each meal or workout over the past four weeks. Daily reminders stay between 7 am and 9 pm, at least 20 minutes apart. The phone queues up to 60 reminders over the next 60 days and refreshes them when you open the app or change the journal. Assistant edits take effect after sync. Timing and preferences stay on this device.
+
 ### Read the rings
 
 [Open Nutrition](http://localhost:4173/?nutrition). Each meal updates the daily calories and three rings. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each ring closes at its target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.

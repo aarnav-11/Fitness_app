@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     targets: [
         .target(name: "Setline", path: "Setline",
-                exclude: ["Assets.xcassets", "Views", "Info.plist", "SetlineApp.swift", "RestAlerts.swift"]),
+                exclude: ["Assets.xcassets", "Views", "Info.plist", "SetlineApp.swift", "Notifications.swift"]),
         .testTarget(name: "SetlineTests", dependencies: ["Setline"], path: "Tests")
     ]
 )

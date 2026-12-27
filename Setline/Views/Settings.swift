@@ -3,11 +3,9 @@ import SwiftUI
 struct SettingsScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("restAlerts") private var restAlerts = false
     @State private var setup = false
     @State private var account = false
     @State private var editGoals = false
-    @State private var alertsUnavailable = false
 
     var body: some View {
         @Bindable var store = store
@@ -34,27 +32,15 @@ struct SettingsScreen: View {
                         Text("Kilograms").tag(MassUnit.kg)
                         Text("Pounds").tag(MassUnit.lb)
                     }
-                    Toggle("Rest alerts", isOn: $restAlerts)
-                        .onChange(of: restAlerts) { _, enabled in
-                            guard enabled else { return }
-                            Task {
-                                if !(await RestAlerts.request()) {
-                                    restAlerts = false
-                                    alertsUnavailable = true
-                                }
-                            }
-                        }
                     Button("Edit goals") { editGoals = true }
                     Button("Walk through setup") { setup = true }
                 }
+                NotificationSection()
                 ConnectionSection()
             }
             .formBackground()
             .pageTitle("Settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .alert("Rest alerts are off", isPresented: $alertsUnavailable) {
-                Button("OK") {}
-            } message: { Text("Allow notifications for Setline in iPhone Settings to get a reminder when your rest ends.") }
             .sheet(isPresented: $account) {
                 AccountScreen(fromSettings: true) { account = false }
             }
@@ -65,6 +51,53 @@ struct SettingsScreen: View {
                 SetupScreen(unit: store.unit, goals: store.journal.goals) { setup = false }
             }
         }
+    }
+}
+
+private struct NotificationSection: View {
+    @Environment(AppNotifications.self) private var notifications
+    @AppStorage("restAlerts") private var restAlerts = false
+
+    var body: some View {
+        Section {
+            if notifications.blocked {
+                Text("Notifications are off in iPhone Settings.").foregroundStyle(.orange)
+                #if os(iOS)
+                Link("Open notification settings", destination: URL(string: UIApplication.openNotificationSettingsURLString)!)
+                #endif
+            } else if notifications.failed {
+                Button("Couldn’t schedule notifications. Try again") { notifications.refresh() }
+            }
+            Toggle("Rest alerts", isOn: permitted($restAlerts))
+            ForEach(ReminderKind.allCases, id: \.self) { kind in
+                Toggle(isOn: permitted(Binding(get: { notifications.enabled.contains(kind) }, set: { on in
+                    if on { notifications.enabled.insert(kind) }
+                    else { notifications.enabled.remove(kind) }
+                }))) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(kind.label)
+                        if let next = notifications.upcoming.first(where: { $0.kind == kind && $0.date > Date() }) {
+                            Text("Next \(next.date.formatted(.dateTime.month().day().hour().minute()))")
+                                .font(.caption).foregroundStyle(Color.muted)
+                        }
+                    }
+                }
+            }
+        } header: { Text("Notifications") } footer: {
+            Text("On planned days, get a reminder about 30 minutes before your usual workout. Setline learns workout and meal times from three or more days of recent logs. Log a meal early to skip its reminder.")
+        }
+        .disabled(notifications.requesting)
+    }
+
+    private func permitted(_ value: Binding<Bool>) -> Binding<Bool> {
+        Binding(get: { value.wrappedValue }, set: { on in
+            if !on { value.wrappedValue = false }
+            else {
+                Task {
+                    if await notifications.request() { value.wrappedValue = true }
+                }
+            }
+        })
     }
 }
 

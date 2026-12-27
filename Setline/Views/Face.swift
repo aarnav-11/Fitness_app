@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct FaceScreen: View {
+    @Environment(AppStore.self) private var store
+    @Environment(AppNotifications.self) private var notifications
     @State private var area = "All"
     @State private var query = ""
     @State private var selected: FaceLibrary.Move?
@@ -16,6 +18,18 @@ struct FaceScreen: View {
                             .accessibilityLabel("Before you start")
                     }
                     featured(library)
+                    if notifications.enabled.contains(.face) {
+                        let day = store.today.dayKey()
+                        let done = notifications.faceDone == day
+                        Button {
+                            notifications.faceDone = done ? "" : day
+                        } label: {
+                            Label(done ? "Done today" : "Mark facial routine done",
+                                  systemImage: done ? "checkmark.circle.fill" : "circle")
+                                .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime)
+                                .frame(minHeight: 44)
+                        }.accessibilityHint(done ? "Undo today’s completion" : "Skip today’s reminder")
+                    }
                     Hint(text: "Use a light touch. Avoid your eyes and stop if it hurts.")
                     HStack {
                         SectionTitle(title: "Exercises")
