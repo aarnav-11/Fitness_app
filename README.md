@@ -83,6 +83,14 @@ YouTube requires an internet connection. **Animated steps** works offline and ke
 
 The five starter routines emphasize controlled repetitions and supported exercises. The machine-based choices make it easier to concentrate on the target movement. Adjust the setup to fit you and leave about two or three good repetitions in reserve. The [ACSM guidance on resistance training](https://acsm.org/resistance-training-guidelines-update-2026/) covers effort and equipment choices. See [Mayo Clinic’s guidance on form and pain](https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842) for tips on adjusting the load.
 
+### Facial exercises
+
+Open **Face** or [try the laptop preview](http://localhost:4173/?face). Start with **Morning puffiness**, a 1 minute 50 second massage, or browse 76 exercises across eight categories. [Filter by area or search](docs/Face.png) for **fascia**, **bloating** or **hands-free**.
+
+Every demonstration opens at the relevant point in one of [Danielle Collins’s original videos](https://www.youtube.com/@FaceYogaExpert). Videos need internet access. The diagrams and written instructions work offline on iPhone. Opening a demo leaves your workout and journal unchanged.
+
+[Gentle massage](https://health.clevelandclinic.org/can-doing-facial-exercises-help-you-look-younger-face-yoga) may briefly ease mild puffiness. [Fascia](https://my.clevelandclinic.org/health/body/23251-fascia) is normal connective tissue that supports your face. Tap the info button for precautions and [when to seek care for swelling](https://medlineplus.gov/ency/article/003105.htm).
+
 ### Creator workouts
 
 Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 40 sessions from 10 channels, sorted by upload date. Filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).

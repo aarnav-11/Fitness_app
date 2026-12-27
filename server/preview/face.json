@@ -1,0 +1,469 @@
+{
+  "instructor": "Danielle Collins",
+  "safety": "Gentle massage may ease mild puffiness briefly. Fascia is normal connective tissue that supports your face.\n\nStart with clean hands. Use a light touch, avoid the eyes and throat, and stop if it hurts. Skip irritated skin. Check with your clinician after a recent procedure.\n\nSeek medical care for sudden, painful or persistent swelling. Call emergency services if breathing is difficult.",
+  "outline": "M 60 6 C 37 6 24 20 24 43 L 26 62 Q 28 79 47 92 Q 60 102 73 92 Q 92 79 94 62 L 96 43 C 96 20 83 6 60 6 Z M 24 48 Q 15 44 19 56 Q 21 67 27 67 M 96 48 Q 105 44 101 56 Q 99 67 93 67 M 39 86 Q 42 103 34 107 L 12 115 M 81 86 Q 78 103 86 107 L 108 115 M 33 42 Q 41 37 51 42 M 69 42 Q 79 37 87 42 M 34 49 Q 42 56 50 50 M 70 50 Q 78 56 86 49 M 59 51 L 56 63 Q 59 66 64 64 M 50 77 Q 60 81 70 77 M 56 82 Q 60 84 64 82",
+  "featured": {
+    "area": "Puffiness", "name": "Morning puffiness", "keywords": "puffy bloating debloat",
+    "cue": "Pulse lightly on your cheekbones. Sweep outward below your eyes, pause at the collarbones, then trace the bony rims around your eyes. Keep pressure off your eyes and eyelids.",
+    "highlight": "M 49 63 Q 37 67 21 56 L 12 48 M 12 57 L 12 48 L 21 48 M 71 63 Q 83 67 99 56 L 108 48 M 108 57 L 108 48 L 99 48 M 46 70 Q 36 72 24 65 M 74 70 Q 84 72 96 65",
+    "youtube": {"id": "T3iE6SzW7wY", "start": 7, "end": 117}
+  },
+  "exercises": [
+    {
+      "area": "Puffiness", "name": "Cheekbone pulses", "keywords": "puffy bloating debloat lymphatic massage",
+      "cue": "Rest three fingertips on each cheekbone, well below the eyes. Touch and release gently without dragging the skin.",
+      "highlight": "M 32 59 L 33 59 M 41 62 L 42 62 M 50 62 L 51 62 M 87 59 L 88 59 M 78 62 L 79 62 M 69 62 L 70 62",
+      "youtube": {"id": "Yro8CQ4_B3I", "start": 510, "end": 550}
+    },
+    {
+      "area": "Puffiness", "name": "Under-eye sweep", "keywords": "puffy bloating debloat",
+      "cue": "Start beside the nose. Skim outward along the cheekbones, staying below the lower lids.",
+      "highlight": "M 50 58 Q 40 62 30 55 M 70 58 Q 80 62 90 55",
+      "youtube": {"id": "BVm5_DYFbqo", "start": 67, "end": 117}
+    },
+    {
+      "area": "Puffiness", "name": "Nose massage", "keywords": "puffy bloating debloat",
+      "cue": "Gently trace the sides of your nose with your index fingers. Leave your nostrils clear and stay away from the eyes.",
+      "highlight": "M 52 54 L 49 65 M 68 54 L 71 65",
+      "youtube": {"id": "IvDHkGAHCGg", "start": 74, "end": 114}
+    },
+    {
+      "area": "Puffiness", "name": "Eye contour circles", "keywords": "puffy bloating debloat",
+      "cue": "Trace the bony rim around each eye with a ring finger. Keep off the eyelids and eyes.",
+      "highlight": "M 29 49 C 29 36 55 36 55 49 C 55 62 29 62 29 49 Z M 65 49 C 65 36 91 36 91 49 C 91 62 65 62 65 49 Z",
+      "youtube": {"id": "lsheq-87Cs4", "start": 94, "end": 133}
+    },
+    {
+      "area": "Puffiness", "name": "Around the ears", "keywords": "puffy bloating debloat lymphatic massage",
+      "cue": "Place fingers just in front of and behind each ear. Make small, soft movements without pulling on the ears.",
+      "highlight": "M 28 64 C 26 36 10 39 14 61 M 92 64 C 94 36 110 39 106 61",
+      "youtube": {"id": "Yro8CQ4_B3I", "start": 218, "end": 260}
+    },
+    {
+      "area": "Puffiness", "name": "Side neck sweep", "keywords": "puffy bloating debloat lymphatic massage",
+      "cue": "Glide from just below your ears down the sides of your neck to the collarbones. Use a featherlight touch and avoid the throat.",
+      "highlight": "M 31 77 Q 38 95 30 104 M 89 77 Q 82 95 90 104",
+      "youtube": {"id": "Yro8CQ4_B3I", "start": 145, "end": 189}
+    },
+    {
+      "area": "Puffiness", "name": "Collarbone pulses", "keywords": "puffy bloating debloat lymphatic massage",
+      "cue": "Set your fingertips along the collarbones. Lightly pulse and release as you let your shoulders drop.",
+      "highlight": "M 29 111 L 30 111 M 39 113 L 40 113 M 49 115 L 50 115 M 90 111 L 91 111 M 80 113 L 81 113 M 70 115 L 71 115",
+      "youtube": {"id": "Yro8CQ4_B3I", "start": 58, "end": 98}
+    },
+    {
+      "area": "Puffiness", "name": "Face-to-collarbone glide", "keywords": "puffy bloating debloat lymphatic massage",
+      "cue": "Sweep from beside the nose out toward your ears, then down the sides of your neck. Finish with a soft touch at the collarbones.",
+      "highlight": "M 50 65 L 26 58 Q 40 96 34 106 M 70 65 L 94 58 Q 80 96 86 106",
+      "youtube": {"id": "TaoBldL-fWo", "start": 326, "end": 364}
+    },
+    {
+      "area": "Puffiness", "name": "Supported eye scan", "keywords": "puffy bloating debloat",
+      "cue": "Rest both hands lightly on your forehead. Look left and right, then up and down. Keep your head still and blink whenever you need to.",
+      "highlight": "M 34 49 L 50 49 M 42 42 L 42 56 M 70 49 L 86 49 M 78 42 L 78 56",
+      "youtube": {"id": "osPNolp0p98", "start": 68, "end": 89}
+    },
+    {
+      "area": "Cheeks", "name": "Slow cheek massage", "keywords": "fascia massage",
+      "cue": "Rest one hand beside your mouth. Slowly glide the other across your cheek toward the ear. Switch sides without tugging.",
+      "highlight": "M 45 71 Q 32 69 22 60 M 75 71 Q 88 69 98 60",
+      "youtube": {"id": "FkApuPmsy0k", "start": 118, "end": 175}
+    },
+    {
+      "area": "Cheeks", "name": "Supported cheek lift", "keywords": "fascia massage",
+      "cue": "Cup both cheeks with flat hands. Gently guide the cheeks upward, pause and soften your face.",
+      "highlight": "M 43 81 Q 32 72 32 60 M 77 81 Q 88 72 88 60",
+      "youtube": {"id": "FkApuPmsy0k", "start": 183, "end": 223}
+    },
+    {
+      "area": "Cheeks", "name": "Cheek-to-cheek air shift", "keywords": "hands free",
+      "cue": "Close your lips and move a little air from one cheek to the other. Keep breathing through your nose.",
+      "highlight": "M 32 67 C 32 58 44 58 44 67 C 44 76 32 76 32 67 Z M 76 67 C 76 58 88 58 88 67 C 88 76 76 76 76 67 Z",
+      "youtube": {"id": "qn59UjuhBV8", "start": 335, "end": 381}
+    },
+    {
+      "area": "Cheeks", "name": "Smile with fingertip support",
+      "cue": "Gently tuck your lips over your teeth. Support the corners of your mouth with your fingers as you smile, then relax.",
+      "highlight": "M 46 73 Q 60 86 74 73",
+      "youtube": {"id": "ZrOmeQ2IxP8", "start": 62, "end": 102}
+    },
+    {
+      "area": "Cheeks", "name": "Cheek puff and tap",
+      "cue": "Fill one cheek with a little air and tap it lightly with your fingertips. Switch sides without holding your breath.",
+      "highlight": "M 30 67 C 30 56 46 56 46 67 C 46 78 30 78 30 67 Z M 75 68 L 76 68 M 83 64 L 84 64",
+      "youtube": {"id": "IZ74yOJ2oow", "start": 225, "end": 261}
+    },
+    {
+      "area": "Cheeks", "name": "Inner cheek sweep", "keywords": "hands free",
+      "cue": "Run your tongue up the inside of one cheek, then repeat on the other side. Keep your jaw loose.",
+      "highlight": "M 40 78 Q 35 67 42 60 M 80 78 Q 85 67 78 60",
+      "youtube": {"id": "qn59UjuhBV8", "start": 53, "end": 118}
+    },
+    {
+      "area": "Cheeks", "name": "Palm sweeps",
+      "cue": "Lay your palms beside the nose. Sweep across both cheeks toward your ears, then lift your hands to reset.",
+      "highlight": "M 50 66 Q 37 72 25 58 M 70 66 Q 83 72 95 58",
+      "youtube": {"id": "8QtL6sawcQk", "start": 16, "end": 56}
+    },
+    {
+      "area": "Cheeks", "name": "Smile line strokes",
+      "cue": "Glide two fingertips up each smile line, from the corners of your mouth toward your nose. Lift your fingers to reset.",
+      "highlight": "M 45 79 Q 45 70 51 67 M 75 79 Q 75 70 69 67",
+      "youtube": {"id": "tRo2rAgm_yM", "start": 126, "end": 190}
+    },
+    {
+      "area": "Cheeks", "name": "Cheek balloon",
+      "cue": "Puff both cheeks with a little air. Rest your fingertips around your lips and breathe through your nose, then let the air out.",
+      "highlight": "M 30 69 C 30 58 46 58 46 69 C 46 80 30 80 30 69 Z M 74 69 C 74 58 90 58 90 69 C 90 80 74 80 74 69 Z",
+      "youtube": {"id": "j3mGKfPGmPc", "start": 148, "end": 184}
+    },
+    {
+      "area": "Cheeks", "name": "Soft knuckle massage", "keywords": "fascia massage",
+      "cue": "Make loose fists. Rest the flats of your fingers against the cheeks and gently rock outward, without digging in.",
+      "highlight": "M 46 68 L 40 63 L 34 68 L 28 63 M 74 68 L 80 63 L 86 68 L 92 63",
+      "youtube": {"id": "ZdkDR4NC14M", "start": 37, "end": 55}
+    },
+    {
+      "area": "Cheeks", "name": "Two-hand cheek stretch", "keywords": "fascia massage",
+      "cue": "Rest two fingers of each hand on one lower cheek. Ease your fingertips slightly apart, release and repeat on the other side.",
+      "highlight": "M 45 69 L 33 61 M 43 75 L 34 80 M 75 69 L 87 61 M 77 75 L 86 80",
+      "youtube": {"id": "ZdkDR4NC14M", "start": 56, "end": 75}
+    },
+    {
+      "area": "Jaw", "name": "Jaw muscle circles",
+      "cue": "Let your teeth separate. Circle your fingertips over the broad cheek muscles just in front of the ears.",
+      "highlight": "M 26 70 C 26 63 36 63 36 70 C 36 77 26 77 26 70 Z M 84 70 C 84 63 94 63 94 70 C 94 77 84 77 84 70 Z",
+      "youtube": {"id": "3GN8G6K7rDI", "start": 315, "end": 361}
+    },
+    {
+      "area": "Jaw", "name": "Open-mouth exhale", "keywords": "hands free",
+      "cue": "Breathe in through your nose. As you exhale, let the jaw drop only as far as feels comfortable.",
+      "highlight": "M 53 79 C 53 68 67 68 67 79 C 67 90 53 90 53 79 Z",
+      "youtube": {"id": "xyZrIK8TE0A", "start": 156, "end": 192}
+    },
+    {
+      "area": "Jaw", "name": "Jawline glide",
+      "cue": "Form a V with two fingers and slide them gently along the edge of the jaw from chin to ear. Repeat on both sides.",
+      "highlight": "M 53 95 Q 32 84 26 68 M 67 95 Q 88 84 94 68",
+      "youtube": {"id": "qRh-ApQAjj0", "start": 205, "end": 249}
+    },
+    {
+      "area": "Jaw", "name": "Chin massage",
+      "cue": "Rest your fingertips on either side of your chin. Make tiny massage movements, letting your lower lip relax.",
+      "highlight": "M 48 86 Q 60 94 72 86",
+      "youtube": {"id": "3GN8G6K7rDI", "start": 90, "end": 139}
+    },
+    {
+      "area": "Jaw", "name": "Chin taps",
+      "cue": "Tap lightly with two fingertips just below your lower lip. Keep your jaw loose and your teeth apart.",
+      "highlight": "M 51 87 L 52 87 M 60 88 L 61 88 M 69 87 L 70 87",
+      "youtube": {"id": "j7ZH8IX1v7U", "start": 22, "end": 62}
+    },
+    {
+      "area": "Jaw", "name": "Open jaw glide",
+      "cue": "Form a relaxed O with your lips. Glide your hands upward over the sides of your jaw toward your cheeks.",
+      "highlight": "M 40 86 Q 31 74 33 62 M 80 86 Q 89 74 87 62",
+      "youtube": {"id": "Ql6Pt1npSbA", "start": 48, "end": 89}
+    },
+    {
+      "area": "Jaw", "name": "Jaw wiggle",
+      "cue": "Keep your mouth softly open. Make small, loose fingertip movements on both sides of your jaw.",
+      "highlight": "M 29 66 L 35 70 L 30 74 L 36 78 M 91 66 L 85 70 L 90 74 L 84 78",
+      "youtube": {"id": "Ql6Pt1npSbA", "start": 94, "end": 115}
+    },
+    {
+      "area": "Jaw", "name": "Under-chin taps",
+      "cue": "Lightly tap the firm underside of your chin with the backs of your fingers. Stay away from the throat.",
+      "highlight": "M 45 96 L 46 96 M 54 100 L 55 100 M 74 96 L 75 96 M 65 100 L 66 100",
+      "youtube": {"id": "8QtL6sawcQk", "start": 119, "end": 142}
+    },
+    {
+      "area": "Jaw", "name": "Tongue-out breath", "keywords": "hands free",
+      "cue": "Take an easy breath in, then exhale with your tongue gently extended. Release without forcing the jaw open.",
+      "highlight": "M 54 78 L 54 86 Q 60 95 66 86 L 66 78",
+      "youtube": {"id": "xyZrIK8TE0A", "start": 299, "end": 324}
+    },
+    {
+      "area": "Jaw", "name": "Ear-to-jaw massage",
+      "cue": "Place an index finger just in front of each earlobe where it meets the jaw. Gently massage without pressing into the joint.",
+      "highlight": "M 24 68 L 25 68 M 30 63 L 31 63 M 95 68 L 96 68 M 89 63 L 90 63",
+      "youtube": {"id": "iOOnisFj3V0", "start": 195, "end": 214}
+    },
+    {
+      "area": "Jaw", "name": "Slow jaw opening", "keywords": "hands free",
+      "cue": "Relax your lips. Slowly open and close your jaw within a comfortable range. Keep the movement small and steady.",
+      "highlight": "M 38 85 Q 60 110 82 85 M 60 75 L 60 85",
+      "youtube": {"id": "1FjeMsJQiyI", "start": 57, "end": 100}
+    },
+    {
+      "area": "Jaw", "name": "Tongue pulses", "keywords": "hands free",
+      "cue": "Turn your head slightly to one side. Gently lift and lower your tongue inside your mouth, then switch sides. Keep your neck comfortable.",
+      "highlight": "M 60 67 L 60 86 M 54 73 L 60 67 L 66 73 M 54 80 L 60 86 L 66 80",
+      "youtube": {"id": "WzWGmdCQn8A", "start": 129, "end": 192}
+    },
+    {
+      "area": "Eyes", "name": "Light eye taps",
+      "cue": "Tap lightly along the cheekbones and brow bones with your fingertips. Keep off the eyes and eyelids.",
+      "highlight": "M 32 55 L 33 55 M 42 59 L 43 59 M 52 56 L 53 56 M 36 41 L 37 41 M 47 41 L 48 41 M 87 55 L 88 55 M 77 59 L 78 59 M 67 56 L 68 56 M 83 41 L 84 41 M 72 41 L 73 41",
+      "youtube": {"id": "bK-nYEGFxrY", "start": 245, "end": 296}
+    },
+    {
+      "area": "Eyes", "name": "Side-to-side gaze", "keywords": "hands free",
+      "cue": "Keep your head still and slowly look left, then right. Stay within an easy range and blink as needed.",
+      "highlight": "M 32 50 L 51 50 M 69 50 L 88 50",
+      "youtube": {"id": "qn59UjuhBV8", "start": 141, "end": 175}
+    },
+    {
+      "area": "Eyes", "name": "Up-and-down gaze", "keywords": "hands free",
+      "cue": "Keep your brow relaxed. Look gently up, then down, letting your eyes return to center between movements.",
+      "highlight": "M 42 44 L 42 56 M 78 44 L 78 56",
+      "youtube": {"id": "YeRr1dwC2-4", "start": 148, "end": 181}
+    },
+    {
+      "area": "Eyes", "name": "Clock face trace", "keywords": "hands free",
+      "cue": "Imagine a clock straight ahead. Slowly follow its numbers with your eyes, keeping your chin still.",
+      "highlight": "M 35 50 C 35 41 49 41 49 50 C 49 59 35 59 35 50 Z M 71 50 C 71 41 85 41 85 50 C 85 59 71 59 71 50 Z",
+      "youtube": {"id": "YeRr1dwC2-4", "start": 207, "end": 244}
+    },
+    {
+      "area": "Eyes", "name": "Soft eye flutter",
+      "cue": "Rest your fingers lightly on the cheekbones. Round your lips and flutter your eyelids without squeezing.",
+      "highlight": "M 35 47 Q 42 41 49 47 M 35 53 Q 42 59 49 53 M 71 47 Q 78 41 85 47 M 71 53 Q 78 59 85 53",
+      "youtube": {"id": "Ju0bSLGNawA", "start": 127, "end": 157}
+    },
+    {
+      "area": "Eyes", "name": "Steady gaze", "keywords": "hands free",
+      "cue": "Choose a point ahead. Open your eyes comfortably while keeping the forehead relaxed. Blink normally.",
+      "highlight": "M 42 49 L 43 49 M 77 49 L 78 49",
+      "youtube": {"id": "qn59UjuhBV8", "start": 205, "end": 225}
+    },
+    {
+      "area": "Eyes", "name": "Outer eye arcs",
+      "cue": "Trace small half circles at the temples just outside the eye sockets. Use only your fingertips.",
+      "highlight": "M 30 41 Q 22 50 31 58 M 90 41 Q 98 50 89 58",
+      "youtube": {"id": "6QbR04bxmXU", "start": 233, "end": 259}
+    },
+    {
+      "area": "Eyes", "name": "Warm palm rest",
+      "cue": "Rub your palms together. Cup them over your closed eyes, leaving space so there’s no pressure on the eyes.",
+      "highlight": "M 29 50 C 29 35 55 35 55 50 C 55 65 29 65 29 50 Z M 65 50 C 65 35 91 35 91 50 C 91 65 65 65 65 50 Z",
+      "youtube": {"id": "lZKzZHOVbmE", "start": 308, "end": 344}
+    },
+    {
+      "area": "Brows", "name": "Brow arch sweep",
+      "cue": "Move your index fingers outward just above your brows, following their natural curves toward your temples.",
+      "highlight": "M 33 42 Q 41 37 51 42 M 69 42 Q 79 37 87 42",
+      "youtube": {"id": "9d8Wf3Ouu4w", "start": 14, "end": 60}
+    },
+    {
+      "area": "Brows", "name": "Outer brow support",
+      "cue": "Rest the heels of your palms at your temples. Support the outer brows as you gently open your eyes, then relax.",
+      "highlight": "M 27 48 L 32 37 M 93 48 L 88 37",
+      "youtube": {"id": "rj5y7jrUQ6Y", "start": 38, "end": 85}
+    },
+    {
+      "area": "Brows", "name": "Brow lift",
+      "cue": "Place your index fingers on the brow bones. Guide the brows slightly upward, pause and release without pulling the lids.",
+      "highlight": "M 39 41 L 45 35 L 51 41 M 69 41 L 75 35 L 81 41",
+      "youtube": {"id": "rj5y7jrUQ6Y", "start": 246, "end": 270}
+    },
+    {
+      "area": "Brows", "name": "Brow fan",
+      "cue": "Start between the brows with your index fingertips. Glide them apart toward the inner ends of the eyebrows and release.",
+      "highlight": "M 56 41 L 43 37 M 64 41 L 77 37",
+      "youtube": {"id": "1v4zpH7eQtg", "start": 353, "end": 389}
+    },
+    {
+      "area": "Brows", "name": "Between-brow pause",
+      "cue": "Rest a fingertip between your eyebrows. Let your brow soften as you breathe slowly, then lift your finger away.",
+      "highlight": "M 60 39 L 60 43",
+      "youtube": {"id": "RqihDdOJ48E", "start": 267, "end": 295}
+    },
+    {
+      "area": "Brows", "name": "Brow pulses",
+      "cue": "Rest two fingertips at each outer brow. Tuck your lips lightly over your teeth and pulse between a smile and a relaxed mouth.",
+      "highlight": "M 30 42 L 31 42 M 37 39 L 38 39 M 47 73 L 48 73 M 89 42 L 90 42 M 82 39 L 83 39 M 72 73 L 73 73",
+      "youtube": {"id": "p50karWkRZY", "start": 110, "end": 154}
+    },
+    {
+      "area": "Brows", "name": "Brow taps",
+      "cue": "Use your fingertips to tap softly between your brows. Relax your forehead and breathe normally.",
+      "highlight": "M 60 32 L 61 32 M 60 41 L 61 41 M 60 50 L 61 50",
+      "youtube": {"id": "CzO-zkrmgeY", "start": 182, "end": 210}
+    },
+    {
+      "area": "Brows", "name": "Brow circles",
+      "cue": "Use one fingertip to make small circles just above one eyebrow. Move across the arch, then repeat above the other brow.",
+      "highlight": "M 35 34 C 35 27 49 27 49 34 C 49 41 35 41 35 34 Z M 71 34 C 71 27 85 27 85 34 C 85 41 71 41 71 34 Z",
+      "youtube": {"id": "-E_tz7m2Fjg", "start": 239, "end": 296}
+    },
+    {
+      "area": "Brows", "name": "Brow pinch and release",
+      "cue": "Use a thumb and index finger to gently hold and release the brow in small steps. Stay on the brow bone and away from the eyelid.",
+      "highlight": "M 34 42 L 35 42 M 42 39 L 43 39 M 51 41 L 52 41 M 85 42 L 86 42 M 77 39 L 78 39 M 68 41 L 69 41",
+      "youtube": {"id": "0utCuIF_s1g", "start": 112, "end": 139}
+    },
+    {
+      "area": "Forehead", "name": "Forehead sweep",
+      "cue": "Meet your fingertips in the middle of your forehead. Sweep outward to the temples, then lift and return to center.",
+      "highlight": "M 54 31 Q 40 26 31 34 M 66 31 Q 80 26 89 34",
+      "youtube": {"id": "6QbR04bxmXU", "start": 102, "end": 147}
+    },
+    {
+      "area": "Forehead", "name": "Alternating hand strokes",
+      "cue": "Pass the flat fingers of one hand across your forehead, then the other. Use a slow rhythm with very light contact.",
+      "highlight": "M 38 23 L 77 23 M 43 32 L 82 32",
+      "youtube": {"id": "M8KsQEvFjeQ", "start": 55, "end": 81}
+    },
+    {
+      "area": "Forehead", "name": "Relaxed forehead hold",
+      "cue": "Rest both hands flat above the brows. Look straight ahead and open your eyes gently without lifting your forehead.",
+      "highlight": "M 41 22 L 40 33 M 51 21 L 50 32 M 69 21 L 70 32 M 79 22 L 80 33",
+      "youtube": {"id": "1v4zpH7eQtg", "start": 277, "end": 324}
+    },
+    {
+      "area": "Forehead", "name": "Center forehead massage",
+      "cue": "Use a bent finger to gently massage the middle of your forehead. Keep the movement small and the pressure light.",
+      "highlight": "M 52 28 C 52 18 68 18 68 28 C 68 38 52 38 52 28 Z",
+      "youtube": {"id": "3TSkuu7JKuc", "start": 201, "end": 237}
+    },
+    {
+      "area": "Forehead", "name": "Temple circles",
+      "cue": "Set two fingertips on each temple, away from your eyes. Draw slow, light circles and keep your jaw loose.",
+      "highlight": "M 21 46 C 21 39 31 39 31 46 C 31 53 21 53 21 46 Z M 89 46 C 89 39 99 39 99 46 C 99 53 89 53 89 46 Z",
+      "youtube": {"id": "p50karWkRZY", "start": 181, "end": 231}
+    },
+    {
+      "area": "Forehead", "name": "Hairline sweep",
+      "cue": "Sweep up from the forehead, through the hairline and toward the crown. Let your fingers glide without pulling hair.",
+      "highlight": "M 41 27 Q 46 16 53 9 M 79 27 Q 74 16 67 9",
+      "youtube": {"id": "6QbR04bxmXU", "start": 349, "end": 392}
+    },
+    {
+      "area": "Forehead", "name": "Forehead walk",
+      "cue": "Start with your fingertips at the center of your forehead. Pause, release and take tiny steps outward toward the temples.",
+      "highlight": "M 35 33 L 36 33 M 44 29 L 45 29 M 54 27 L 55 27 M 84 33 L 85 33 M 75 29 L 76 29 M 65 27 L 66 27",
+      "youtube": {"id": "M8KsQEvFjeQ", "start": 240, "end": 267}
+    },
+    {
+      "area": "Forehead", "name": "Forehead taps",
+      "cue": "With relaxed fingers, tap lightly across the upper forehead. Move slowly and keep your shoulders loose.",
+      "highlight": "M 42 25 L 43 25 M 51 21 L 52 21 M 60 25 L 61 25 M 69 21 L 70 21 M 78 25 L 79 25",
+      "youtube": {"id": "-BNZ2-hLa74", "start": 127, "end": 153}
+    },
+    {
+      "area": "Forehead", "name": "Upward brow glide",
+      "cue": "Curl your index finger into a loose hook. Starting between the brows, skim up the middle of your forehead, lift and reset.",
+      "highlight": "M 60 41 L 60 18 M 53 25 L 60 18 L 67 25",
+      "youtube": {"id": "ka6Bn9_SxFE", "start": 69, "end": 97}
+    },
+    {
+      "area": "Forehead", "name": "Knuckle sweeps",
+      "cue": "Keep both fists loose. Using the flat backs of your fingers, sweep from the center of the forehead out to the sides with very light contact.",
+      "highlight": "M 53 24 L 37 26 M 53 33 L 34 35 M 67 24 L 83 26 M 67 33 L 86 35",
+      "youtube": {"id": "aIBqGaabdvg", "start": 83, "end": 107}
+    },
+    {
+      "area": "Mouth", "name": "O to smile", "keywords": "hands free",
+      "cue": "Make a small O and gently tuck your lips over your teeth. Change to a smile, then return to the O.",
+      "highlight": "M 47 74 Q 60 89 73 74",
+      "youtube": {"id": "3t8d-ceWydY", "start": 243, "end": 278}
+    },
+    {
+      "area": "Mouth", "name": "Lip air circle", "keywords": "hands free",
+      "cue": "Move a small pocket of air behind your upper lip, lower lip and each cheek. Breathe through your nose.",
+      "highlight": "M 44 78 C 44 67 76 67 76 78 C 76 89 44 89 44 78 Z",
+      "youtube": {"id": "3t8d-ceWydY", "start": 188, "end": 224}
+    },
+    {
+      "area": "Mouth", "name": "Corner lift",
+      "cue": "Draw your lips slightly inward and raise the corners of your mouth. Rest one finger at each corner, then relax.",
+      "highlight": "M 45 71 Q 45 77 52 78 M 75 71 Q 75 77 68 78",
+      "youtube": {"id": "lsheq-87Cs4", "start": 198, "end": 244}
+    },
+    {
+      "area": "Mouth", "name": "Lip outline glide",
+      "cue": "Use two fingertips on each side to gently trace around the outside of your lips. Keep your jaw relaxed.",
+      "highlight": "M 48 78 C 48 70 72 70 72 78 C 72 86 48 86 48 78 Z",
+      "youtube": {"id": "8QtL6sawcQk", "start": 144, "end": 163}
+    },
+    {
+      "area": "Mouth", "name": "Smile line taps",
+      "cue": "Tap upward from the corners of your mouth toward each side of the nose. Lift your fingers between taps.",
+      "highlight": "M 45 79 L 46 79 M 47 71 L 48 71 M 52 64 L 53 64 M 74 79 L 75 79 M 72 71 L 73 71 M 67 64 L 68 64",
+      "youtube": {"id": "dlf0Ho1J_qY", "start": 102, "end": 134}
+    },
+    {
+      "area": "Mouth", "name": "Upper lip rest",
+      "cue": "Rest a fingertip in the groove above the upper lip. Relax the mouth and release after a few easy breaths.",
+      "highlight": "M 58 70 L 62 70",
+      "youtube": {"id": "RqihDdOJ48E", "start": 211, "end": 249}
+    },
+    {
+      "area": "Mouth", "name": "Lip sweeps",
+      "cue": "Make a V with your index and middle fingers, one above and one below your lips. Smooth sideways with a soft touch.",
+      "highlight": "M 46 73 L 74 73 M 46 82 L 74 82",
+      "youtube": {"id": "tRo2rAgm_yM", "start": 198, "end": 228}
+    },
+    {
+      "area": "Mouth", "name": "Mouth corner circles",
+      "cue": "Place two fingertips just outside each corner of your mouth. Circle lightly as you let your lower jaw relax.",
+      "highlight": "M 39 77 C 39 70 49 70 49 77 C 49 84 39 84 39 77 Z M 71 77 C 71 70 81 70 81 77 C 81 84 71 84 71 77 Z",
+      "youtube": {"id": "pEjCjISuqPc", "start": 238, "end": 277}
+    },
+    {
+      "area": "Mouth", "name": "Tongue circle", "keywords": "hands free",
+      "cue": "Slowly trace the inside of your lips with the tip of your tongue. Keep your jaw relaxed and reverse direction.",
+      "highlight": "M 52 78 C 52 67 68 67 68 78 C 68 89 52 89 52 78 Z",
+      "youtube": {"id": "jW0cSg4o500", "start": 28, "end": 74}
+    },
+    {
+      "area": "Mouth", "name": "Lip circles",
+      "cue": "Use two fingertips together to make tiny circles around the outside of your lips. Avoid pulling at the skin.",
+      "highlight": "M 46 78 C 46 65 74 65 74 78 C 74 91 46 91 46 78 Z",
+      "youtube": {"id": "v8n9Tk9UfF8", "start": 59, "end": 102}
+    },
+    {
+      "area": "Mouth", "name": "Tongue reach",
+      "cue": "Rest your index fingers along your smile lines. Extend your tongue gently toward your nose, then relax.",
+      "highlight": "M 54 76 L 60 68 L 66 76 M 60 68 L 60 83",
+      "youtube": {"id": "jW0cSg4o500", "start": 117, "end": 157}
+    },
+    {
+      "area": "Relaxation", "name": "Slow breathing",
+      "cue": "Rest a hand on your chest. Take slow, comfortable breaths and soften your forehead, cheeks and jaw as you exhale.",
+      "highlight": "M 33 108 Q 60 118 87 108",
+      "youtube": {"id": "RqihDdOJ48E", "start": 35, "end": 76}
+    },
+    {
+      "area": "Relaxation", "name": "Face tapping",
+      "cue": "Tap gently with two fingers, moving from your chin along the jaw and up to your cheeks and forehead. Skip the eyes and eyelids.",
+      "highlight": "M 31 70 L 32 70 M 42 61 L 43 61 M 47 86 L 48 86 M 55 26 L 56 26 M 88 70 L 89 70 M 77 61 L 78 61 M 72 86 L 73 86 M 64 26 L 65 26",
+      "youtube": {"id": "b9G1nEaPH-8", "start": 14, "end": 93}
+    },
+    {
+      "area": "Relaxation", "name": "Ear circles",
+      "cue": "Use a thumb and index finger to massage the outer edge of each ear in small circles. Move up from the lobes without tugging.",
+      "highlight": "M 14 55 C 14 44 24 44 24 55 C 24 66 14 66 14 55 Z M 96 55 C 96 44 106 44 106 55 C 106 66 96 66 96 55 Z",
+      "youtube": {"id": "iOOnisFj3V0", "start": 127, "end": 163}
+    },
+    {
+      "area": "Relaxation", "name": "Brow-to-chin pause",
+      "cue": "Rest your fingertips between the brows, then beside the nose, on the cheeks, below the ears and at the chin. Pause softly at each spot.",
+      "highlight": "M 60 40 L 61 40 M 50 64 L 51 64 M 69 64 L 70 64 M 35 71 L 36 71 M 84 71 L 85 71 M 60 90 L 61 90",
+      "youtube": {"id": "XYbsJ2b5_QI", "start": 517, "end": 554}
+    },
+    {
+      "area": "Relaxation", "name": "Scalp circles",
+      "cue": "Use your fingertips to make small circles on the scalp. Start above the ears and work toward the crown without pulling hair.",
+      "highlight": "M 24 35 Q 30 15 48 9 M 96 35 Q 90 15 72 9",
+      "youtube": {"id": "7hBDHDDtOYk", "start": 139, "end": 172}
+    },
+    {
+      "area": "Relaxation", "name": "Back-of-head circles",
+      "cue": "Rest both hands on the back of your head. Make tiny fingertip circles over the scalp, keeping your jaw loose and your head upright.",
+      "highlight": "M 17 75 C 17 67 27 67 27 75 C 27 83 17 83 17 75 Z M 93 75 C 93 67 103 67 103 75 C 103 83 93 83 93 75 Z",
+      "youtube": {"id": "0lQfqd4soBc", "start": 104, "end": 129}
+    }
+  ]
+}

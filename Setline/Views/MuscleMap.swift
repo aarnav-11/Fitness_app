@@ -1,7 +1,7 @@
 import SwiftUI
 
-// The shared artwork uses absolute SVG commands for half of each figure.
-private func contour(_ commands: String) -> Path {
+// The shared muscle and face artwork uses absolute SVG commands.
+func contour(_ commands: String) -> Path {
     var parts = commands.split(separator: " ").makeIterator()
     func point() -> CGPoint {
         CGPoint(x: Double(parts.next()!)!, y: Double(parts.next()!)!)

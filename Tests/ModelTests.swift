@@ -2,6 +2,35 @@ import XCTest
 @testable import Setline
 
 final class ModelTests: XCTestCase {
+    func testFacialExercisesHaveDistinctGuidedSegments() throws {
+        let library = try XCTUnwrap(FaceLibrary.shared)
+        XCTAssertEqual(library.instructor, "Danielle Collins")
+        XCTAssertEqual(library.exercises.count, 76)
+        let moves = [library.featured] + library.exercises
+        XCTAssertEqual(Set(moves.map(\.id)).count, moves.count)
+        var links = Set<URL>()
+        for move in moves {
+            XCTAssertFalse(move.cue.isEmpty)
+            XCTAssertFalse(move.highlight.isEmpty)
+            let demo = try XCTUnwrap(move.youtube.demo(for: move.name, channel: library.instructor))
+            XCTAssertEqual(demo.channel, library.instructor)
+            XCTAssertEqual(demo.embedURL.host, "www.youtube-nocookie.com")
+            XCTAssertTrue(demo.embedURL.absoluteString.contains("start=\(demo.start)&end=\(demo.end)"))
+            XCTAssertTrue(links.insert(demo.watchURL).inserted)
+        }
+    }
+
+    func testFacialExerciseSearchAndAreaFiltersCombine() throws {
+        let library = try XCTUnwrap(FaceLibrary.shared)
+        XCTAssertEqual(library.areas, ["All", "Puffiness", "Cheeks", "Jaw", "Eyes", "Brows", "Forehead", "Mouth", "Relaxation"])
+        XCTAssertEqual(library.results(area: "All", query: "  ").count, library.exercises.count)
+        XCTAssertEqual(library.results(area: "All", query: "bloating").map(\.id), library.results(area: "Puffiness", query: "").map(\.id))
+        XCTAssertEqual(library.results(area: "Puffiness", query: "  SWEEP  under-eye ").map(\.name), ["Under-eye sweep"])
+        XCTAssertEqual(library.results(area: "Cheeks", query: "fascia").count, 4)
+        XCTAssertEqual(library.results(area: "Eyes", query: "hands-free").count, 4)
+        XCTAssertTrue(library.results(area: "Jaw", query: "under-eye").isEmpty)
+    }
+
     func testCreatorLibraryAndExerciseVideos() throws {
         XCTAssertEqual(CreatorPreset.all.count, 40)
         XCTAssertEqual(CreatorPreset.creators.count, 10)

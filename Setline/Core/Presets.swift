@@ -118,10 +118,10 @@ struct YouTubeSegment: Codable, Equatable {
     let start: Int
     let end: Int
 
-    func demo(for name: String) -> ExerciseDemo? {
+    func demo(for name: String, channel: String? = nil) -> ExerciseDemo? {
         guard id.utf8.count == 11, id.range(of: #"[A-Za-z0-9_-]{11}"#, options: .regularExpression) != nil,
               start >= 0, end > start else { return nil }
-        return ExerciseDemo(video: id, name: name, channel: nil, start: start, end: end, shared: false)
+        return ExerciseDemo(video: id, name: name, channel: channel, start: start, end: end, shared: false)
     }
 }
 

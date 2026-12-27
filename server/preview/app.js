@@ -12,6 +12,9 @@ const paths = {
   meals: 'M3 2v6q0 3 3 3h1q3 0 3-3V2M6.5 2v20M19 22V2c-3 2-4.5 7-4.5 12H19',
   calendar:'M5 4h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M8 2v4m8-4v4M8 13h.1M12 13h.1M16 13h.1M8 17h.1M12 17h.1M16 17h.1',
   chart:'M5 21v-8m7 8V3m7 18V9',
+  face:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 9v1m8-1v1m-8 4q4 5 8 0',
+  info:'M12 11v7m0-12v.3',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
   timer:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 1h4m-2 3V1m6 5 2-2M12 8v5l3 2',
   play:'M5 3.8Q5 2 6.7 3L21 11.2Q22.3 12 21 12.8L6.7 21Q5 22 5 20.2Z',
   arrow:'M4 12h16m-7-7 7 7-7 7', minus:'M5 12h14',
@@ -37,7 +40,7 @@ const dayLabel = (d,opts={weekday:'short',day:'numeric',month:'short'}) => d.toL
 const timeLabel = d => d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 const volume = w => w.exercises.reduce((n,x)=>n+x.sets.reduce((m,s)=>m+s.kg*s.reps,0),0);
 const seconds = n => Math.floor(n/60)+':'+pad(n%60);
-const tabs = ['Workouts','Nutrition','Calendar','Progress'];
+const tabs = ['Workouts','Nutrition','Calendar','Progress','Face'];
 const presets = [
   ['Full body',['Leg press',8],['Machine chest press',10],['Chest-supported machine row',10],['Seated leg curl',12],['Lat pulldown',10]],
   ['Push',['Machine chest press',10],['Machine shoulder press',10],['Pec deck',12],['Lateral raise',12],['Rope triceps pushdown',12]],
@@ -303,9 +306,50 @@ function liftHistory(record){
   };
   range.oninput();
 }
+let faceLibrary, faceArea='All', faceQuery='';
+function faceDiagram(move){
+  return `<svg class="face-map" aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="${esc(faceLibrary.outline)}"/><path d="${esc(move.highlight)}"/></svg>`;
+}
+function faceScreen(){
+  const {featured,exercises,instructor}=faceLibrary;
+  const areas=['All',...new Set(exercises.map(m=>m.area))];
+  const duration=seconds(featured.youtube.end-featured.youtube.start);
+  return header('Facial exercises',round('face-info','info','Before you start'))+
+    button('face-video:featured',`<div class="grow"><b>Guided massage</b><h2>${esc(featured.name)}</h2><p>${esc(instructor)}</p>
+      <span>${icon('play',14)} Play · ${duration}</span></div>`+faceDiagram(featured),'face-feature card row')+`
+    <p class="face-hint">Use a light touch. Avoid your eyes and stop if it hurts.</p>
+    ${heading('Exercises','<span id="face-count" class="muted" aria-live="polite"></span>')}
+    <label class="face-search">${icon('search',19)}<input type="search" id="face-search" placeholder="Search exercises" aria-label="Search exercises" value="${esc(faceQuery)}"></label>
+    <div class="categories" id="face-areas">${areas.map(name=>button('face-area:'+name,esc(name))).join('')}</div>
+    <div id="face-list" class="stack"></div>`;
+}
+function filterFace(){
+  const words=faceQuery.trim().toLowerCase().split(/[\s-]+/);
+  const results=[];
+  faceLibrary.exercises.forEach((move,i)=>{
+    const {name,area,cue,keywords,youtube}=move;
+    if(faceArea!=='All'&&area!==faceArea)return;
+    const text=[name,area,cue,keywords].join(' ').toLowerCase();
+    if(!words.every(word=>text.includes(word)))return;
+    const duration=youtube.end-youtube.start;
+    results.push(button('face-video:'+i,faceDiagram(move)+label(name,area)+`<span>${icon('play',13)}${seconds(duration)}</span>`,
+      'face-move card row',`Watch ${name}, ${area}, ${duration} seconds`));
+  });
+  const areas=$('#face-areas');
+  for(const option of areas.children){
+    const picked=option.textContent===faceArea;
+    if(picked&&!option.classList.contains('picked'))areas.scrollLeft=option.offsetLeft-areas.offsetLeft+(option.offsetWidth-areas.clientWidth)/2;
+    option.classList.toggle('picked',picked);
+    option.setAttribute('aria-pressed',picked);
+  }
+  $('#face-count').textContent=results.length;
+  $('#face-list').innerHTML=results.join('')||'<p>No matches. Try a different search or area.</p>';
+}
 function render(reset=false) {
-  page.innerHTML=[workouts,meals,calendarView,progress][tab]();
-  $('#tabs').innerHTML=tabs.map((t,i)=>`<button data-go="tab:${i}" ${tab===i?'aria-current="page"':''}>${icon(['grid','meals','calendar','chart'][i],24)}${t}</button>`).join('');
+  page.innerHTML=[workouts,meals,calendarView,progress,faceScreen][tab]();
+  if(tab===4)filterFace();
+  $('#tabs').innerHTML=tabs.map((t,i)=>`<button data-go="tab:${i}" ${tab===i?'aria-current="page"':''}>${icon(['grid','meals','calendar','chart','face'][i],24)}${t}</button>`).join('');
   $('#resume').innerHTML=active?button('resume',icon('play',15)+label(active.name||'Workout','Resume workout')+'<b class="elapsed"></b>'):'';
   if(reset)page.scrollTop=0;
   tick();
@@ -614,7 +658,7 @@ function demoButton(plan,exercise,position){
   const title=x.short?'Short · '+seconds(x.shortSeconds):(shared?'Sequence':'Watch')+' · '+seconds(x.start);
   return button('demo:'+plan.id+':'+idx,icon('play',12)+title,'demo link','Watch '+name+' at '+seconds(x.start));
 }
-function watchDemo(video,name,{start,end,short,shortSeconds},channel){
+function watchDemo(video,name,{start,end,short,shortSeconds},channel,cue){
   const original='https://www.youtube.com/watch?v='+video+'&amp;t='+start+'s';
   if(short){video=short;start=0;end=shortSeconds;}
   if(!/^[A-Za-z0-9_-]{11}$/.test(video)||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)return;
@@ -625,14 +669,18 @@ function watchDemo(video,name,{start,end,short,shortSeconds},channel){
     <div class="between"><div>${label(name,channel?channel+' · YouTube':'YouTube')}</div>${button('end-demo',icon('close'),'round','Close video')}</div>
     <iframe src="${esc(segment)}" title="${esc(name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="between"><small>${short?`<a href="${original}" target="_blank" rel="noopener noreferrer">Full session ↗</a>`:seconds(start)+' – '+seconds(end)}</small>
-    <a href="https://www.youtube.com/watch?v=${video}&amp;t=${start}s" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></section>`;
-  overlay.inert=true;
+    <a href="https://www.youtube.com/watch?v=${video}&amp;t=${start}s" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>
+    ${cue?`<p class="demo-cue">${esc(cue)}</p>`:''}</section>`;
+  const background=overlay.childElementCount?[overlay]:[page,$('#tabs'),$('#resume')];
+  for(const el of background)el.inert=true;
   $('.screen').append(player);
   player.querySelector('button').focus();
   player.onclick=e=>{
     if(e.target!==player&&!e.target.closest('[data-go="end-demo"]'))return;
     e.stopPropagation();
-    player.remove();overlay.inert=false;previousFocus?.focus({preventScroll:true});
+    player.remove();
+    for(const el of background)el.inert=false;
+    previousFocus?.focus({preventScroll:true});
   };
 }
 function summary(x,plan,compact,i){
@@ -819,6 +867,12 @@ async function action(command){
   switch(a){
     case 'close':case 'minimize':return close();
     case 'tab':tab=+id;render(true);return;
+    case 'face-info':return show('Before you start','<div class="stack">'+faceLibrary.safety.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')+'</div>');
+    case 'face-area':faceArea=id;return filterFace();
+    case 'face-video':{
+      const move=id==='featured'?faceLibrary.featured:faceLibrary.exercises[id];
+      return watchDemo(move.youtube.id,move.name,move.youtube,faceLibrary.instructor,move.cue);
+    }
     case 'settings':return settings();
     case 'account':return accountScreen(true);
     case 'skip-account':localStorage.setItem('skippedAccount','1');return initGoals(true);
@@ -931,6 +985,7 @@ async function action(command){
   persist();drawEditor(top);
 }
 document.addEventListener('input',({target:t})=>{
+  if(t.id==='face-search'){faceQuery=t.value;return filterFace();}
   if(t.id==='creator-search')return filterLibrary(t.value);
   if(t.id==='find')return matches(t.value.trim());
   if(!t.dataset.bind)return;
@@ -988,14 +1043,15 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('submit',e=>{e.preventDefault();run('save');});
 try{
-  const data=await Promise.all(['creators','muscles','splits'].map(key=>fetch('/'+key+'.json').then(r=>r.json())));
-  atlas=data[1];splits=data[2];
+  const data=await Promise.all(['creators','muscles','splits','face'].map(key=>fetch('/'+key+'.json').then(r=>r.json())));
+  atlas=data[1];splits=data[2];faceLibrary=data[3];
   for(const info of data[0])creatorPlans.push({id:info.id,kind:'preset',info,data:presetTraining(info),targets:mappedMuscles(info.exercises.map(x=>x.name))});
   await request();
   const query=new URLSearchParams(location.search);
   if(query.has('nutrition'))tab=1;
   if(query.has('calendar'))tab=2;
   if(query.has('progress'))tab=3;
+  if(query.has('face'))tab=4;
   render();
   if(query.has('account')||(!query.size&&!active&&!localStorage.getItem('accountEmail')&&!localStorage.getItem('skippedAccount')))accountScreen();
   else if(query.get('calendar')==='overview')ringHistory();

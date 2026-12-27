@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Security
 
-enum AppTab { case training, meals, history, progress }
+enum AppTab { case training, meals, history, progress, face }
 
 enum Panel: Identifiable {
     case settings, goals, weight(Entry?, Date), meal(Entry?, Date)

@@ -47,6 +47,9 @@ struct RootView: View {
                     ProgressScreen()
                         .safeAreaInset(edge: .bottom) { ResumeBar() }
                         .tabItem { Label("Progress", systemImage: "chart.bar") }.tag(AppTab.progress)
+                    FaceScreen()
+                        .safeAreaInset(edge: .bottom) { ResumeBar() }
+                        .tabItem { Label("Face", systemImage: "face.smiling") }.tag(AppTab.face)
                 }
                 .sheet(item: $store.panel) { panel in
                     switch panel {

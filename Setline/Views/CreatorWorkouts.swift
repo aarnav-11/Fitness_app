@@ -145,40 +145,51 @@ struct DemoButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Watch \(demo.name), \(title)")
-        .sheet(isPresented: $showing) {
-            ScrollView {
-                VStack(spacing: 16) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(demo.name).font(.headline)
-                            Text(demo.channel.map { $0 + " · YouTube" } ?? "YouTube")
-                                .font(.subheadline).foregroundStyle(Color.muted)
-                        }
+        .sheet(isPresented: $showing) { DemoSheet(demo: demo) }
+    }
+}
+
+struct DemoSheet: View {
+    let demo: ExerciseDemo
+    var cue: String?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(demo.name).font(.headline)
+                        Text(demo.channel.map { $0 + " · YouTube" } ?? "YouTube")
+                            .font(.subheadline).foregroundStyle(Color.muted)
+                    }
+                    Spacer()
+                    Button { dismiss() } label: { RoundIcon(system: "xmark") }
+                        .buttonStyle(.plain).accessibilityLabel("Close video")
+                }.padding(.horizontal, 18)
+                Color.black.aspectRatio(demo.short == nil ? 16 / 9 : 9 / 16, contentMode: .fit)
+                    .frame(minHeight: 200, maxHeight: 530)
+                    .overlay { YouTubePlayer(url: demo.embedURL) }
+                HStack {
+                    if let id = demo.short, let url = URL(string: "https://www.youtube.com/shorts/" + id) {
+                        Link("Full session ↗", destination: demo.watchURL)
                         Spacer()
-                        Button { showing = false } label: { RoundIcon(system: "xmark") }
-                            .buttonStyle(.plain).accessibilityLabel("Close video")
-                    }.padding(.horizontal, 18)
-                    Color.black.aspectRatio(demo.short == nil ? 16 / 9 : 9 / 16, contentMode: .fit)
-                        .frame(minHeight: 200, maxHeight: 530)
-                        .overlay { YouTubePlayer(url: demo.embedURL) }
-                    HStack {
-                        if let id = demo.short, let url = URL(string: "https://www.youtube.com/shorts/" + id) {
-                            Link("Full session ↗", destination: demo.watchURL)
-                            Spacer()
-                            Link("Open Short ↗", destination: url)
-                        } else {
-                            Text(demo.start.clockText + " – " + demo.end.clockText)
-                                .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
-                            Spacer()
-                            Link("Open on YouTube ↗", destination: demo.watchURL)
-                        }
-                    }.font(.subheadline.weight(.medium)).padding(.horizontal, 18)
-                }.padding(.vertical, 24)
-            }
-            .background(Color.canvas)
-            .presentationDetents(demo.short == nil ? [.medium, .large] : [.large])
-            .presentationDragIndicator(.visible)
+                        Link("Open Short ↗", destination: url)
+                    } else {
+                        Text(demo.start.clockText + " – " + demo.end.clockText)
+                            .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)
+                        Spacer()
+                        Link("Open on YouTube ↗", destination: demo.watchURL)
+                    }
+                }.font(.subheadline.weight(.medium)).padding(.horizontal, 18)
+                if let cue {
+                    Text(cue).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18)
+                }
+            }.padding(.vertical, 24)
         }
+        .background(Color.canvas)
+        .presentationDetents(demo.short == nil ? [cue == nil ? .medium : .fraction(0.68), .large] : [.large])
+        .presentationDragIndicator(.visible)
     }
 }
 
