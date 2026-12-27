@@ -233,16 +233,18 @@
   ], {props:[['hand','toe',5],['hand2','ankle',5]]});
 
   // A fixed bar and a belt that travels with the hips.
-  for (const [name,chin,weighted] of [['Pull-up|Pull-ups',false,false],['Chin-up|Chin-ups',true,false],['Weighted pull-up',false,true]]) {
+  for (const [name,chin,weighted,wide] of [['Pull-up|Pull-ups',false,false],['Chin-up|Chin-ups',true,false],['Weighted pull-up',false,true],
+    ['Wide-grip pull-up',false,false,true]]) {
     const pull = (y, elbow) => ({
-      head:[100,y-24], shoulder:[120,y], elbow:[...elbow,10], hand:[chin?122:137,60,18],
+      head:[100,y-24], shoulder:[120,y], elbow:[elbow[0]+(wide?7:0),elbow[1],10], hand:[chin?122:wide?149:137,60,18],
       hip:[110,y+64], hip2:[90,y+64], knee:[114,y+111], ankle:[112,y+156], toe:[120,y+163],
       belt:[100,y+76,14], load:[100,y+86,14], bottom:[100,y+105,14]
     });
-    const poses = [pull(119,[chin?124:130,90]),pull(96,[chin?147:153,83]),
+    const poses = [pull(wide?114:119,[chin?124:130,90]),pull(96,[chin?147:153,83]),
       pull(79,[chin?146:149,87]),pull(66,[chin?129:138,94])];
     const steps = [
-      ['hands','Wrap the bar',chin ? 'Use a shoulder-width grip with palms toward you. Close your thumbs around the bar.' :
+      ['hands','Wrap the bar',wide ? 'Take a wider overhand grip with thumbs wrapped. Keep the width comfortable for your shoulders.' :
+        chin ? 'Use a shoulder-width grip with palms toward you. Close your thumbs around the bar.' :
         'Take a full grip a little wider than your shoulders, palms facing away and thumbs wrapped.'],
       ['shoulders','Settle the hang','Start still with arms long. Brace your middle and gently draw your shoulders away from your ears.'],
       ['elbows','Pull toward the bar','Drive your elbows down toward your sides. Raise your chest until your chin clears the bar without craning your neck.'],
@@ -296,6 +298,20 @@
   const upright = ['core','Stand tall','Start with your feet under your hips. Keep your ribs stacked over your pelvis as you run in place.'];
   const pump = ['elbows','Pump opposite arms','Drive the opposite arm forward with each knee lift. Keep elbows bent and hands loose.'];
   const land = ['feet','Land lightly','Return each foot under your hips and soften the knee on contact. Shorten the steps if you start to lean back.'];
+  const climb = {...stride,knee:[141,131],ankle:[117,170],toe:[136,176],
+    knee2:[108,154],ankle2:[89,195],toe2:[108,201]};
+  const halfway = {...passing,knee:[133,139],ankle:[103,182],toe:[122,188],
+    knee2:[139,131],ankle2:[99,155],toe2:[117,163]};
+  guide('Stair climber', [climb,halfway,swap(climb),swap(halfway)].map(p=>({
+    ...p,elbow:[125,66],hand:[156,59],elbow2:[125,66],hand2:[156,59],
+    tread:[p.ankle[0]-8,p.toe[1]+3,16],end:[p.toe[0]+4,p.toe[1]+3,16],
+    tread2:[p.ankle2[0]-8,p.toe2[1]+3,-16],end2:[p.toe2[0]+4,p.toe2[1]+3,-16]
+  })), [
+    ['hands','Start slowly','Step onto the machine and use the rails for balance. Choose a slow pace before you begin.'],
+    ['feet','Place the whole foot','Keep your whole foot on each step. Press down with one leg as the other knee rises.'],
+    ['hips','Alternate steps','Keep your hips level and torso tall. Alternate feet smoothly without hanging on the rails.']
+  ], {loop:true,seconds:2.6,grasp:true,props:[['tread','end',6,23],['tread2','end2',6,23],[70,212,178,212,7,58],
+    ...[-24,24].flatMap(z=>[[[142,64,z],[176,52,z],5],[[176,52,z],[176,206,z],5]])]});
   guide('High knees', run(highKnee), [
     upright, ['knees','Lift and switch','Raise one knee toward waist height, then quickly switch legs. Start by marching if needed.'], pump, land
   ], {loop:true, seconds:2.2});

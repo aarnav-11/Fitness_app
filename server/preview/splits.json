@@ -4,17 +4,17 @@
     "creator": "Chris Bumstead",
     "title": "Olympia prep · 2020",
     "days": [
-      "Chest & triceps",
-      "Quads & calves",
-      "Back & biceps",
+      "bumstead-2020-chest",
+      "bumstead-2020-quads",
+      "bumstead-2020-back",
       "Rest",
-      "Shoulders & upper chest",
-      "Hamstrings & lats",
-      "Arms",
+      "bumstead-2020-shoulders",
+      "bumstead-2020-hamstrings",
+      "bumstead-2020-arms",
       "Rest"
     ],
-    "source": "https://www.youtube.com/watch?v=yFdbirlDYsY&t=845s",
-    "notes": "Bumstead’s eight-day contest prep rotation. The more recent sessions in Latest come from other training phases."
+    "source": "https://www.youtube.com/watch?v=yFdbirlDYsY&t=911s",
+    "notes": "Six filmed sessions from November and December 2020, arranged in Bumstead’s eight-day rotation. He varied exercises week to week. After warm-ups he usually did two working sets on compounds and up to three on some isolation movements."
   },
   {
     "id": "nippard-year",
@@ -48,19 +48,32 @@
     "notes": "Six sessions from the public series in the order of Nippard’s six-day split. The seventh day stays free."
   },
   {
+    "id": "sulek-return",
+    "creator": "Sam Sulek",
+    "title": "Back is Back · December 2026",
+    "days": [
+      "sulek-return-legs",
+      "sulek-return-chest",
+      "sulek-back",
+      "sulek-return-arms"
+    ],
+    "source": "https://www.youtube.com/watch?v=4ppZx-IeQqI&t=1464s",
+    "notes": "As the bulk ended, Sulek returned to legs, chest, back and arms. These four workouts were published December 19–22. They follow the order he describes."
+  },
+  {
     "id": "sulek-rebirth",
     "creator": "Sam Sulek",
     "title": "The Bulk Rebirth · 2026",
     "days": [
+      "sulek-chest-81",
+      "sulek-arms-82",
+      "Rest",
       "sulek-chest",
       "sulek-arms",
-      "sulek-chest",
-      "sulek-arms",
-      "sulek-legs",
-      "Rest"
+      "sulek-legs"
     ],
-    "source": "https://www.youtube.com/watch?v=eWVeg8O-mAQ&t=360s",
-    "notes": "The six-day rotation Sulek describes on day 71. The two chest and arm days reuse the same example sessions."
+    "source": "https://www.youtube.com/watch?v=V7n76v2pTQ0&t=754s",
+    "notes": "On day 81 Sulek placed rest between the two chest and arm blocks. These are five different workouts filmed during the bulk. Day numbers refer to his uploads. He resumed back work in the next split."
   },
   {
     "id": "family-challenge",

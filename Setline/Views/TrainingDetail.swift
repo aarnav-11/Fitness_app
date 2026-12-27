@@ -60,7 +60,8 @@ struct TrainingDetail: View {
                 ForEach(Array(plan.exercises.enumerated()), id: \.offset) { _, exercise in
                     ExerciseSummary(exercise: exercise, unit: store.unit,
                                     demo: exercise.youtube?.demo(for: exercise.name) ?? preset?.demo(for: exercise.name),
-                                    compact: entry == nil && preset != nil)
+                                    compact: entry == nil && preset != nil,
+                                    filmed: entry == nil && preset?.loggingDefaults == true)
                 }
                 if record != nil {
                     Button(workout ? "Delete workout" : "Delete routine", role: .destructive) { confirmDelete = true }
@@ -100,7 +101,11 @@ struct TrainingDetail: View {
                     Text("Volume " + store.unit.text(plan.volume) + " " + store.unit.rawValue)
                 }
             }
-            Text(plan.exercises.count.counted("exercise") + "  ·  " + plan.setCount.counted("set"))
+            if entry == nil && preset?.loggingDefaults == true {
+                Text(plan.exercises.count.counted("exercise") + "  ·  Filmed session")
+            } else {
+                Text(plan.exercises.count.counted("exercise") + "  ·  " + plan.setCount.counted("set"))
+            }
         }
         .font(.subheadline).foregroundStyle(Color.muted)
     }
@@ -111,6 +116,7 @@ struct ExerciseSummary: View {
     let unit: MassUnit
     var demo: ExerciseDemo?
     var compact = false
+    var filmed = false
     @State private var showMuscles = false
 
     private var scheme: String {
@@ -127,7 +133,7 @@ struct ExerciseSummary: View {
                 Button { showMuscles = true } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(exercise.name).font(.headline)
-                        if compact { Text(scheme).font(.subheadline).foregroundStyle(Color.muted) }
+                        if compact && !filmed { Text(scheme).font(.subheadline).foregroundStyle(Color.muted) }
                     }.multilineTextAlignment(.leading).frame(minHeight: 44)
                 }.buttonStyle(.plain).disabled(!mapped)
                     .accessibilityHint(mapped ? "Show muscles worked" : "")
@@ -136,7 +142,15 @@ struct ExerciseSummary: View {
                 FormGuideButton(name: exercise.name)
             }
             HStack {
-                if let demo { DemoButton(demo: demo) }
+                if let demo {
+                    if filmed {
+                        Link("Watch at " + demo.start.clockText + " ↗", destination: demo.watchURL)
+                            .font(.subheadline.weight(.medium).monospacedDigit())
+                            .foregroundStyle(Color.lime).frame(minHeight: 44)
+                    } else {
+                        DemoButton(demo: demo)
+                    }
+                }
                 if !compact, exercise.restSeconds > 0 {
                     Text("Rest " + exercise.restSeconds.clockText)
                         .font(.caption.monospacedDigit()).foregroundStyle(Color.muted)

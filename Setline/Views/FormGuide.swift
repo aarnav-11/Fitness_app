@@ -4,7 +4,6 @@ import WebKit
 struct FormGuideButton: View {
     let name: String
     @State private var showing = false
-    @State private var video: URL?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -25,28 +24,10 @@ struct FormGuideButton: View {
                         Button { showing = false } label: { RoundIcon(system: "xmark") }
                             .buttonStyle(.plain).accessibilityLabel("Close form guide")
                     }.padding(.horizontal, 18).padding(.vertical, 10)
-                    ZStack {
-                        FormPlayer(name: name) { url in
-                            if url.host == "www.youtube-nocookie.com" {
-                                video = url
-                            } else {
-                                openURL(url)
-                            }
-                        }
-                        .accessibilityHidden(video != nil)
-                        if let video {
-                            VStack(spacing: 12) {
-                                YouTubePlayer(url: video)
-                                Button("Back to form guide") { self.video = nil }
-                                    .foregroundStyle(Color.lime).frame(minHeight: 44)
-                            }
-                            .background(Color.black)
-                        }
-                    }
+                    FormPlayer(name: name) { url in openURL(url) }
                 }
                 .background(Color(red: 0.082, green: 0.082, blue: 0.106))
                 .presentationDragIndicator(.visible)
-                .onDisappear { video = nil }
             }
         }
     }
@@ -65,7 +46,7 @@ struct FormGuideButton: View {
             guard let url = action.request.url else { return .cancel }
             if url.isFileURL { return .allow }
             if action.navigationType == .linkActivated, url.scheme == "https",
-               ["www.youtube-nocookie.com", "www.youtube.com"].contains(url.host ?? "") {
+               url.host == "www.youtube.com", url.path == "/watch" {
                 open(url)
             }
             return .cancel

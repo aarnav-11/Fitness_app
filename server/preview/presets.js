@@ -10,9 +10,9 @@ export function muscleTargets(names, rules) {
   return { primary: [...primary], support: [...support].filter(group => !primary.has(group)) };
 }
 
-export function matchesSplit(split, query) {
+export function matchesSplit(split, query, workouts = []) {
   const alias = split.creator === 'Chris Bumstead' ? 'cbum' : '';
-  const text = [split.creator, alias, split.title, split.id, 'training splits'].join(' ').toLowerCase();
+  const text = [split.creator, alias, split.title, split.id, ...workouts, 'training splits'].join(' ').toLowerCase();
   return query.trim().toLowerCase().replace(/['’]s\b/g, '').split(/\s+/).every(word => text.includes(word));
 }
 

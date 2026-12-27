@@ -100,7 +100,11 @@ struct SplitDetail: View {
                             if let session {
                                 NavigationLink { TrainingDetail(training: session.training) } label: {
                                     HStack {
-                                        Text(session.title).font(.headline)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(session.title).font(.headline)
+                                            Text(session.exercises.count.counted("exercise"))
+                                                .font(.caption).foregroundStyle(Color.muted)
+                                        }
                                         Spacer()
                                         Chevron()
                                     }.contentShape(Rectangle())

@@ -22,6 +22,7 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     let publisher: String?
     let notes: String
     let exercises: [Movement]
+    let loggingDefaults: Bool?
 
     static let all: [CreatorPreset] = Catalog.load("creators") ?? []
     static let categories = ["All", "Bodybuilding", "Calisthenics", "Cardio", "Abs"]
@@ -86,7 +87,8 @@ struct TrainingSplit: Decodable, Identifiable, Sendable {
     func session(_ day: String) -> CreatorPreset? { CreatorPreset.all.first { $0.id == day } }
     func matches(_ query: String) -> Bool {
         let alias = creator == "Chris Bumstead" ? "cbum" : ""
-        let text = "\(creator) \(alias) \(title) \(id) training splits".lowercased()
+        let workouts = days.map { session($0)?.title ?? $0 }.joined(separator: " ")
+        let text = "\(creator) \(alias) \(title) \(id) \(workouts) training splits".lowercased()
         return query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
             .split(whereSeparator: \.isWhitespace).allSatisfy { text.contains($0) }
     }

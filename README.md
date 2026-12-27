@@ -84,7 +84,7 @@ Open **Calendar**, then the magnifying glass or **Zoom out** for [scrollable rin
 
 ### Exercise form
 
-Tap **Form** in the exercise picker, a routine or a workout. [Bench press](http://localhost:4173/form/index.html#Bench%20press) opens a guide with Jeff Nippard’s five-step tutorial. Choose **Play demonstration** to watch in the app or **Watch on YouTube** to open the original. The guides favor Jeff Nippard and Chris Bumstead where the movement matches. Other coaches cover variations and equipment that need a different demonstration. **Approx.** marks timing estimated from a workout schedule.
+Tap **Form** in the exercise picker, a routine or a workout. [Bench press](http://localhost:4173/form/index.html#Bench%20press) opens a guide with Jeff Nippard’s five-step tutorial. Tap **Watch on YouTube** to open the tutorial in YouTube or your browser. Timed links jump to the exercise and keep playing past the displayed range. Your guide stays on the same step. The guides favor Jeff Nippard and Chris Bumstead where the movement matches. Other coaches cover variations and equipment that need a different demonstration. **Approx.** marks timing estimated from a workout schedule.
 
 YouTube requires an internet connection. **Animated steps** works offline and keeps your current step. For a custom exercise, choose the matching movement without changing the name in your log.
 
@@ -100,13 +100,17 @@ Every demonstration opens at the relevant point in one of [Danielle Collins’s 
 
 ### Creator workouts
 
-Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 40 sessions from 10 channels, sorted by upload date. Filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).
+Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 51 sessions from 10 channels, sorted by upload date. Filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).
 
 Tap **Muscles worked** or an exercise name. [Front and back views](docs/Muscles.png) highlight primary muscles in lime and supporting muscles in muted green. The maps use common exercise names and typical involvement. Technique and equipment can change the emphasis. An unrecognized movement can still be logged.
 
 **Short** opens a short demonstration posted by the creator. **Watch** and **Sequence** play a timed portion of the original YouTube upload. Use the full session link to see a Short in context, or **Open on YouTube** if the player is blocked. Only choosing a video contacts YouTube. The built-in workouts work offline.
 
-Try [Training splits](http://localhost:4173/?splits). Choose the first day and tap **Schedule these days** on a complete sequence. Rest days stay open. A repeating session in the same sequence uses one routine with multiple dates. The two partially matched splits show the published day order and link only the sessions verified for that training phase.
+Try [Training splits](http://localhost:4173/?splits). Choose the first day and tap **Schedule these days** on a complete sequence. Rest days stay open. A repeating session in the same sequence uses one routine with multiple dates. Open a workout day to see its exercise list. [Bumstead’s 2020 Olympia prep](http://localhost:4173/?splits=bumstead-olympia) follows his [eight-day rotation](https://www.youtube.com/watch?v=yFdbirlDYsY&t=911s) with six sessions filmed during that prep. The exercises varied across weeks.
+
+[Sulek’s four-day split](http://localhost:4173/?splits=sulek-return) includes [Back is Back](https://www.youtube.com/watch?v=TFcyHiQt52k&t=948s). His earlier [Bulk Rebirth](http://localhost:4173/?splits=sulek-rebirth) has different chest and arm sessions separated by the rest day he describes on [day 81](https://www.youtube.com/watch?v=V7n76v2pTQ0&t=754s).
+
+In a **Filmed session**, the exercise notes describe the footage and identify confirmed counts. **Watch at** opens the original at that movement. The log uses editable entries where the video omits sets or reps. Rest timers start off for these sessions.
 
 These are editable adaptations. Enter your own weights, set counts, reps, seconds and rest times. For timed sets, tap play for a countdown and check off the set when you finish. Only completed sets go into your log. Timed exercises do not add to lifting volume or personal bests.
 

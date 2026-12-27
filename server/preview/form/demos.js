@@ -57,6 +57,7 @@ const demonstrations = new Map([
   ['Leg press',['nDh_BlnLCGc','Jeff Nippard']],
   ['Leg raise with hip lift',['3RMPdZJqX0k','Joanna Soh']],
   ['Lunge',['g8-Ge9S0aUw','PureGym']],
+  ['Machine preacher curl',['dnJ1vNlhzHY','Max Euceda']],
   ['Neutral-grip cable row',['lJoozxC0Rns','PureGym']],
   ['Overhand machine row',['fnXwkWPvGB8','Charlie Cuthbert']],
   ['Overhead cable triceps extension',['OpRMRhr0Ycc','Jeff Nippard',275,295]],
@@ -102,23 +103,32 @@ const demonstrations = new Map([
 const preferredSessions = new Map([
   ['Bayesian cable curl','nippard-upper'],
   ['Bicycle crunch','tiff-dan-abs'],
+  ['Cable chest press','sulek-return-chest'],
   ['Diamond push-up','nippard-push-b'],
+  ['Dumbbell stiff-legged deadlift','cutler-legs'],
+  ['EZ-bar curl','nippard-pull-a'],
   ['Flutter kick','tiff-dan-abs'],
   ['Glute-ham raise','nippard-legs-b'],
   ['Hamstring walkout','calisthenics-family-day-5'],
   ['High knees','nml-standing'],
   ['Incline bench press','nippard-upper'],
+  ['Incline dumbbell curl','bumstead-2020-back'],
+  ['Incline machine chest press','bumstead-2020-shoulders'],
   ['Lying leg curl','nippard-lower'],
+  ['Machine biceps curl','sulek-arms'],
   ['Machine lateral raise','nippard-push-b'],
   ['Machine row','nippard-pull-a'],
   ['Machine shoulder press','nippard-push-b'],
+  ['Overhead cable curl','nippard-pull-b'],
   ['Pec deck','bumstead-chest-shoulders'],
   ['Pendulum squat','nippard-lower'],
+  ['Plate-loaded chest press','bumstead-2020-chest'],
   ['Pull-up','nippard-pull-b'],
   ['Reverse crunch','calisthenics-family-day-3'],
   ['Reverse pec deck','nippard-pull-b'],
   ['Russian twist','calisthenics-family-day-3'],
   ['Shoulder press','bumstead-chest-shoulders'],
+  ['Sissy squat','fitnessfaqs-legs'],
   ['Starfish crunch','tiff-dan-abs'],
   ['T-bar row','cutler-back'],
   ['Underhand lat pulldown','bumstead-pull'],
@@ -126,16 +136,18 @@ const preferredSessions = new Map([
 ]);
 
 function demonstrationFor(item, sessions) {
-  const direct = demonstrations.get(item.name) ?? demonstrations.get(item.baseName);
+  const exact = preferredSessions.get(item.name);
+  const direct = demonstrations.get(item.name) ?? (!exact && demonstrations.get(item.baseName));
   if (direct) {
     const [video,publisher,start,end] = direct;
     return {video,publisher,start,end};
   }
 
-  const preferred = preferredSessions.get(item.baseName);
+  const preferred = exact ?? preferredSessions.get(item.baseName);
   for (const session of sessions) {
     if (preferred && session.id!==preferred) continue;
-    const move = session.exercises.find(x=>guides.get(keyFor(x.name))?.baseName===item.baseName);
+    const move = session.exercises.find(x=>x.name===item.name)
+      ?? session.exercises.find(x=>guides.get(keyFor(x.name))?.baseName===item.baseName);
     if (!move) continue;
     const shared = session.exercises.some(x=>x.name!==move.name && x.start===move.start);
     const estimated = ['dan-singles','dan-cardio-core','tiff-dan-circuits'].includes(session.id);
@@ -144,12 +156,6 @@ function demonstrationFor(item, sessions) {
   }
 }
 
-function youtubeLinks({video,start=0,end}) {
-  const params = new URLSearchParams({playsinline:1,rel:0,autoplay:1});
-  if (start) params.set('start',start);
-  if (end) params.set('end',end);
-  return {
-    embed:'https://www.youtube-nocookie.com/embed/'+video+'?'+params,
-    watch:'https://www.youtube.com/watch?v='+video+(start?'&t='+start+'s':'')
-  };
+function youtubeWatchURL({video,start}) {
+  return 'https://www.youtube.com/watch?v='+video+(start?'&t='+start+'s':'');
 }

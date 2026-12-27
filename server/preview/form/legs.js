@@ -479,6 +479,11 @@
     ['hips','Stay in the seat','Keep your back against the pad and your thighs resting on the seat.'],
     ['knees','Extend and lower','Straighten your knees smoothly. Briefly squeeze your thighs and lower slowly without swinging the weight.']
   ], {grasp:true,props:[...chair,...roller]});
+  guide('Single-leg extension', curl({...seat,ankle2:[109,196],toe2:[128,201]},[178,148,119,95],-90), [
+    pivot,['feet','Set one shin','Place the roller just above one ankle. Rest the other foot clear of the roller.'],
+    ['knees','Extend one knee','Straighten the working leg smoothly while both thighs stay on the seat.'],
+    ['hips','Lower and switch','Lower slowly, keeping your hips level. Let the weight settle before changing sides.']
+  ], {grasp:true,props:[...chair,...roller]});
   guide('Leg curl|Seated leg curl|Seated hamstring curl', curl(seat,[95,126,159,192],90), [
     pivot,['feet','Fit the pads','Place the roller behind your lower legs just above the heels. Secure the thigh pad.'],
     ['knees','Curl underneath','Bend your knees to draw your heels down and under the seat. Keep your hips planted.'],

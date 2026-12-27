@@ -671,7 +671,7 @@ function library(back=false){
 }
 function filterLibrary(q){
   libraryQuery=q;
-  const matches=splitMode?splits.filter(s=>matchesSplit(s,q)).map(s=>{
+  const matches=splitMode?splits.filter(s=>matchesSplit(s,q,s.days.map(day=>byId(day)?.info?.title||day))).map(s=>{
     const bars=s.days.map(d=>`<i class="${d==='Rest'?'off':''}"></i>`).join('');
     const names=s.days.map(day=>byId(day)?.info?.title||day).map(esc).join(' · ');
     return button('split:'+s.id,`<p>${esc(s.creator)}</p><div class="between"><h3>${esc(s.title)}</h3>${arrow}</div><div class="cycle">${bars}</div><p>${names}</p>`,'card split-card');
@@ -688,7 +688,7 @@ function showSplit(id){
   show('Training split',`<div class="stack"><div><p>${esc(s.creator)}</p><h2>${esc(s.title)}</h2></div><p>${esc(s.notes)}</p>
     <div class="card list">${s.days.map((day,i)=>{
       const plan=byId(day)?.info;
-      const title=`<span class="day-dot">${i+1}</span><h3 class="grow">${esc(plan?.title||day)}</h3>`;
+      const title=`<span class="day-dot">${i+1}</span>${label(plan?.title||day,plan?plan.exercises.length+' exercises':'')}`;
       return plan?button('split-day:'+id+':'+day,title+arrow,'item'):`<div class="item ${day==='Rest'?'muted':''}">${title}</div>`;
     }).join('')}</div>
     <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">Original split ↗</a>
@@ -721,6 +721,9 @@ function demoButton(plan,exercise,position){
   const idx=plan.info.exercises.findIndex(x=>x.name.toLowerCase()===name.trim().toLowerCase());
   if(idx<0)return '';
   const x=plan.info.exercises[idx];
+  if(plan.info.loggingDefaults){
+    return `<a class="demo link" href="${esc(plan.data.sourceURL)}&amp;t=${x.start}s" target="_blank" rel="noopener noreferrer">Watch at ${seconds(x.start)} ↗</a>`;
+  }
   const shared=plan.info.exercises.some(other=>other!==x&&other.start===x.start);
   const title=x.short?'Short · '+seconds(x.shortSeconds):(shared?'Sequence':'Watch')+' · '+seconds(x.start);
   return button('demo:'+plan.id+':'+idx,icon('play',12)+title,'demo link','Watch '+name+' at '+seconds(x.start));
@@ -755,7 +758,7 @@ function summary(x,plan,compact,i){
   const note=x.notes?`<p class="exercise-note">${esc(x.notes)}</p>`:'';
   const reps=x.sets.map(s=>s.seconds??s.reps);
   const scheme=reps.every(n=>n===reps[0])?reps.length+' × '+reps[0]:reps.join(' / ');
-  const info=compact?scheme+(x.sets[0].seconds?' sec · ':' reps · ')+rest:rest;
+  const info=compact&&plan?.info.loggingDefaults?'':compact?scheme+(x.sets[0].seconds?' sec · ':' reps · ')+rest:rest;
   const title=mappedMuscles([x.name]).primary.length?button('muscles:view:'+i,label(x.name,info),'muscle-title grow','Muscles for '+x.name):label(x.name,info);
   return `<div class="card list"><div class="item">${title}${formButton(x.name,'view:'+i)}</div>${note}${demoButton(plan,x,'view:'+i)}
     ${compact?'':x.sets.map((s,i)=>`<div class="item"><p>Set ${i+1}</p><span>${s.kg?mass(s.kg)+' × ':''}${s.seconds?s.seconds+' sec':s.reps+' reps'}</span></div>`).join('')}</div>`;
@@ -768,7 +771,7 @@ function detail(id,split){
   const dates=(t.scheduledDays||[]).filter(k=>k>=today());
   const source=plan?`<a href="${esc(plan.data.sourceURL)}" target="_blank" rel="noopener noreferrer">${esc(plan.info.publisher||plan.info.creator)} · ${plan.info.published} ↗</a>`:'';
   show(isWorkout?'Workout':kind==='preset'?'Preset':'Routine',`<div class="stack">
-    <div>${info?`<p>${esc(info.creator)}</p>`:''}<h1>${esc(info?.title??t.name)}</h1><p>${isWorkout?dayLabel(localDate(selected))+' · '+seconds(t.durationSeconds)+' · '+mass(volume(t)):t.exercises.length+' exercises · '+t.exercises.reduce((m,e)=>m+e.sets.length,0)+' sets'}</p></div>
+    <div>${info?`<p>${esc(info.creator)}</p>`:''}<h1>${esc(info?.title??t.name)}</h1><p>${isWorkout?dayLabel(localDate(selected))+' · '+seconds(t.durationSeconds)+' · '+mass(volume(t)):t.exercises.length+' exercises · '+(info?.loggingDefaults?'Filmed session':t.exercises.reduce((m,e)=>m+e.sets.length,0)+' sets')}</p></div>
     ${previewMuscles(t.exercises)}
     ${t.notes?`<p>${esc(t.notes)}</p>`:''}${source}
     ${button('start:'+id,active?'Resume current workout':isWorkout?'Repeat workout':'Start workout','primary')}

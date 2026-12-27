@@ -27,17 +27,69 @@
     ]
   },
   {
+    "id": "sulek-return-legs",
+    "creator": "Sam Sulek",
+    "title": "Legs · Florida",
+    "video": "h65nbcfj-fg",
+    "category": "bodybuilding",
+    "published": "2026-12-22",
+    "loggingDefaults": true,
+    "notes": "Sulek planned calf and adductor work as well. The Florida footage shows these three exercises. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Lying leg curl", "reps": [10], "restSeconds": 0, "start": 680, "end": 789, "notes": "He starts with prone hamstring curls."},
+      {"name": "Barbell squat", "reps": [10], "restSeconds": 0, "start": 790, "end": 925, "notes": "He works up to 545 lb for 10 reps."},
+      {"name": "Leg extension", "reps": [10], "restSeconds": 0, "start": 938, "end": 1032, "notes": "Both legs together on the extension machine after squats."}
+    ]
+  },
+  {
+    "id": "sulek-return-arms",
+    "creator": "Sam Sulek",
+    "title": "Arms · Road trip",
+    "video": "tLlqRGqo4P8",
+    "category": "bodybuilding",
+    "published": "2026-12-21",
+    "loggingDefaults": true,
+    "notes": "Sulek reports six sets for biceps and six for triceps. He alternates blocks of curls and triceps work. The last pushdown combines two attachments. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Cable curl", "reps": [10], "restSeconds": 0, "start": 24, "end": 182, "notes": "Standing, using an angled bar on a low pulley."},
+      {"name": "Seated machine dip", "reps": [10], "restSeconds": 0, "start": 201, "end": 428, "notes": "He switches to the seated dip station."},
+      {"name": "Machine biceps curl", "reps": [10], "restSeconds": 0, "start": 450, "end": 573, "notes": "Seated with his upper arms beside the backrest."},
+      {"name": "Triceps pushdown", "reps": [10], "restSeconds": 0, "start": 580, "end": 627, "notes": "Angled bar on the high pulley. He repeats this between overhead extensions at 10:50."},
+      {"name": "Overhead cable triceps extension", "reps": [10], "restSeconds": 0, "start": 630, "end": 708, "notes": "Facing away from the tower. He repeats the overhead movement after another pushdown."},
+      {"name": "EZ-bar curl", "reps": [10], "restSeconds": 0, "start": 720, "end": 773, "notes": "Standing curls with a fixed-weight bar."},
+      {"name": "Rope triceps pushdown", "reps": [10], "restSeconds": 0, "start": 810, "end": 838, "notes": "First part of the final set."},
+      {"name": "Cable triceps pushdown", "reps": [10], "restSeconds": 0, "start": 841, "end": 870, "notes": "He switches from rope to angled bar to finish the same set."}
+    ]
+  },
+  {
     "id": "sulek-back",
     "creator": "Sam Sulek",
     "title": "Back",
     "video": "TFcyHiQt52k",
     "category": "bodybuilding",
     "published": "2026-12-20",
-    "notes": "Three sets each of pulldowns, wide rows and pullovers.",
+    "loggingDefaults": true,
+    "notes": "Back is Back. Sulek confirms all nine working sets at 15:48. This was his first back session after the bulk. Unspecified sets and reps use editable defaults in the log.",
     "exercises": [
-      {"name": "Lat pulldown", "reps": [10, 10, 10], "restSeconds": 90, "start": 406, "end": 448},
-      {"name": "Wide-grip row", "reps": [12, 12, 12], "restSeconds": 90, "start": 571, "end": 613},
-      {"name": "Lat pullover", "reps": [12, 12, 12], "restSeconds": 75, "start": 810, "end": 845}
+      {"name": "Lat pulldown", "reps": [10, 10, 10], "restSeconds": 0, "start": 368, "end": 557, "notes": "3 sets. Wide bar on a cable stack. He reduces the load after testing a heavier weight."},
+      {"name": "Wide-grip row", "reps": [10, 10, 10], "restSeconds": 0, "start": 557, "end": 737, "notes": "3 sets. Seated cable rows with an extra-wide overhand grip."},
+      {"name": "Lat pullover", "reps": [10, 10, 10], "restSeconds": 0, "start": 737, "end": 937, "notes": "3 sets. One arm at a time on the cable, braced against the tower. He works both sides."}
+    ]
+  },
+  {
+    "id": "sulek-return-chest",
+    "creator": "Sam Sulek",
+    "title": "Chest · End of the bulk",
+    "video": "4ppZx-IeQqI",
+    "category": "bodybuilding",
+    "published": "2026-12-19",
+    "loggingDefaults": true,
+    "notes": "Sulek explains the return to his four-day rotation at 24:24. The session starts with cables and ends on two machines. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Cable chest press", "reps": [10], "restSeconds": 0, "start": 1, "end": 139, "notes": "Standing press with two handles. He leans forward as he brings them together."},
+      {"name": "Incline Smith bench press", "reps": [10], "restSeconds": 0, "start": 140, "end": 236, "notes": "He works up to three plates per side on the incline."},
+      {"name": "Pec deck", "reps": [10], "restSeconds": 0, "start": 238, "end": 269, "notes": "Seated machine fly before the last press."},
+      {"name": "Machine chest press", "reps": [10], "restSeconds": 0, "start": 270, "end": 318, "notes": "Plate-loaded machine with a converging path."}
     ]
   },
   {
@@ -138,17 +190,38 @@
     ]
   },
   {
-    "id": "sulek-arms",
+    "id": "sulek-arms-82",
     "creator": "Sam Sulek",
-    "title": "Arms",
-    "video": "MRTJcW8-Rzc",
+    "title": "Arms · Day 82",
+    "video": "Z-EtdWqhMiA",
     "category": "bodybuilding",
-    "published": "2026-12-06",
-    "notes": "The Bulk Rebirth, day 80. Selected sets from the end of his biceps work and the start of triceps.",
+    "published": "2026-12-08",
+    "loggingDefaults": true,
+    "notes": "The Bulk Rebirth. Five curl variations lead into dips and pushdowns. He describes the rotation again at 23:18. Unspecified sets and reps use editable defaults in the log.",
     "exercises": [
-      {"name": "Machine preacher curl", "reps": [10, 10], "restSeconds": 75, "start": 931, "end": 989},
-      {"name": "Rope triceps pushdown", "reps": [12, 12, 12], "restSeconds": 60, "start": 1070, "end": 1128},
-      {"name": "Overhead triceps extension", "reps": [12, 12], "restSeconds": 75, "start": 1190, "end": 1244, "notes": "Sulek switches to extensions when the dip machine is taken."}
+      {"name": "Incline dumbbell curl", "reps": [10], "restSeconds": 0, "start": 735, "end": 815, "notes": "He leans back on an incline bench."},
+      {"name": "EZ-bar preacher curl", "reps": [10], "restSeconds": 0, "start": 820, "end": 907, "notes": "He lowers the weight for a drop set."},
+      {"name": "Barbell curl", "reps": [10], "restSeconds": 0, "start": 920, "end": 1028, "notes": "Standing curls with fixed-weight bars."},
+      {"name": "Cable hammer curl", "reps": [10], "restSeconds": 0, "start": 1040, "end": 1068, "notes": "Low pulley with a rope and neutral grip."},
+      {"name": "Cable curl", "reps": [10], "restSeconds": 0, "start": 1073, "end": 1112, "notes": "He switches to an angled bar at the low pulley."},
+      {"name": "Seated machine dip", "reps": [10], "restSeconds": 0, "start": 1115, "end": 1200, "notes": "First triceps movement."},
+      {"name": "Triceps pushdown", "reps": [10], "restSeconds": 0, "start": 1201, "end": 1249, "notes": "High pulley with an angled bar."}
+    ]
+  },
+  {
+    "id": "sulek-chest-81",
+    "creator": "Sam Sulek",
+    "title": "Chest · Day 81",
+    "video": "V7n76v2pTQ0",
+    "category": "bodybuilding",
+    "published": "2026-12-07",
+    "loggingDefaults": true,
+    "notes": "The Bulk Rebirth. He explains the intended rest-day spacing at 12:34 after training chest again sooner than planned. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Cable chest press", "reps": [10], "restSeconds": 0, "start": 280, "end": 384, "notes": "Standing between the pulleys, leaning forward into the press."},
+      {"name": "Cable fly", "reps": [10], "restSeconds": 0, "start": 390, "end": 478, "notes": "He brings the handles in front of his chest."},
+      {"name": "Incline machine chest press", "reps": [10], "restSeconds": 0, "start": 510, "end": 711, "notes": "Plate-loaded incline press. He starts the heavy work with three plates per side."},
+      {"name": "Cable crossover", "reps": [10], "restSeconds": 0, "start": 719, "end": 750, "notes": "He returns to the cables to finish."}
     ]
   },
   {
@@ -165,17 +238,40 @@
     ]
   },
   {
+    "id": "sulek-arms",
+    "creator": "Sam Sulek",
+    "title": "Arms · Day 80",
+    "video": "MRTJcW8-Rzc",
+    "category": "bodybuilding",
+    "published": "2026-12-06",
+    "loggingDefaults": true,
+    "notes": "The Bulk Rebirth. Biceps first, then triceps. Counts below refer to the filmed sets. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Seated cable curl", "reps": [10, 10, 10], "restSeconds": 0, "start": 498, "end": 644, "notes": "3 sets with an angled bar."},
+      {"name": "Machine biceps curl", "reps": [10, 10, 10, 10], "restSeconds": 0, "start": 650, "end": 930, "notes": "4 sets shown after adjusting the seat. He adds partial reps."},
+      {"name": "Overhead cable curl", "reps": [10, 10], "restSeconds": 0, "start": 939, "end": 1038, "notes": "2 seated sets, pulling the high cable toward his forehead."},
+      {"name": "Cable curl", "reps": [10], "restSeconds": 0, "start": 1043, "end": 1063, "notes": "Another seated set at the lower pulley."},
+      {"name": "Rope triceps pushdown", "reps": [10], "restSeconds": 0, "start": 1070, "end": 1186, "notes": "High pulley with a rope attachment."},
+      {"name": "Overhead cable triceps extension", "reps": [10, 10, 10], "restSeconds": 0, "start": 1191, "end": 1356, "notes": "3 rounds using the angled bar. The second and third start with pushdowns."},
+      {"name": "Triceps pushdown", "reps": [10, 10], "restSeconds": 0, "start": 1255, "end": 1279, "notes": "2 sets interleaved with the overhead extensions, at 20:55 and 21:44."},
+      {"name": "Seated machine dip", "reps": [10], "restSeconds": 0, "start": 1356, "end": 1441, "notes": "He moves to heavy dips when the machine becomes available."},
+      {"name": "Cable triceps pushdown", "reps": [10], "restSeconds": 0, "start": 1441, "end": 1475, "notes": "One final bar pushdown after dips."}
+    ]
+  },
+  {
     "id": "sulek-legs",
     "creator": "Sam Sulek",
-    "title": "Legs",
+    "title": "Legs · Day 78",
     "video": "-JsMUJS2PlM",
     "category": "bodybuilding",
     "published": "2026-12-04",
-    "notes": "The Bulk Rebirth, day 78. Hamstring curls first, then extensions before squatting.",
+    "loggingDefaults": true,
+    "notes": "The Bulk Rebirth. Hamstring work first, then single-leg and two-leg extensions on either side of his squat. Unspecified sets and reps use editable defaults in the log.",
     "exercises": [
-      {"name": "Leg curl", "reps": [12, 12, 12], "restSeconds": 75, "start": 519, "end": 569},
-      {"name": "Leg extension", "reps": [10, 10, 10], "restSeconds": 75, "start": 755, "end": 809},
-      {"name": "Squat", "reps": [8, 8, 8], "restSeconds": 150, "start": 961, "end": 1025}
+      {"name": "Lying leg curl", "reps": [10], "restSeconds": 0, "start": 437, "end": 678, "notes": "He starts light and calls the final set at 10:39."},
+      {"name": "Single-leg extension", "reps": [10], "restSeconds": 0, "start": 685, "end": 943, "notes": "He alternates legs, aiming for 10 per side and then progressively fewer reps."},
+      {"name": "Squat", "reps": [11], "restSeconds": 0, "start": 1043, "end": 1148, "notes": "One working set with five plates per side. He confirms 11 reps later in the video."},
+      {"name": "Leg extension", "reps": [10, 10, 10], "restSeconds": 0, "start": 1323, "end": 1584, "notes": "3 rounds using both legs. He combines lighter holds with heavier reps and finishes with pulses."}
     ]
   },
   {
@@ -254,15 +350,18 @@
   {
     "id": "sulek-chest",
     "creator": "Sam Sulek",
-    "title": "Chest",
+    "title": "Chest · Day 71",
     "video": "eWVeg8O-mAQ",
     "category": "bodybuilding",
     "published": "2026-11-20",
-    "notes": "The Bulk Rebirth, day 71. Upper-chest cable presses followed by a pec deck and machine press pairing. Sulek explains his rotation at 6:00.",
+    "loggingDefaults": true,
+    "notes": "The Bulk Rebirth. Incline cable work, a two-round superset and two cable finishers. Unspecified sets and reps use editable defaults in the log.",
     "exercises": [
-      {"name": "Cable chest press", "reps": [10, 10, 10, 10], "restSeconds": 90, "start": 605, "end": 669},
-      {"name": "Pec deck", "reps": [10, 10], "restSeconds": 0, "start": 973, "end": 1042, "notes": "Superset · 1 of 2. He moves straight to the press."},
-      {"name": "Machine chest press", "reps": [6, 6], "restSeconds": 120, "start": 973, "end": 1042, "notes": "Superset · 2 of 2. Enter the reps you complete."}
+      {"name": "Incline cable chest press", "reps": [10, 10, 10, 10], "restSeconds": 0, "start": 605, "end": 889, "notes": "Low pulleys with palms turned slightly up. He proposes four or five sets and targets 20 on the lighter finish."},
+      {"name": "Pec deck", "reps": [10, 10], "restSeconds": 0, "start": 973, "end": 1005, "notes": "2 rounds with the machine press. He aims for about 10–15 reps and uses 1½ reps in round two."},
+      {"name": "Machine chest press", "reps": [10, 10], "restSeconds": 0, "start": 1005, "end": 1042, "notes": "2 rounds, immediately after the pec deck. He lowers the weight on the second press."},
+      {"name": "Cable chest press", "reps": [10], "restSeconds": 0, "start": 1191, "end": 1256, "notes": "One set shown. He leans forward and presses down and across."},
+      {"name": "Cable fly", "reps": [10], "restSeconds": 0, "start": 1256, "end": 1338, "notes": "One set shown. The handles travel from shoulder height toward the hips."}
     ]
   },
   {
@@ -751,6 +850,123 @@
       {"name": "Triceps pushdown", "reps": [8, 8, 8], "restSeconds": 0, "start": 585, "end": 612, "notes": "Superset · 1 of 2. Squeeze half."},
       {"name": "Overhead triceps extension", "reps": [8, 8, 8], "restSeconds": 75, "start": 607, "end": 652, "notes": "Superset · 2 of 2. Stretched half."},
       {"name": "Cross-body triceps extension", "reps": [10, 10], "restSeconds": 60, "start": 655, "end": 689, "notes": "10–12 reps per side"}
+    ]
+  },
+  {
+    "id": "bumstead-2020-quads",
+    "creator": "Chris Bumstead",
+    "title": "Quads & calves",
+    "video": "UCnev6usxZk",
+    "category": "bodybuilding",
+    "published": "2020-12-15",
+    "loggingDefaults": true,
+    "notes": "2020 Olympia prep. His final quad day in Ottawa. The two leg extension blocks fall on either side of presses and squats. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Leg extension", "reps": [10], "restSeconds": 0, "start": 49, "end": 219, "notes": "Plate-loaded machine. Multiple sets are shown before and after his introduction."},
+      {"name": "Leg press", "reps": [24], "restSeconds": 0, "start": 230, "end": 422, "notes": "Plate-loaded sled. The count reaches 24 during one set."},
+      {"name": "Bodyweight squat", "reps": [10], "restSeconds": 0, "start": 425, "end": 466, "notes": "He holds the machine for support after the leg press."},
+      {"name": "Sissy squat", "reps": [10], "restSeconds": 0, "start": 475, "end": 524, "notes": "He holds the fixed bar, leaning back as the knees bend."},
+      {"name": "Seated leg extension", "reps": [10], "restSeconds": 0, "start": 531, "end": 614, "notes": "On a different machine, his partner assists and he holds some reps at the top."},
+      {"name": "Hip adduction", "reps": [10], "restSeconds": 0, "start": 620, "end": 661, "notes": "Seated machine with pads on the insides of his knees. He returns to this exercise at 11:30."},
+      {"name": "Seated calf raise", "reps": [10], "restSeconds": 0, "start": 665, "end": 744, "notes": "Alternated with hip adduction."},
+      {"name": "Stair climber", "seconds": [900], "restSeconds": 0, "start": 746, "end": 773, "notes": "Bumstead describes 15 minutes on the stairs after leg days in his split overview."}
+    ]
+  },
+  {
+    "id": "bumstead-2020-chest",
+    "creator": "Chris Bumstead",
+    "title": "Chest & triceps",
+    "video": "yFdbirlDYsY",
+    "category": "bodybuilding",
+    "published": "2020-12-11",
+    "loggingDefaults": true,
+    "notes": "2020 Olympia prep. Thirteen days out, Bumstead shortened his pressing range and reduced volume because of shoulder discomfort. Two rounds of pec deck and dips follow three presses. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Incline Smith bench press", "reps": [14], "restSeconds": 0, "start": 104, "end": 229, "notes": "His partner counts 14 on a later set. Bumstead describes his top load as three plates and a 25 per side."},
+      {"name": "Plate-loaded chest press", "reps": [10], "restSeconds": 0, "start": 230, "end": 357, "notes": "His training partner helps him start the press and assists late reps."},
+      {"name": "Machine chest press", "reps": [10], "restSeconds": 0, "start": 375, "end": 491, "notes": "Neutral grip on a seated weight-stack machine. His partner adds resistance early, then assists as he tires."},
+      {"name": "Pec deck", "reps": [10, 10], "restSeconds": 0, "start": 492, "end": 520, "notes": "Paired with dips. Two rounds are shown. He returns to the pec deck at 9:12."},
+      {"name": "Dip", "reps": [16, 10], "restSeconds": 0, "start": 522, "end": 545, "notes": "Bodyweight dips with a forward lean immediately after the pec deck. His partner counts to 16 on the first round. A second round appears at 9:50."},
+      {"name": "Rope triceps pushdown", "reps": [10], "restSeconds": 0, "start": 607, "end": 665, "notes": "Both hands on the rope at the high pulley."},
+      {"name": "Single-arm cable triceps extension", "reps": [10], "restSeconds": 0, "start": 666, "end": 689, "notes": "He braces one hand against the upright and presses down with the other."}
+    ]
+  },
+  {
+    "id": "bumstead-2020-back",
+    "creator": "Chris Bumstead",
+    "title": "Back & biceps",
+    "video": "ttJKjgWG4cQ",
+    "category": "bodybuilding",
+    "published": "2020-12-08",
+    "loggingDefaults": true,
+    "notes": "2020 Olympia prep. Four rows for back thickness, then pull-ups and five curl variations. Counts refer to individual filmed efforts. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Chest-supported machine row", "reps": [10], "restSeconds": 0, "start": 130, "end": 320, "notes": "He positions an incline bench in a plate-loaded row machine for support."},
+      {"name": "High row", "reps": [14], "restSeconds": 0, "start": 340, "end": 453, "notes": "Plate-loaded machine with the chest braced. His partner counts to 14 on the first filmed effort."},
+      {"name": "One-arm dumbbell row", "reps": [13], "restSeconds": 0, "start": 460, "end": 653, "notes": "He braces one hand on an incline bench. His partner counts to 13 on each side in the first pair shown."},
+      {"name": "Underhand seated cable row", "reps": [10], "restSeconds": 0, "start": 658, "end": 739, "notes": "He uses an angled EZ-bar attachment and an underhand grip."},
+      {"name": "Wide-grip pull-up", "reps": [10], "restSeconds": 0, "start": 750, "end": 778, "notes": "Bodyweight pull-ups using a wide overhand grip."},
+      {"name": "Standing dumbbell curl", "reps": [10], "restSeconds": 0, "start": 780, "end": 797, "notes": "Both arms curl together."},
+      {"name": "Incline dumbbell curl", "reps": [10], "restSeconds": 0, "start": 802, "end": 875, "notes": "He sits back against the angled bench. His partner calls for a drop set at 14:29."},
+      {"name": "Alternating dumbbell curl", "reps": [10], "restSeconds": 0, "start": 880, "end": 903, "notes": "Standing again, he alternates arms and turns his palms up."},
+      {"name": "Hammer curl", "reps": [10], "restSeconds": 0, "start": 906, "end": 966, "notes": "Alternating arms with a neutral grip. He changes to lighter dumbbells at 15:24."},
+      {"name": "EZ-bar curl", "reps": [10], "restSeconds": 0, "start": 977, "end": 1005, "notes": "He finishes standing with a fixed-weight EZ bar. His partner assists at the end."}
+    ]
+  },
+  {
+    "id": "bumstead-2020-shoulders",
+    "creator": "Chris Bumstead",
+    "title": "Shoulders & upper chest",
+    "video": "-iRZCS0brC4",
+    "category": "bodybuilding",
+    "published": "2020-11-30",
+    "loggingDefaults": true,
+    "notes": "2020 Olympia prep. The shoulder session includes a plate-loaded incline press. In his split overview Bumstead also mentions pec deck as a usual finisher. That fly is absent from this edit. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Seated dumbbell shoulder press", "reps": [10], "restSeconds": 0, "start": 698, "end": 724},
+      {"name": "Incline machine chest press", "reps": [10], "restSeconds": 0, "start": 728, "end": 779, "notes": "Plate-loaded press."},
+      {"name": "Reverse pec deck", "reps": [10], "restSeconds": 0, "start": 793, "end": 812},
+      {"name": "Chest-supported rear delt raise", "reps": [10], "restSeconds": 0, "start": 812, "end": 826},
+      {"name": "Cable front raise", "reps": [10], "restSeconds": 0, "start": 850, "end": 861, "notes": "Rope attachment."},
+      {"name": "Standing machine shoulder press", "reps": [10], "restSeconds": 0, "start": 861, "end": 885, "notes": "He faces the machine for the last press before posing."}
+    ]
+  },
+  {
+    "id": "bumstead-2020-arms",
+    "creator": "Chris Bumstead",
+    "title": "Arms",
+    "video": "69Qyygb1gJw",
+    "category": "bodybuilding",
+    "published": "2020-11-21",
+    "loggingDefaults": true,
+    "notes": "2020 Olympia prep. Four and a half weeks out. Bumstead and Axel train triceps first, then biceps. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Rope triceps pushdown", "reps": [10], "restSeconds": 0, "start": 267, "end": 315, "notes": "Assisted final reps with holds."},
+      {"name": "Close-grip bench press", "reps": [10], "restSeconds": 0, "start": 321, "end": 447, "notes": "Flat barbell bench. His spotter removes weight during the set."},
+      {"name": "Single-arm overhead dumbbell triceps extension", "reps": [10], "restSeconds": 0, "start": 457, "end": 535, "notes": "One arm at a time."},
+      {"name": "EZ-bar preacher curl", "reps": [10], "restSeconds": 0, "start": 550, "end": 680},
+      {"name": "Seated dumbbell curl", "reps": [10], "restSeconds": 0, "start": 690, "end": 735},
+      {"name": "Standing dumbbell curl", "reps": [10], "restSeconds": 0, "start": 737, "end": 761},
+      {"name": "Hammer curl", "reps": [10], "restSeconds": 0, "start": 771, "end": 794}
+    ]
+  },
+  {
+    "id": "bumstead-2020-hamstrings",
+    "creator": "Chris Bumstead",
+    "title": "Hamstrings & lats",
+    "video": "tyiDN2-zk7A",
+    "category": "bodybuilding",
+    "published": "2020-11-17",
+    "loggingDefaults": true,
+    "notes": "2020 Olympia prep. Hamstrings and glutes first, then two pulldown variations and rope pullovers for back width. Unspecified sets and reps use editable defaults in the log.",
+    "exercises": [
+      {"name": "Seated leg curl", "reps": [10], "restSeconds": 0, "start": 255, "end": 410},
+      {"name": "Dumbbell stiff-legged deadlift", "reps": [10], "restSeconds": 0, "start": 428, "end": 593, "notes": "He holds a dumbbell in each hand and describes the hinge at 13:19."},
+      {"name": "Back extension", "reps": [10], "restSeconds": 0, "start": 620, "end": 773, "notes": "45-degree bench. He starts with a band and continues with body weight."},
+      {"name": "Bulgarian split squat", "reps": [10], "restSeconds": 0, "start": 780, "end": 910, "notes": "Dumbbells, rear foot elevated and torso angled forward."},
+      {"name": "Machine lat pulldown", "reps": [10], "restSeconds": 0, "start": 940, "end": 1032, "notes": "First plate-loaded pulldown machine."},
+      {"name": "Plate-loaded lat pulldown", "reps": [10], "restSeconds": 0, "start": 1098, "end": 1200, "notes": "He switches to a second plate-loaded machine with a different handle position."},
+      {"name": "Cable pullover", "reps": [10], "restSeconds": 0, "start": 1204, "end": 1360, "notes": "Two rope attachments on a high pulley."}
     ]
   }
 ]

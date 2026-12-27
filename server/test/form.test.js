@@ -7,8 +7,8 @@ import presets from '../preview/creators.json' with { type: 'json' };
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const scripts = [...read('../preview/form/index.html').matchAll(/src="(.+?\.js)"/g)]
   .filter(([,name])=>name!=='player.js').map(([,name])=>read('../preview/form/'+name));
-const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeLinks } = runInNewContext(
-  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeLinks })', {atob,URLSearchParams}
+const { guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL } = runInNewContext(
+  scripts.join('\n') + '\n({ guides, keyFor, sceneFor, interpolate, equipment, cameraFor, gripAxis, drawFigure, demonstrationFor, youtubeWatchURL })', {atob}
 );
 
 test('all creator movements and both exercise pickers have form guides', () => {
@@ -51,19 +51,24 @@ test('every movement has a YouTube source independent of workout ordering', () =
     assert.deepEqual(demonstrationFor(item,reversed),demo,item.name);
     assert.match(demo.video,/^[\w-]{11}$/);
     assert.ok(demo.publisher,item.name);
-    const {embed,watch} = youtubeLinks(demo);
-    const player = new URL(embed);
-    assert.equal(player.origin,'https://www.youtube-nocookie.com');
-    assert.equal(player.pathname,'/embed/'+demo.video);
-    const original = new URL(watch);
+    const original = new URL(youtubeWatchURL(demo));
     assert.equal(original.origin,'https://www.youtube.com');
+    assert.equal(original.pathname,'/watch');
     assert.equal(original.searchParams.get('v'),demo.video);
     if (demo.start) assert.equal(original.searchParams.get('t'),demo.start+'s');
     if (demo.end!==undefined) {
       assert.ok(demo.start>=0 && demo.end>demo.start);
-      assert.equal(Number(player.searchParams.get('start')),demo.start);
-      assert.equal(Number(player.searchParams.get('end')),demo.end);
     }
+  }
+});
+
+test('bench and machine chest press open their YouTube tutorials at the correct start', () => {
+  const link = name=>youtubeWatchURL(demonstrationFor(guides.get(keyFor(name)),presets));
+  for (const name of ['Bench','Bench press','Barbell bench press']) {
+    assert.equal(link(name),'https://www.youtube.com/watch?v=hWbUlkb5Ms4');
+  }
+  for (const name of ['Chest press','Machine chest press']) {
+    assert.equal(link(name),'https://www.youtube.com/watch?v=unpNp3Wi2Gk&t=733s');
   }
 });
 
@@ -76,7 +81,7 @@ test('coaching videos match the exercise, equipment, grip and range of motion', 
   for (const [a,b] of [['Bench press','Dumbbell bench press'],['Hammer curl','Seated hammer curl'],
       ['Machine row','Hammer Strength row'],['Pendlay row','Deficit Pendlay row'],
       ['Squat','Bodyweight squat'],['Rope triceps pushdown','Triceps pushdown']]) {
-    assert.notEqual(youtubeLinks(demo(a)).watch,youtubeLinks(demo(b)).watch,a);
+    assert.notEqual(youtubeWatchURL(demo(a)),youtubeWatchURL(demo(b)),a);
   }
   for (const name of ['Preacher curl','Dumbbell pullover']) {
     assert.notEqual(demo(name).video,'spKGN0XzErU','Avoid the bottom-half-only segment for '+name);

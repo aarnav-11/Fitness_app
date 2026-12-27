@@ -17,7 +17,12 @@ customElements.define('form-guide', class extends HTMLElement {
       <button id="film">YouTube</button>
       <button id="illustration">Animated steps</button>
     </div>
-    <div id="media" hidden></div>
+    <a id="watch" hidden rel="noopener noreferrer">
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="24" fill="var(--accent)"/><path d="M19 14l16 10-16 10Z" fill="#14150f"/>
+      </svg>
+      <strong></strong><span></span><small></small>
+    </a>
     <div class="stage" hidden>
       <div class="view"><span id="focus"></span><span id="overhead" hidden>Overhead view</span></div>
       <canvas aria-hidden="true"></canvas>
@@ -54,9 +59,10 @@ function mountPlayer(host,root) {
   const slider = $('input[type=range]');
   const requested = host.getAttribute('exercise') ?? decodeURIComponent(location.hash.slice(1));
   const match = guides.get(keyFor(requested));
-  const media = $('#media');
+  const watch = $('#watch');
+  if (location.protocol!=='file:') watch.target = '_blank';
   let sessions = host.sessions ?? window.formSessions;
-  let item, scene, step, phase, lastTime, frame, demo;
+  let item, scene, step, phase, lastTime, frame;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function draw() {
@@ -100,57 +106,26 @@ function mountPlayer(host,root) {
     draw();
   }
 
-  function clearMedia() {
-    media.replaceChildren();
-  }
-
-  function showDemo() {
-    const links = youtubeLinks(demo);
-    media.innerHTML = `<a id="watch" target="_blank" rel="noopener">
-      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="24" fill="var(--accent)"/><path d="M19 14l16 10-16 10Z" fill="#14150f"/>
-      </svg>
-      <strong></strong><span></span>
-      </a><div class="source"><span></span>
-      <a target="_blank" rel="noopener">Watch on YouTube ↗</a></div>`;
-    const watch = $('#watch');
-    watch.href = links.embed;
+  function showDemo(demo) {
+    watch.href = youtubeWatchURL(demo);
     watch.querySelector('strong').textContent = demo.publisher;
-    watch.querySelector('span').textContent = demo.shared ? 'Play exercise sequence' : 'Play demonstration';
-    watch.setAttribute('aria-label','Play '+item.name+' with '+demo.publisher);
+    watch.querySelector('span').textContent = demo.shared ? 'Watch sequence on YouTube ↗' : 'Watch on YouTube ↗';
     const clock = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-    $('.source span').textContent = demo.end
+    watch.querySelector('small').textContent = demo.end
       ? (demo.estimated?'Approx. ':'')+clock(demo.start)+' – '+clock(demo.end) : 'Full video';
-    $('.source a').href = links.watch;
-    // The app opens its native YouTube player to supply the app's Referer.
-    if (location.protocol==='file:') {
-      for (const link of media.querySelectorAll('a')) link.removeAttribute('target');
-      return;
-    }
-    watch.onclick = event => {
-      event.preventDefault();
-      const frame = document.createElement('iframe');
-      frame.title = item.name+' demonstration';
-      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.src = links.embed;
-      watch.replaceWith(frame);
-    };
   }
 
   function setMode(film) {
-    clearMedia();
-    media.hidden = !film;
+    watch.hidden = !film;
     $('.stage').hidden = film;
     $('#film').setAttribute('aria-pressed',film);
     $('#illustration').setAttribute('aria-pressed',!film);
     playback(playing);
-    if (film) showDemo();
-    else draw();
+    if (!film) draw();
   }
 
-  $('#film').onclick = () => { if (media.hidden) setMode(true); };
-  $('#illustration').onclick = () => { if (!media.hidden) setMode(false); };
+  $('#film').onclick = () => { if (watch.hidden) setMode(true); };
+  $('#illustration').onclick = () => { if (!watch.hidden) setMode(false); };
 
   function showGuide(guide) {
     item = guide;
@@ -164,7 +139,8 @@ function mountPlayer(host,root) {
       button.onclick = () => selectStep(i);
       return button;
     }));
-    demo = demonstrationFor(item,sessions ?? []);
+    const demo = demonstrationFor(item,sessions ?? []);
+    if (demo) showDemo(demo);
     $('.modes').hidden = !demo;
     selectStep(0);
     setMode(!!demo);
@@ -173,7 +149,6 @@ function mountPlayer(host,root) {
 
   function chooseGuide() {
     cancelAnimationFrame(frame);
-    clearMedia();
     $('main').hidden = true;
     $('#library').hidden = false;
     if (requested) $('#custom').textContent = 'No exact guide for “'+requested+'”. Choose the same movement to see its form. Your log will keep its original name.';
@@ -221,7 +196,6 @@ function mountPlayer(host,root) {
     });
   }
   return () => {
-    clearMedia();
     observer.disconnect();
     cancelAnimationFrame(frame);
   };

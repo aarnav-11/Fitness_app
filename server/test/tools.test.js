@@ -54,9 +54,9 @@ test('MCP discovery distinguishes reads from writes and publishes usable schemas
 
 test('creator library has one source per session and valid segments for every exercise', async t => {
   const { call } = await connect(t);
-  assert.equal(new Set(presets.map(p => p.id)).size, 40);
+  assert.equal(new Set(presets.map(p => p.id)).size, 51);
   assert.equal(new Set(presets.map(p => p.video)).size, presets.length);
-  assert.equal(presets.flatMap(p => p.exercises).length, 303);
+  assert.equal(presets.flatMap(p => p.exercises).length, 383);
   assert.equal((await call('list_presets', {})).presets.length, presets.length);
   for (const p of presets) {
     assert.match(p.id, /^[a-z0-9-]+$/);
@@ -246,11 +246,37 @@ test('invalid writes and reused request IDs leave the database intact', async t 
 });
 
 
+test('Olympia and Sulek splits link to their own filmed workouts in order', async t => {
+  const { call } = await connect(t);
+  const { splits } = await call('list_presets', {});
+  const cycle = id => splits.find(s => s.id === id).days;
+  const olympia = cycle('bumstead-olympia');
+  const days = olympia.map(id => presets.find(p => p.id === id));
+  assert.deepEqual(days.map(p => p?.video ?? 'Rest'), [
+    'yFdbirlDYsY','UCnev6usxZk','ttJKjgWG4cQ','Rest','-iRZCS0brC4','tyiDN2-zk7A','69Qyygb1gJw','Rest'
+  ]);
+  assert.deepEqual(days[0].exercises.map(x => x.name), [
+    'Incline Smith bench press','Plate-loaded chest press','Machine chest press','Pec deck','Dip',
+    'Rope triceps pushdown','Single-arm cable triceps extension'
+  ]);
+  assert.deepEqual(cycle('sulek-return'), ['sulek-return-legs','sulek-return-chest','sulek-back','sulek-return-arms']);
+  assert.deepEqual(cycle('sulek-rebirth'), ['sulek-chest-81','sulek-arms-82','Rest','sulek-chest','sulek-arms','sulek-legs']);
+  for (const id of [...olympia,...cycle('sulek-return'),...cycle('sulek-rebirth')]) {
+    if (id === 'Rest') continue;
+    const p = presets.find(entry => entry.id === id);
+    assert.ok(p.loggingDefaults && p.exercises.length >= 3,id);
+    assert.ok(p.exercises.every((x,i) => !i || x.start > p.exercises[i-1].start),id);
+  }
+  const back = await call('list_presets', {query:'Sam Sulek back'});
+  assert.deepEqual(back.splits.map(s => s.id),['sulek-return']);
+  assert.deepEqual(back.presets[0].movements.map(m => m.reps.length),[3,3,3]);
+});
+
 test('latest first, creator-only Olympia videos, category, muscle and split searches', async t => {
   const { call } = await connect(t);
   const all = await call('list_presets', {});
   assert.ok(all.presets.every((p, i) => !i || p.published <= all.presets[i-1].published));
-  assert.equal(all.splits.length, 5);
+  assert.equal(all.splits.length, 6);
   const chris = await call('list_presets', { query: 'CBum' });
   assert.ok(chris.presets.every(x => x.channel === 'Chris Bumstead'));
   assert.equal(chris.presets[0].source_url, 'https://www.youtube.com/watch?v=ZQPVYJc1cpM');
