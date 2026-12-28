@@ -78,7 +78,7 @@ On iPhone, **Estimate jaw outline from a selfie** is optional. Pick a clear, str
 - Enter each load directly in its set row under **Weight (kg)** or **Weight (lb)**. Leave the field blank or use zero for bodyweight.
 - Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.
 - Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
-- **Nutrition → +** offers meals you often log at the selected time. Tap one to fill in its latest calories, macros and estimated flag, adjust the portion and tap **Save**. Changing the time updates the suggestions. Meals already logged in that window stay out of the suggestions.
+- **Nutrition → +** offers meals you often log at the selected time. Tap one to fill in its latest calories and macros, adjust the portion and tap **Save**. Changing the time updates the suggestions. Meals already logged in that window stay out of the suggestions.
 - Meal and exercise suggestions need two separate days of history in the last four weeks. The top three appear in order of frequency, with the most recent first for ties.
 - Tap **Body weight** in [Progress](http://localhost:4173/?progress) to open your weigh-ins. Volume is external weight multiplied by completed reps. The Workouts grid counts distinct workout days in the previous and current calendar months.
 - In **Personal bests**, tap a lift and drag across the chart to see each session’s top set. The heaviest load wins, with reps breaking ties. Bodyweight movements track reps. Timed intervals stay in your workout log.
@@ -179,7 +179,7 @@ Only enter **OWNER_KEY** on the approval page at your own server address. Keep b
 
 Attach a meal photo or supply a video transcript to the assistant you connected. The assistant interprets the content and calls Setline with structured values. The server stores records and optional source links. It does not retrieve videos, process images, or call a paid AI API.
 
-> Estimate this meal’s calories and macros. Tell me what portion sizes you assumed, then log it in Setline as an estimate.
+> Estimate this meal’s calories and macros. Tell me what portion sizes you assumed, then log it in Setline.
 
 > Find CBum’s pull day in Setline. Show me the sets and the video for the rows. Save the preset for Friday with the weights blank.
 

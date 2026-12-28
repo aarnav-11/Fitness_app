@@ -25,7 +25,7 @@ swift test
 ## Nutrition and calendar
 
 - The Swift checks cover local midnight, days without meals, missing goals, overages and completed workouts. A planned routine leaves the workout half of the outline empty. Multiple completions on one day still count as one workout day.
-- The local MCP test writes an estimated meal and a protein goal while Swift is closed. On reopen, Swift checks 40 g of protein toward 130 g, 60 g of carbs and 18 g of fat. Logging the completed workout fills the blue half for that day. Deleting the meal clears the macro pills and preserves the workout.
+- The local MCP test writes a meal and a protein goal while Swift is closed. On reopen, Swift checks 40 g of protein toward 130 g, 60 g of carbs and 18 g of fat. Logging the completed workout fills the blue half for that day. Deleting the meal clears the macro pills and preserves the workout.
 - Preview DOM tests used a temporary journal to edit a meal, exceed a target, clear and restore a goal, and add food to a workout-only day and an empty day. A separate run checked 392 consecutive dates, month labels, training indicators and selecting an earlier date in [daily history](Nutrition.png). The Workouts card showed 61 dates across November and December and counted 33 distinct workout days in the preview journal. Two-month checks covered a year boundary, both lengths of February and multiple workouts on one day. The selected day showed the workout and all three macros. A separate check confirmed that marking or undoing Face updates the outline independently of workouts across Nutrition, Calendar and the Workouts mini-calendar. The same calendar also opened planned sessions and allowed past meals, workouts and weigh-ins to be added.
 
 ## Creator workout checks

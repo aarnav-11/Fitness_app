@@ -5,7 +5,7 @@ import { Journal, syncInput } from '../src/journal.js';
 
 const meal = {
   id: randomUUID(), kind: 'meal', at: 1789948800,
-  data: { name: 'Oats', calories: 350, protein: 20, carbs: 48, fat: 9, estimated: true }
+  data: { name: 'Oats', calories: 350, protein: 20, carbs: 48, fat: 9 }
 };
 
 test('sync merges independent writes, tolerates retries and propagates deletions', () => {

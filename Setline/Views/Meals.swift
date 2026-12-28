@@ -155,11 +155,7 @@ struct MealRow: View {
             }
             Text("\(meal.protein.number)g protein · \(meal.carbs.number)g carbs · \(meal.fat.number)g fat")
                 .font(.subheadline).foregroundStyle(Color.muted).multilineTextAlignment(.leading)
-            HStack(spacing: 6) {
-                Text(time, style: .time)
-                if meal.estimated { Text("·  Estimated") }
-            }
-            .font(.caption).foregroundStyle(Color.muted)
+            Text(time, style: .time).font(.caption).foregroundStyle(Color.muted)
         }
         .padding(17).card(radius: 21)
         .accessibilityElement(children: .combine)

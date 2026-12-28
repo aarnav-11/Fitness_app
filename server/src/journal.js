@@ -17,7 +17,8 @@ export const grams = z.number().min(0).max(10000);
 export const weeklyWorkouts = z.int().min(1).max(21);
 const kg = z.number().min(0).max(5000);
 const bodyWeight = kg.positive();
-const meal = z.strictObject({ name, calories, protein: grams, carbs: grams, fat: grams, estimated: z.boolean() });
+const meal = z.strictObject({ name, calories, protein: grams, carbs: grams, fat: grams, estimated: z.boolean().optional() })
+  .transform(({ estimated, ...nutrition }) => nutrition);
 export const faceRoutine = z.strictObject({
   name, moves: z.array(z.enum(face.exercises.map(move => move.name))).min(1).max(50)
     .refine(moves => new Set(moves).size === moves.length, 'Select each exercise once.')
@@ -63,6 +64,13 @@ export const syncInput = z.strictObject({
 export class JournalError extends Error {}
 export class AccountMismatch extends JournalError {}
 
+// Normalize older meals on read so a retry without the retired flag is still the same entry.
+function readEntry(row) {
+  const value = JSON.parse(row.json);
+  if (value.kind === 'meal') delete value.data.estimated;
+  return value;
+}
+
 export class Journal {
   constructor(path) {
     this.db = new DatabaseSync(path);
@@ -96,12 +104,12 @@ export class Journal {
 
   get(id) {
     const row = this.db.prepare('SELECT json FROM entries WHERE id = ?').get(id);
-    return row && JSON.parse(row.json);
+    return row && readEntry(row);
   }
 
   list(kind) {
     return this.db.prepare('SELECT json FROM entries WHERE kind = ? ORDER BY seq DESC').all(kind)
-      .map(row => JSON.parse(row.json));
+      .map(readEntry);
   }
 
   save(value) {
@@ -146,7 +154,7 @@ export class Journal {
       const lookup = this.db.prepare('SELECT seq, json FROM entries WHERE id = ?');
       for (const change of changes) {
         const previous = lookup.get(change.id);
-        if (previous && isDeepStrictEqual(JSON.parse(previous.json), change)) continue;
+        if (previous && isDeepStrictEqual(readEntry(previous), change)) continue;
         if (previous && previous.seq > cursor) {
           conflicts.push(change.id);
           continue;
@@ -158,7 +166,7 @@ export class Journal {
       return {
         accountEmail: owner?.email ?? accountEmail,
         databaseID: this.databaseID, cursor: rows.at(-1)?.seq ?? cursor,
-        changes: rows.map(row => JSON.parse(row.json)), conflicts
+        changes: rows.map(readEntry), conflicts
       };
     });
   }

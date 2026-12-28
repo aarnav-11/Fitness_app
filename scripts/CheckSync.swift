@@ -35,7 +35,7 @@ import Foundation
             try await sync()
             let entries = journal.entries
             precondition(entries.weights.count == 3)
-            precondition(entries.meals.first?.meal?.estimated == true)
+            precondition(entries.meals.first?.meal?.calories == 570)
             precondition(journal.goals.protein == 130)
             let daily = entries.nutritionByDay()
             let macros = daily.values.first!.macros(toward: journal.goals)

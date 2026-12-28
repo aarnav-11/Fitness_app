@@ -87,7 +87,6 @@ struct Meal: Codable, Equatable {
     var protein: Double
     var carbs: Double
     var fat: Double
-    var estimated: Bool
 }
 
 struct Nutrition {

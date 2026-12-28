@@ -27,8 +27,8 @@ function seed() {
   for (const [i, kg] of [82.4,82.9,83.1,82.8,83.3,84,83.8,84.2,84.7].entries()) {
     add('weight', { kg }, i ? timestamp(i * 3, 8) : Date.now() / 1000 - 1980);
   }
-  add('meal', { name: 'Oats and berries', calories: 430, protein: 16, carbs: 58, fat: 14, estimated: false }, timestamp(0, 8));
-  add('meal', { name: 'Rice bowl with grilled chicken', calories: 625, protein: 45, carbs: 76, fat: 16, estimated: true }, timestamp(0, 13));
+  add('meal', { name: 'Oats and berries', calories: 430, protein: 16, carbs: 58, fat: 14 }, timestamp(0, 8));
+  add('meal', { name: 'Rice bowl with grilled chicken', calories: 625, protein: 45, carbs: 76, fat: 16 }, timestamp(0, 13));
   const menu = [
     ['Yogurt, berries and granola', 480, 32, 61, 12],
     ['Paneer and rice bowl', 680, 38, 78, 24],
@@ -39,7 +39,7 @@ function seed() {
     const count = [3,4,2,3,0,4,1,4,3,2,4,0,3][day % 13];
     for (let i = 0; i < count; i++) {
       const [name, calories, protein, carbs, fat] = menu[(i + day) % menu.length];
-      add('meal', { name, calories, protein, carbs, fat, estimated: true }, timestamp(day, 8 + i * 4));
+      add('meal', { name, calories, protein, carbs, fat }, timestamp(day, 8 + i * 4));
     }
   }
   const days = [1,2,4,6,8,9,11,13,15,17,19,20,22,23,25,27,29,31,33,34,36,37,39,41,

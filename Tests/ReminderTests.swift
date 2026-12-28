@@ -11,7 +11,7 @@ final class ReminderTests: XCTestCase {
     }
 
     private func meal(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Entry {
-        Entry(.meal(Meal(name: "Test", calories: 300, protein: 20, carbs: 30, fat: 10, estimated: false)),
+        Entry(.meal(Meal(name: "Test", calories: 300, protein: 20, carbs: 30, fat: 10)),
               at: date(day, hour, minute))
     }
 

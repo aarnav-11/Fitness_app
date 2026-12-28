@@ -32,7 +32,10 @@ export function httpApp(journal, { origin, appKey, ownerKey, timeZone, extraRedi
   }, express.json({ limit: '8mb', inflate: false }), (req, res) => {
     const parsed = syncInput.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid sync entries.', issues: parsed.error.issues });
-    res.json(journal.sync(parsed.data));
+    const result = journal.sync(parsed.data);
+    // Older iPhone builds require this field to decode a v1 sync response.
+    for (const entry of result.changes) if (entry.kind === 'meal') entry.data.estimated = false;
+    res.json(result);
   });
 
   const mcp = createMcpHandler(() => fitnessServer(journal, timeZone, {

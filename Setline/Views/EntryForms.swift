@@ -52,7 +52,6 @@ struct MealForm: View {
                 AmountRow("Protein", "g", $meal.protein)
                 AmountRow("Carbs", "g", $meal.carbs)
                 AmountRow("Fat", "g", $meal.fat)
-                Toggle("Estimated", isOn: $meal.estimated)
             } footer: {
                 Text("Enter a name and calories. Blank macros count as zero.")
             }
@@ -132,6 +131,7 @@ struct AmountRow: View {
     let label: String
     let unit: String
     @Binding var amount: String
+    @ScaledMetric private var unitWidth: CGFloat = 36
     let decimal: Bool
 
     init(_ label: String, _ unit: String, _ amount: Binding<String>, decimal: Bool = true) {
@@ -148,7 +148,9 @@ struct AmountRow: View {
             TextField("—", text: $amount)
                 .numberPad(decimal: decimal).multilineTextAlignment(.trailing)
                 .accessibilityLabel(label + " " + unit)
-            if !unit.isEmpty { Text(unit).foregroundStyle(Color.muted) }
+            if !unit.isEmpty {
+                Text(unit).foregroundStyle(Color.muted).frame(width: unitWidth, alignment: .leading)
+            }
         }
     }
 }

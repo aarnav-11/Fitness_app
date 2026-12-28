@@ -155,10 +155,9 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     });
 
   tool('log_meal', 'Log a meal',
-    'Record a meal with calories and grams of protein, carbs and fat. For a photo supply your estimates and set estimated to true. ' +
+    'Record a meal with calories and grams of protein, carbs and fat. For a photo supply your estimates. ' +
     'When logging only calories, omitted macros count as zero.',
-    { name, calories, protein: grams.default(0), carbs: grams.default(0), fat: grams.default(0),
-      estimated: z.boolean().default(true), at }, false,
+    { name, calories, protein: grams.default(0), carbs: grams.default(0), fat: grams.default(0), at }, false,
     ({ at, request_id, ...nutrition }) => newEntry('meal', nutrition, at));
 
   tool('log_weight', 'Log body weight', 'Save a body weight measurement in kg or lb.',

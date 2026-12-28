@@ -343,8 +343,8 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(sessions.previousSets(for: " press "), [LiftSet(kg: 40, reps: 8)])
         XCTAssertEqual(sessions.bestLifts.map(\.set), [LiftSet(kg: 50, reps: 6)])
         let totals = Nutrition([
-            Meal(name: "Lunch", calories: 510, protein: 39.5, carbs: 50, fat: 17, estimated: true),
-            Meal(name: "Milk", calories: 120, protein: 8.5, carbs: 12, fat: 4, estimated: false)
+            Meal(name: "Lunch", calories: 510, protein: 39.5, carbs: 50, fat: 17),
+            Meal(name: "Milk", calories: 120, protein: 8.5, carbs: 12, fat: 4)
         ])
         XCTAssertEqual([totals.calories, totals.protein, totals.carbs, totals.fat], [630, 48, 62, 21])
     }

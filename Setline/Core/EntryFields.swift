@@ -6,7 +6,6 @@ struct MealFields: Equatable {
     var protein: String
     var carbs: String
     var fat: String
-    var estimated: Bool
 
     init(_ meal: Meal? = nil) {
         name = meal?.name ?? ""
@@ -14,7 +13,6 @@ struct MealFields: Equatable {
         protein = meal?.protein.number ?? ""
         carbs = meal?.carbs.number ?? ""
         fat = meal?.fat.number ?? ""
-        estimated = meal?.estimated ?? false
     }
 
     var value: Meal? {
@@ -23,7 +21,7 @@ struct MealFields: Equatable {
               let protein = protein.isEmpty ? 0 : protein.decimal, protein <= 10000,
               let carbs = carbs.isEmpty ? 0 : carbs.decimal, carbs <= 10000,
               let fat = fat.isEmpty ? 0 : fat.decimal, fat <= 10000 else { return nil }
-        return Meal(name: name, calories: calories, protein: protein, carbs: carbs, fat: fat, estimated: estimated)
+        return Meal(name: name, calories: calories, protein: protein, carbs: carbs, fat: fat)
     }
 }
 

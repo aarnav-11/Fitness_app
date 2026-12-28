@@ -3,7 +3,7 @@ import XCTest
 
 final class JournalTests: XCTestCase {
     private let server = UUID().uuidString
-    private let meal = Entry(.meal(Meal(name: "Oats", calories: 350, protein: 20, carbs: 49, fat: 9, estimated: true)))
+    private let meal = Entry(.meal(Meal(name: "Oats", calories: 350, protein: 20, carbs: 49, fat: 9)))
 
     func testAccountStaysSeparateFromFitnessEntriesAndLinksOnce() throws {
         var journal = Journal()

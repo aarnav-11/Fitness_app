@@ -309,8 +309,7 @@ struct ConnectionSection: View {
         case .weight(let weight): return store.unit.text(weight.kg) + " " + store.unit.rawValue
         case .meal(let meal):
             return meal.name + " · " + meal.calories.number + " kcal\n" +
-                meal.protein.number + "g protein · " + meal.carbs.number + "g carbs · " + meal.fat.number + "g fat" +
-                (meal.estimated ? " · Estimated" : "")
+                meal.protein.number + "g protein · " + meal.carbs.number + "g carbs · " + meal.fat.number + "g fat"
         case .workout(let plan), .routine(let plan):
             let days = plan.scheduledDays?.joined(separator: ", ") ?? ""
             return plan.name + " · " + plan.setCount.counted("set") + " " + days

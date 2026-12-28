@@ -51,7 +51,7 @@ try {
   const { presets } = await call('list_presets', { query: 'CBum pull' });
   assert.equal(presets.length, 1);
   const creatorPlan = await call('save_preset', { preset_id: presets[0].preset_id, scheduled_for: '2026-12-30' });
-  await call('log_meal', { name: 'Lunch', calories: 570, protein: 40, carbs: 60, fat: 18, estimated: true, at });
+  await call('log_meal', { name: 'Lunch', calories: 570, protein: 40, carbs: 60, fat: 18, at });
   await call('set_goals', { protein: 130, weekly_workouts: 3 });
   await call('log_weight', { weight: 175, unit: 'lb', at });
   await call('create_face_routine', { name: 'Morning', moves: ['Brow fan', 'Temple circles'] });

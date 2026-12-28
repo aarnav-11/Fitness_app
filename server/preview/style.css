@@ -19,7 +19,8 @@ button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap
 button:hover{filter:brightness(1.12)}
 button:active{opacity:.62}
 button:disabled{cursor:default;opacity:.35}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+:is(button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pointer-focus :is(button,input,select,textarea):focus{outline:none}
 svg{flex:none;display:block}
 h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 h1{font-size:34px;letter-spacing:-1.35px;font-weight:740}
@@ -124,7 +125,7 @@ header h1,.grow{flex:1;min-width:0}
 .lift-chart{position:relative;margin:10px 4px;line-height:0}
 .lift-chart svg{width:100%;overflow:visible}
 .lift-chart input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
-.lift-chart:focus-within{outline:1px solid var(--accent);outline-offset:5px}
+html:not(.pointer-focus) .lift-chart:focus-within{outline:1px solid var(--accent);outline-offset:5px}
 #lift-set{font-variant-numeric:tabular-nums;color:var(--accent)}
 .set-progress{padding:0 19px 10px;font-variant-numeric:tabular-nums}
 .set-progress progress{height:6px;accent-color:var(--accent)}
@@ -146,12 +147,11 @@ input,select,textarea{accent-color:var(--accent);font-size:16px;cursor:text;care
 input[type=number]{appearance:textfield;-moz-appearance:textfield}
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input::placeholder,textarea::placeholder{color:#888893}
-.item input:not([type=checkbox]),.item select{flex:1;max-width:64%;text-align:right;min-height:30px}
+.item input,.item select{flex:1;max-width:64%;text-align:right;min-height:30px}
 .item input[type=datetime-local]{font-size:13px;max-width:75%}
 select{cursor:pointer;text-align-last:right}option{background:#232329}
-.item input[type=checkbox]{appearance:none;width:44px;height:26px;background:#48484c;border-radius:32px;flex:none;cursor:pointer}
-.item input[type=checkbox]:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;margin:2px;transition:transform .16s}
-.item input:checked{background:#a6d65c}.item input:checked:after{transform:translateX(18px)}
+.item input[type=number]{max-width:none;font-variant-numeric:tabular-nums}
+.item input[type=number]+.muted{flex:0 0 2.25em}
 .segment{display:flex;background:#292930;padding:3px;gap:3px;border-radius:12px}.segment button{flex:1;border-radius:9px;padding:8px 0;font-size:14px}.segment .selected{background:#55555e}
 .destructive{color:#ff777c;padding:15px;margin:0 auto;font-weight:480}
 .toolbar.account-header{display:flex;flex-direction:row-reverse;justify-content:space-between;padding:12px 24px}
@@ -163,7 +163,7 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 #account p{font-size:16px;margin-top:8px}
 #account label{display:block;margin:32px 0 10px;font-size:15px;font-weight:530}
 #account input{width:100%;height:56px;border-radius:17px;background:var(--tile);border:1px solid var(--line);padding:0 16px;font-size:17px}
-#account input:focus{outline:none;border-color:var(--accent)}
+html:not(.pointer-focus) #account input:focus{outline:none;border-color:var(--accent)}
 #account input[aria-invalid]{border-color:#ffad61}
 #account #email-error{font-size:14px;color:#ffad61}
 #account #email-error:empty{display:none}

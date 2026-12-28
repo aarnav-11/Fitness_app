@@ -150,7 +150,7 @@ const bar = (value,target) => target?`<div class="track"><div style="width:${Mat
 function mealCard(e){
   const m=e.data;
   return button('meal:'+e.id,`<div class="row">${label(m.name)}<b>${fmt(m.calories)} kcal</b>${arrow}</div>
-    <p>${fmt(m.protein)}g protein · ${fmt(m.carbs)}g carbs · ${fmt(m.fat)}g fat</p><small>${timeLabel(localDate(e))}${m.estimated?'  ·  Estimated':''}</small>`,'card meal');
+    <p>${fmt(m.protein)}g protein · ${fmt(m.carbs)}g carbs · ${fmt(m.fat)}g fat</p><small>${timeLabel(localDate(e))}</small>`,'card meal');
 }
 const macroName=k=>k[0].toUpperCase()+k.slice(1);
 function foodDays(){
@@ -680,10 +680,8 @@ function mealPicks(date){
 }
 function useMeal(id){
   const form=$('#entry'), meal=byId(id).data;
-  for(const [key,value] of Object.entries(meal)){
-    if(key==='estimated')form.elements[key].checked=value;
-    else form.elements[key].value=value;
-  }
+  form.elements.name.value=meal.name;
+  for(const [key] of targets)form.elements[key].value=meal[key];
 }
 function entry(kind,id,k){
   editing=byId(id);
@@ -696,7 +694,7 @@ function entry(kind,id,k){
   ${kind==='meal'&&!editing?'<div id="meal-picks"></div>':''}
   ${kind==='meal'?list(reusable+field('name','Meal name',m.name,'text','','required maxlength="120" placeholder="Name"')):units(unit,'form-unit')}
   ${list((kind==='weight'?field('weight','Body weight',m.kg?fix(fromKg(m.kg)):'','number',unit,'required max="5000"'):'')+field('time','Time',localTime(d),'datetime-local','','required min="1970-01-02T00:00" max="'+localTime(new Date())+'"'))}
-  ${kind==='meal'?list(foodFields(m)+`<label class="item">Estimated<input type="checkbox" name="estimated" ${m.estimated?'checked':''}></label>`)+'<p>Enter a name and calories. Blank macros count as zero.</p>':''}
+  ${kind==='meal'?list(foodFields(m))+'<p>Enter a name and calories. Blank macros count as zero.</p>':''}
   ${id?button('delete:'+id,'Delete entry','destructive'):''}</form>`,'',saveBtn());
   if(kind==='meal'){
     $('#entry input[name="calories"]').required=true;
@@ -751,7 +749,7 @@ async function saveEntry(){
     toast('Goals saved');return;
   }
   const at=new Date(values.time).toISOString();
-  const args=kind==='meal'?{name:values.name.trim(),protein:0,fat:0,carbs:0,...nutrition(values),estimated:!!values.estimated}:{weight:+values.weight,unit:formUnit};
+  const args=kind==='meal'?{name:values.name.trim(),protein:0,fat:0,carbs:0,...nutrition(values)}:{weight:+values.weight,unit:formUnit};
   if(kind==='meal'&&!args.name)throw Error('Enter a meal name.');
   if(kind==='weight'&&!(args.weight>0))throw Error('Enter a positive weight.');
   if(editing)await request('sync',[{...editing,at:Date.parse(at)/1000,data:kind==='meal'?args:{kg:toKg(args.weight,formUnit)}}]);
@@ -1417,7 +1415,9 @@ document.addEventListener('securitypolicyviolation',e=>{
   if(toggle)toggle.hidden=true;
   $('.demo-sheet iframe')?.replaceWith(message);
 });
+document.addEventListener('pointerdown',()=>document.documentElement.classList.add('pointer-focus'),true);
 document.addEventListener('keydown',e=>{
+  if(e.key==='Tab')document.documentElement.classList.remove('pointer-focus');
   if(e.key==='Escape'&&$('.demo-sheet'))return $('[data-go="end-demo"]').click();
   if(e.key==='Escape'&&$('.form-sheet'))return $('[data-go="end-form"]').click();
   if(e.key==='Escape'&&$('.muscle-sheet'))return $('[data-go="end-map"]').click();

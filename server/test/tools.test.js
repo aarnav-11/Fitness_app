@@ -27,7 +27,7 @@ async function connect(t) {
 const exercises = [{ name: 'Bench press', rest_seconds: 75, sets: [{ reps: 10, weight: 135 }, { reps: 8, weight: 145 }] }];
 const at = '2026-12-26T19:01:00Z';
 const date = '2026-12-27';
-const meal = { name: 'Rice bowl', calories: 530, protein: 32, carbs: 65, fat: 15, estimated: true, at };
+const meal = { name: 'Rice bowl', calories: 530, protein: 32, carbs: 65, fat: 15, at };
 
 test('Face presets, custom routines and logged moves stay separate from gym workouts', async t => {
   const { call, client, journal } = await connect(t);
@@ -269,19 +269,19 @@ test('exercise weights apply to routines and workouts with per-set overrides, in
 
 test('calorie-only logging follows the phone convention for omitted macros', async t => {
   const { call } = await connect(t);
-  const result = await call('log_meal', { name: 'Snack', calories: 120, at, estimated: false });
-  assert.deepEqual(result.data, { name: 'Snack', calories: 120, protein: 0, carbs: 0, fat: 0, estimated: false });
+  const result = await call('log_meal', { name: 'Snack', calories: 120, at });
+  assert.deepEqual(result.data, { name: 'Snack', calories: 120, protein: 0, carbs: 0, fat: 0 });
   assert.deepEqual((await call('get_log', { date })).totals, { calories: 120, protein: 0, carbs: 0, fat: 0 });
 });
 
-test('meal estimates, weight, partial goals and calendar days survive the round trip', async t => {
+test('meals, weight, partial goals and calendar days survive the round trip', async t => {
   const { call } = await connect(t);
   await call('set_goals', { calories: 2300, protein: 135, weekly_workouts: 4 });
   await call('set_goals', { target_weight: 165, unit: 'lb' });
   await call('log_weight', { weight: 170.1, unit: 'lb', at });
   await call('log_meal', { ...meal, request_id: 'photo-7' });
   await call('log_meal', { ...meal, request_id: 'photo-7' });
-  await call('log_meal', { ...meal, name: 'Second bowl', estimated: false });
+  await call('log_meal', { ...meal, name: 'Second bowl' });
   const log = await call('get_log', { date });
   assert.equal(log.goals.calories, 2300);
   assert.equal(log.goals.weeklyWorkouts, 4);
@@ -289,7 +289,7 @@ test('meal estimates, weight, partial goals and calendar days survive the round 
   assert.equal(log.meals.length, 2);
   assert.equal(log.totals.calories, 1060);
   assert.equal(log.totals.protein, 64);
-  assert.ok(log.meals.some(item => item.data.estimated));
+  assert.ok(log.meals.every(item => !('estimated' in item.data)));
   assert.ok(Math.abs(log.weights[0].data.kg - 77.1568) < 0.001);
   assert.equal((await call('get_log', { date, time_zone: 'UTC' })).meals.length, 0);
 });

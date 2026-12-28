@@ -2,6 +2,15 @@ import XCTest
 @testable import Setline
 
 final class NutritionTests: XCTestCase {
+    func testLegacyMealKeepsItsValuesWhenEdited() throws {
+        let old = #"{"name":"Rice bowl","calories":625,"protein":45,"carbs":76,"fat":16,"estimated":true}"#
+        let meal = try JSONDecoder().decode(Meal.self, from: Data(old.utf8))
+        let saved = try XCTUnwrap(MealFields(meal).value)
+        XCTAssertEqual(saved, Meal(name: "Rice bowl", calories: 625, protein: 45, carbs: 76, fat: 16))
+        let encoded = try JSONEncoder().encode(saved)
+        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("estimated"))
+    }
+
     func testUsualMealsRankDaysWithinTheSelectedMealAndReuseTheLatestPortion() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))
@@ -9,7 +18,7 @@ final class NutritionTests: XCTestCase {
             calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour))!
         }
         func food(_ name: String, _ day: Int, hour: Int = 12, kcal: Double = 200) -> Entry {
-            Entry(.meal(Meal(name: name, calories: kcal, protein: 12, carbs: 10, fat: 4, estimated: true)),
+            Entry(.meal(Meal(name: name, calories: kcal, protein: 12, carbs: 10, fat: 4)),
                   at: date(day, hour))
         }
         let latest = food("Rice", 6, kcal: 425)
@@ -58,7 +67,7 @@ final class NutritionTests: XCTestCase {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Kolkata"))
         let midnight = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
-        let meal = Meal(name: "Snack", calories: 75, protein: 4, carbs: 8, fat: 3, estimated: true)
+        let meal = Meal(name: "Snack", calories: 75, protein: 4, carbs: 8, fat: 3)
         let entries = [-1, 0, 60].map { Entry(.meal(meal), at: midnight.addingTimeInterval($0)) }
         let daily = (entries + [Entry(.weight(WeighIn(kg: 70)), at: midnight.addingTimeInterval(86400))])
             .nutritionByDay(calendar: calendar)
@@ -70,7 +79,7 @@ final class NutritionTests: XCTestCase {
     }
 
     func testMacroRingsCapProgressButKeepOveragesAndMissingGoalsSeparate() {
-        let totals = Nutrition([Meal(name: "Lunch", calories: 500, protein: 40, carbs: 30, fat: 10, estimated: false)])
+        let totals = Nutrition([Meal(name: "Lunch", calories: 500, protein: 40, carbs: 30, fat: 10)])
         let macros = totals.macros(toward: Goals(protein: 35, carbs: 60))
         XCTAssertEqual(macros.map(\.name), ["Protein", "Carbs", "Fat"])
         XCTAssertEqual(macros.map(\.fraction), [1, 0.5, 0])

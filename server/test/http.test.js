@@ -80,6 +80,17 @@ async function fixture(t, extraRedirect, hosted = false) {
   return { journal, path, resource, base, post, sync, register, form, authorization, token };
 }
 
+test('legacy phone sync still accepts meals and keeps the retired flag out of the journal', async t => {
+  const { sync, journal } = await fixture(t);
+  const meal = { id: randomUUID(), kind: 'meal', at: 1789948800,
+    data: { name: 'Rice bowl', calories: 625, protein: 45, carbs: 76, fat: 16 } };
+  const old = { ...meal, data: { ...meal.data, estimated: true } };
+  const result = await (await sync(0, [old])).json();
+  assert.equal(result.changes[0].data.estimated, false);
+  assert.deepEqual(journal.get(meal.id), meal);
+  assert.deepEqual((await (await sync(0, [meal])).json()).conflicts, []);
+});
+
 test('OAuth discovery, separation of credentials and sync validation', async t => {
   const { base, resource, sync, post } = await fixture(t);
   const unauthorized = await post('/mcp', {}, appKey);
