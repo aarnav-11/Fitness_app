@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { starters } from '../preview/presets.js';
 import presets from '../preview/creators.json' with { type: 'json' };
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -17,8 +18,7 @@ test('original creator movements and both exercise pickers have animated form gu
   const names = new Set(presets.filter(p=>!p.source).flatMap(p=>p.exercises.map(x=>x.name)));
   for (const [,name] of swift.matchAll(/\("([^"]+)", \d+\)/g)) names.add(name);
   for (const [,name] of swift.split('static let exerciseNames = ')[1].matchAll(/"([^"]+)"/g)) names.add(name);
-  const basic = app.split('const presets = [')[1].split('].map')[0];
-  for (const [,name] of basic.matchAll(/\['([^']+)',\d+/g)) names.add(name);
+  for (const {data} of starters) for (const move of data.exercises) names.add(move.name);
   const picker = app.split('const movements = ')[1].split(';')[0];
   for (const [,name] of picker.matchAll(/'([^']+)'/g)) names.add(name);
   for (const name of names) assert.ok(guides.has(keyFor(name)),name);
@@ -41,11 +41,10 @@ test('added training days have a form guide or an exact video for every movement
 test('the five starter plans and movement choices match on iPhone and web', () => {
   const swift = read('../../Setline/Core/Presets.swift').split('extension Training {').at(-1);
   const app = read('../preview/app.js');
-  const basic = app.split('const presets = [')[1].split('].map')[0];
   const plans = [...swift.matchAll(/preset\("([^"]+)", \[([^\]]+)\]\)/g)].map(([,title,moves])=>
     [title,...Array.from(moves.matchAll(/\("([^"]+)", (\d+)\)/g),([,name,reps])=>[name,Number(reps)])]);
   assert.equal(plans.length,5);
-  assert.deepEqual(plans,JSON.parse('['+basic.replaceAll("'",'"')+']'));
+  assert.deepEqual(plans,starters.map(({data})=>[data.name,...data.exercises.map(x=>[x.name,x.sets[0].reps])]));
   for (const [title,...moves] of plans) {
     const ids = moves.map(([name])=>guides.get(keyFor(name)).baseName);
     assert.equal(new Set(ids).size,moves.length,title);

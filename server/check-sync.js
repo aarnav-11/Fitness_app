@@ -56,6 +56,13 @@ try {
   await call('log_weight', { weight: 175, unit: 'lb', at });
   await call('create_face_routine', { name: 'Morning', moves: ['Brow fan', 'Temple circles'] });
   await phone('reopen');
+  const plannedDate = { date: '2026-12-31' };
+  const [legs] = (await call('get_log', plannedDate)).planned;
+  assert.equal(legs.data.name, 'Legs');
+  const saved = await call('save_preset', { preset_id: 'starter-legs', scheduled_for: plannedDate.date });
+  assert.equal(saved.id, legs.id);
+  await call('unschedule_workout', { routine_id: legs.id, ...plannedDate });
+  assert.deepEqual((await call('get_log', plannedDate)).planned, []);
   assert.equal(journal.list('face').length, 2);
   assert.equal(journal.list('workout').length, 1);
   const history = await call('get_exercise_history', { exercise: 'Row' });

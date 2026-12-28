@@ -66,6 +66,14 @@ The Face suggestion defaults to **Morning massage** from 5 am until noon, **Jaw 
 
 On iPhone, **Estimate jaw outline from a selfie** is optional. Pick a clear, straight-on photo of one person. Setline compares the width of the visible outline near the chin with its widest point, rounding the difference to the nearest five percentage points. Camera position and expression affect the result. It describes the photo only. Setline doesn’t upload or save the photo or outline. Tap **Focus on jaw & cheeks** to choose that routine, or select any other focus without using a photo.
 
+### Plan a workout
+
+Open [Calendar](http://localhost:4173/?calendar), select today or a future date, then tap **Plan workout**. Choose a saved routine, a preset or **New workout**. Saving a new workout adds its routine to your library. Use **+** to add another workout on the same day.
+
+A dot marks dates with unfinished plans. Open a plan to start training. Finishing it counts the completed sets for the day you trained. **Remove** takes just that plan off the selected date and keeps your routine, other dates and history.
+
+With an assistant connected to the same journal, try “Add my saved Pull routine to Setline Calendar for Friday and show me what’s planned.” The assistant can also schedule a preset or build a new workout while the app is closed. Reopen the app or pull down on Calendar to sync.
+
 ### Use it at the gym
 
 - Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.
@@ -74,7 +82,7 @@ On iPhone, **Estimate jaw outline from a selfie** is optional. Pick a clear, str
 - Suggestions appear within 90 minutes of your usual start. Three matching sessions on the same weekday let Setline learn that day’s timing separately. Training today or taking more than a week off hides the suggestion.
 - **Add exercise** shows movements you often start with or do right after the last exercise in your draft. Search still opens the full list, including movements you’ve already added.
 - Tap **Repeat** on an unplanned day to reuse your last completed session. It keeps each set’s weight, reps or interval and the exercise’s rest setting. The timer and checkmarks start fresh.
-- To plan a preset, open it and tap **Save as routine → Save**. Go back to **Workouts**, open the saved copy, select **Schedule**, pick a day and tap **Schedule workout**. Once synced, that copy is available to your assistants too.
+- To change dates from **Workouts**, open a saved routine and tap **Schedule**.
 - Enter each load directly in its set row under **Weight (kg)** or **Weight (lb)**. Leave the field blank or use zero for bodyweight.
 - Enter reps or tap a previous result to reuse its weight and reps. Check off each set to start the exercise’s rest timer. Change rest using the timer beside the exercise, or start one manually from the top bar. Rest alerts are optional in Settings.
 - Minimize with the down arrow to use another tab. **Finish** saves only completed sets. **Calendar** shows past logs and upcoming training days. Select a past day and use **+** to backfill a session.
@@ -199,13 +207,14 @@ If the assistant cannot access the video, paste the relevant transcript or exerc
 
 | Tool | Effect |
 | --- | --- |
-| `list_presets` | Searches built-in sessions and splits by creator, category, muscle, day, exercise or ID. A single preset includes reps or seconds, rest, muscle groups and any available video links. |
-| `save_preset` | Saves an editable copy by `preset_id`, with optional `scheduled_for` date. Weights start blank. The session stays uncompleted. |
+| `list_presets` | Finds the five `starters` by name or ID and searches creator sessions and splits by creator, category, muscle, day, exercise or ID. A single creator result includes reps or seconds, rest, muscle groups and any available video links. |
+| `save_preset` | Saves a starter or creator workout by `preset_id`. With `scheduled_for`, adds the plan to Calendar and reuses an unchanged copy if available. |
 | `create_routine` | Set `creator` to show a personal import under **Yours**. Saves exercises, per-set reps and loads, rest seconds, notes, optional HTTPS source and optional `scheduled_for` date. |
 | `list_routines` | Reads saved gym routines and their IDs. Pass `creator` to filter private imports by name. Set `face` to `true` for Face presets, saved routines and available exercise names, areas and durations. |
 | `create_face_routine` | Saves a reusable Face routine with a `name` and an ordered list of `moves` from the Face library. |
 | `log_face_workout` | Logs only the facial exercises performed. Supply `name`, `moves` and an optional timestamp `at`. |
 | `schedule_workout` | Adds a local calendar day to a saved routine. Repeating the same date keeps a single plan. |
+| `unschedule_workout` | Removes just one `date` from a saved `routine_id`. Look up the plan with `get_log`. |
 | `log_workout` | Records performed sets. Supply the scheduled `routine_id` to complete that day’s plan and retain its source link. |
 | `log_meal` | Saves kcal, protein, carbs, fat and whether the values are estimates. Omitted macros count as zero. |
 | `log_weight` | Saves a body weigh-in in kg or lb. |

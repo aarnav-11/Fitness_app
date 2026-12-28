@@ -49,6 +49,9 @@ import Foundation
             expected.schedule(later)
             precondition(preset.id == "bumstead-pull" && plan == expected)
             precondition(plan.exercises.allSatisfy { preset.demo(for: $0.name) != nil })
+            var starter = Training.presets[3]
+            starter.schedule(later.addingTimeInterval(86400))
+            journal.save(Entry(.routine(starter)))
             let routine = journal.planned(on: date).first!
             precondition(routine.routine?.creator == "Test coach")
             precondition(routine.routine!.exercises[0].sets.map(\.kg) == [42.5, 45])
@@ -85,6 +88,7 @@ import Foundation
                 journal.save(Entry(.weight(WeighIn(kg: Double(i) / 10 + 75)), at: date.addingTimeInterval(-86400 - Double(i))))
             }
             try await sync(expectedConflicts: ["goals"])
+            precondition(journal.entries.pendingWorkoutDays == ["2026-12-29", "2026-12-30"])
             precondition(journal.goals.calories == 2150)
             precondition(journal.entries.weights.count == 63)
             journal.resolve("goals", useLocal: false)

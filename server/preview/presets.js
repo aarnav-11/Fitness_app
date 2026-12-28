@@ -1,3 +1,13 @@
+export const starters = [
+  ['Full body',['Leg press',8],['Machine chest press',10],['Chest-supported machine row',10],['Seated leg curl',12],['Lat pulldown',10]],
+  ['Push',['Machine chest press',10],['Machine shoulder press',10],['Pec deck',12],['Lateral raise',12],['Rope triceps pushdown',12]],
+  ['Pull',['Lat pulldown',10],['Chest-supported machine row',10],['Reverse pec deck',12],['Dumbbell curl',12]],
+  ['Legs',['Leg press',10],['Hip thrust',10],['Seated leg curl',12],['Leg extension',12],['Seated calf raise',15]],
+  ['Bodyweight',['Bodyweight squat',12],['Push-up',8],['Glute bridge',12],['Prone W pull',10],['Dead bug',10]]
+].map(([name,...ex])=>({id:'starter-'+name.toLowerCase().replace(' ','-'),kind:'preset',data:{name,scheduledDays:[],
+  notes:'Warm up first. Choose a load or variation that leaves 2–3 good reps in reserve. Use a comfortable range and stop if you feel pain.',
+  exercises:ex.map(([name,reps])=>({name,restSeconds:90,sets:Array.from({length:3},()=>({kg:0,reps}))}))}}));
+
 export function suggestedSplit(splits, workouts, weekly) {
   const ready = day => day === 'Rest' || workouts.some(w => w.id === day);
   const published = splits.find(s => s.days.length === 7 &&
@@ -101,7 +111,7 @@ export function presetTraining(preset) {
     sourceURL: preset.source ?? 'https://www.youtube.com/watch?v=' + preset.video,
     scheduledDays: [],
     exercises: preset.exercises.map(x => ({
-      name: x.name, notes: x.notes, restSeconds: x.restSeconds,
+      name: x.name, ...(x.notes != null ? { notes: x.notes } : {}), restSeconds: x.restSeconds,
       sets: x.seconds ? x.seconds.map(seconds => ({ kg: 0, reps: 0, seconds })) : x.reps.map(reps => ({ kg: 0, reps }))
     }))
   };

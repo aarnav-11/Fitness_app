@@ -13,6 +13,7 @@ struct HistoryScreen: View {
         let faceDays = store.entries.faceDays()
         let face = faceDays.contains(calendarDay)
         let canLog = Date.logRange.contains(day) || Calendar.current.isDateInToday(day)
+        let canPlan = calendarDay >= Calendar.current.startOfDay(for: Date())
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
@@ -21,6 +22,9 @@ struct HistoryScreen: View {
                             .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime).frame(minHeight: 44)
                         if canLog {
                             Menu {
+                                if canPlan {
+                                    Button("Plan workout", systemImage: "calendar.badge.plus") { store.panel = .planWorkout(day) }
+                                }
                                 Button("Log workout", systemImage: "dumbbell") {
                                     store.panel = .editWorkout(Entry(.workout(Training(name: "Workout", exercises: [])), at: min(day, Date())))
                                 }
@@ -33,6 +37,9 @@ struct HistoryScreen: View {
                                 Button("Log weight", systemImage: "scalemass") { store.panel = .weight(nil, day) }
                             } label: { RoundIcon(system: "plus") }
                             .accessibilityLabel("Add an entry")
+                        } else if canPlan {
+                            Button { store.panel = .planWorkout(day) } label: { RoundIcon(system: "plus") }
+                                .accessibilityLabel("Plan workout")
                         }
                     }
                     MonthCalendar(day: $store.historyDate, entries: store.entries, faceDays: faceDays,
@@ -43,23 +50,24 @@ struct HistoryScreen: View {
                             Text(totals.calories.number + " kcal").font(.subheadline).foregroundStyle(Color.muted).fixedSize()
                         }
                     }.padding(.top, 8)
-                    let completed = entries.workouts.count
-                    if let totals = daily[calendarDay] ?? (completed > 0 || face ? Nutrition([]) : nil) {
-                        MacroSummary(macros: totals.macros(toward: store.journal.goals), workouts: completed, face: face)
-                            .padding(18).card()
-                    }
-                    if entries.isEmpty && planned.isEmpty && !face {
+                    if canPlan && planned.isEmpty {
+                        Button { store.panel = .planWorkout(day) } label: {
+                            Label("Plan workout", systemImage: "plus")
+                                .font(.headline).foregroundStyle(Color.lime)
+                                .frame(maxWidth: .infinity, minHeight: 52).card(radius: 18)
+                        }
+                    } else if entries.isEmpty && planned.isEmpty && !face {
                         Hint(text: "No entries for this day.")
                     }
                     ForEach(planned) { entry in
                         if let routine = entry.routine {
-                            NavigationLink { TrainingDetail(entry: entry, training: routine) } label: {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(Color.lime)
-                                    TrainingRow(training: routine)
-                                }.padding(.horizontal, 17).padding(.top, 15).card(radius: 21)
-                            }
+                            PlannedWorkout(entry: entry, routine: routine, day: day)
                         }
+                    }
+                    let completed = entries.workouts.count
+                    if let totals = daily[calendarDay] ?? (completed > 0 || face ? Nutrition([]) : nil) {
+                        MacroSummary(macros: totals.macros(toward: store.journal.goals), workouts: completed, face: face)
+                            .padding(18).card()
                     }
                     ForEach(entries) { entry in
                         if let training = entry.workout {
@@ -93,6 +101,102 @@ struct HistoryScreen: View {
     }
 }
 
+private struct PlannedWorkout: View {
+    @Environment(AppStore.self) private var store
+    @State private var confirmRemoval = false
+    let entry: Entry
+    let routine: Training
+    let day: Date
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Planned").font(.caption.weight(.semibold)).foregroundStyle(Color.lime)
+                Spacer()
+                Button("Remove") { confirmRemoval = true }
+                    .font(.subheadline).foregroundStyle(Color.muted).frame(minHeight: 44)
+                    .confirmationDialog("Remove \(routine.name) from \(day.formatted(date: .abbreviated, time: .omitted))?",
+                                        isPresented: $confirmRemoval, titleVisibility: .visible) {
+                        Button("Remove from day", role: .destructive) { store.unschedule(entry, day: day.dayKey()) }
+                    }
+            }
+            Divider()
+            NavigationLink { TrainingDetail(entry: entry, training: routine) } label: { TrainingRow(training: routine) }
+        }.padding(.horizontal, 17).card(radius: 21)
+    }
+}
+
+struct PlanWorkoutScreen: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    let day: Date
+
+    var body: some View {
+        let saved = store.entries.routines
+        let routines = saved.filter { $0.routine.map(matches) == true }
+        let templates = saved.compactMap(\.routine).map { plan in
+            var copy = plan
+            copy.scheduledDays = []
+            return copy
+        }
+        let basics = Training.presets.filter { matches($0) && !templates.contains($0) }
+        let creators = CreatorPreset.all.map(\.training).filter { matches($0) && !templates.contains($0) }
+        let done = Set(store.entries.on(day).compactMap { $0.workout?.routineID })
+        NavigationStack {
+            List {
+                Section(day.formatted(date: .complete, time: .omitted)) {
+                    Button("New workout", systemImage: "plus") {
+                        store.panel = .routine(nil, Training(name: "", exercises: [], scheduledDays: [day.dayKey()]))
+                    }
+                }
+                if !routines.isEmpty {
+                    Section("Saved routines") {
+                        ForEach(routines) { entry in
+                            if let routine = entry.routine {
+                                choice(routine, entry: entry, completed: done.contains(entry.id))
+                            }
+                        }
+                    }
+                }
+                if !basics.isEmpty {
+                    Section("Presets") { ForEach(basics, id: \.name) { choice($0) } }
+                }
+                if !creators.isEmpty {
+                    Section("Creator workouts") { ForEach(creators, id: \.name) { choice($0) } }
+                }
+                if routines.isEmpty && basics.isEmpty && creators.isEmpty { Text("No matches").foregroundStyle(Color.muted) }
+            }
+            .formBackground().pageTitle("Plan workout")
+            .searchable(text: $query, prompt: "Workout, creator or exercise")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        }
+    }
+
+    private func matches(_ routine: Training) -> Bool {
+        let term = query.trimmed
+        return term.isEmpty || routine.name.localizedCaseInsensitiveContains(term)
+            || routine.creator?.localizedCaseInsensitiveContains(term) == true
+            || routine.exercises.contains { $0.name.localizedCaseInsensitiveContains(term) }
+    }
+
+    private func choice(_ routine: Training, entry: Entry? = nil, completed: Bool = false) -> some View {
+        let added = completed || routine.scheduledDays?.contains(day.dayKey()) == true
+        return Button {
+            if store.schedule(entry ?? Entry(.routine(routine)), on: day) { dismiss() }
+        } label: {
+            HStack {
+                TrainingRow(training: routine, showChevron: false)
+                if added {
+                    Text(completed ? "Done" : "Planned").font(.caption).foregroundStyle(Color.muted)
+                } else {
+                    Image(systemName: "plus").foregroundStyle(Color.lime)
+                }
+            }
+        }.buttonStyle(.plain).disabled(added)
+    }
+}
+
 struct MonthCalendar: View {
     @Binding var day: Date
     @State private var overview = false
@@ -109,7 +213,7 @@ struct MonthCalendar: View {
     var body: some View {
         let start = calendar.dateInterval(of: .month, for: day)!.start
         let training = entries.workoutDays()
-        let planned = Set(entries.compactMap(\.routine).flatMap { $0.scheduledDays ?? [] })
+        let planned = entries.pendingWorkoutDays
         VStack(spacing: 10) {
             HStack {
                 monthButton(-1)
@@ -198,7 +302,7 @@ private struct CalendarDay: View {
                     }
                 }.frame(maxWidth: 42).frame(height: size).padding(.horizontal, 2)
                     .overlay(alignment: .topTrailing) {
-                        if planned && !trained {
+                        if planned {
                             Circle().fill(Color.lime).frame(width: 5, height: 5)
                         }
                     }
@@ -206,7 +310,7 @@ private struct CalendarDay: View {
         }
         .opacity(date > Date() && !planned ? 0.42 : 1)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-        .accessibilityValue((trained ? "Workout completed, " : planned ? "Workout planned, " : "") +
+        .accessibilityValue((trained ? "Workout completed, " : "") + (planned ? "Workout planned, " : "") +
                             (face ? "Facial exercise completed, " : "") + description)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

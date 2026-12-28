@@ -1,12 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { createHash, randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import presets from '../preview/creators.json' with { type: 'json' };
 import atlas from '../preview/muscles.json' with { type: 'json' };
 import splits from '../preview/splits.json' with { type: 'json' };
 import faceLibrary from '../preview/face.json' with { type: 'json' };
 import { exerciseHistory } from '../preview/history.js';
-import { searchPresets, matchesSplit, muscleTargets, presetTraining } from '../preview/presets.js';
+import { starters, searchPresets, matchesSplit, muscleTargets, presetTraining } from '../preview/presets.js';
 import { JournalError, name, notes, sourceURL, youtube, reps, rest, grams, calories, weeklyWorkouts, faceRoutine } from './journal.js';
 
 const unit = z.enum(['kg', 'lb']);
@@ -54,8 +55,8 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     const inputSchema = z.strictObject(readOnly ? schema : { ...schema, request_id: requestID });
     server.registerTool(name, {
       title, description, inputSchema, _meta: toolMetadata,
-      annotations: { readOnlyHint: readOnly, destructiveHint: name === 'set_goals', openWorldHint: false,
-        idempotentHint: readOnly || name === 'schedule_workout' }
+      annotations: { readOnlyHint: readOnly, destructiveHint: name === 'set_goals' || name === 'unschedule_workout', openWorldHint: false,
+        idempotentHint: readOnly || name === 'schedule_workout' || name === 'unschedule_workout' }
     }, args => {
       try {
         const result = readOnly ? run(args) : journal.write(args.request_id,
@@ -80,8 +81,13 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     return row;
   }
 
-  tool('list_presets', 'Find creator workouts and training splits',
-    'Search built-in Chris Bumstead and Jeff Nippard workouts by goal, creator, exercise, muscle or preset ID. For personal imports use list_routines. Newest first without a query. One match includes movement details and any video timestamps. ' +
+  function schedule(routine, date) {
+    routine.data.scheduledDays = [...new Set([...routine.data.scheduledDays, date])].sort();
+    return routine;
+  }
+
+  tool('list_presets', 'Find starter workouts, creator workouts and training splits',
+    'Find starters by name or ID and Chris Bumstead and Jeff Nippard workouts by goal, creator, exercise, muscle or preset ID. For personal imports use list_routines. One creator match includes movement details and any video timestamps. ' +
     'Splits show day order. Use save_preset on the linked days only, respecting rest and any unlinked days.',
     { query: z.string().max(120).default(''), category: z.enum(['bodybuilding','calisthenics','cardio','abs']).optional() },
     true, ({ query, category }) => {
@@ -90,7 +96,11 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
       const matches = exact || !query.trim() ? candidates : searchPresets(candidates, query, atlas.rules).map(r => r.preset);
       const cycles = splits.filter(s => matches.some(p => s.days.includes(p.id)) ||
         (!exact && matchesSplit(s, query) && (!category || presets.some(p => p.creator === s.creator && p.category === category))));
-      return { splits: cycles, presets: matches.map(p => {
+      const term = query.trim().toLowerCase();
+      const basics = category ? [] : starters.filter(p => p.id === term || p.data.name.toLowerCase().includes(term));
+      return { splits: cycles, starters: basics.map(({ id, data }) => ({
+        preset_id: id, name: data.name, exercises: data.exercises.map(x => x.name)
+      })), presets: matches.map(p => {
         const video = 'https://www.youtube.com/watch?v=' + p.video;
         const result = { preset_id: p.id, name: p.creator + ' · ' + p.title, ...(p.published ? { published: p.published } : {}),
           category: p.category, channel: p.publisher ?? p.creator,
@@ -106,19 +116,20 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
       }) };
     });
 
-  tool('save_preset', 'Save a creator workout',
-    'Copy a built-in creator workout into saved routines, optionally scheduled for a local date. ' +
-    'Use list_presets for its preset_id. Leaves loads unset and does not log a completed workout.',
+  tool('save_preset', 'Save or schedule a preset',
+    'Save a starter or creator workout from list_presets. Pass scheduled_for to add it to Setline Calendar on a local date, ' +
+    'reusing an unchanged copy if available. For personalized copies use schedule_workout. Does not log a completed workout.',
     { preset_id: z.string().min(1).max(100), scheduled_for: z.iso.date().optional() }, false, args => {
       const preset = presets.find(p => p.id === args.preset_id);
-      if (!preset) throw new JournalError('Unknown preset. Use list_presets for an ID.');
-      const plan = presetTraining(preset);
-      if (args.scheduled_for) plan.scheduledDays.push(args.scheduled_for);
-      return newEntry('routine', plan);
+      const plan = preset ? presetTraining(preset) : starters.find(p => p.id === args.preset_id)?.data;
+      if (!plan) throw new JournalError('Unknown preset. Use list_presets for an ID.');
+      if (!args.scheduled_for) return newEntry('routine', plan);
+      const saved = journal.list('routine').find(r => isDeepStrictEqual({ ...r.data, scheduledDays: [] }, plan));
+      return schedule(saved ?? newEntry('routine', { ...plan }), args.scheduled_for);
     });
 
   tool('create_routine', 'Create a routine',
-    'Save a reusable workout to this private journal, optionally scheduled for a local date. For a workout from a video, transcript or notes, set creator so it appears in Creator workouts under Yours. ' +
+    'Save a reusable workout. Pass scheduled_for to add it to Setline Calendar on a local date. For a workout from a video, transcript or notes, set creator so it appears in Creator workouts under Yours. ' +
     'Use source_url for the full video and exercises[].youtube for timed demos. The server does not fetch videos. This does not log a completed session.',
     { ...training, scheduled_for: z.iso.date().optional() }, false,
     args => newEntry('routine', { ...trainingData(args), scheduledDays: args.scheduled_for ? [args.scheduled_for] : [] }));
@@ -138,11 +149,16 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     'Record only facial exercises actually performed. Use names from list_routines with face=true. This fills the Face half only.',
     { ...faceRoutine.shape, at }, false, ({ name, moves, at }) => newEntry('face', { name, moves }, at));
 
-  tool('schedule_workout', 'Schedule a workout',
-    'Put a saved routine on a local date once. Use list_routines to look up its ID.',
-    { routine_id: z.uuid(), date: z.iso.date() }, false, args => {
+  const calendarDay = { routine_id: z.uuid(), date: z.iso.date().describe('Local calendar date, YYYY-MM-DD.') };
+  tool('schedule_workout', 'Add a workout to Setline Calendar',
+    'Plan a saved workout for a date without completing it. Use list_routines for its ID. For a new workout or preset use create_routine or save_preset with scheduled_for. Check plans with get_log.',
+    calendarDay, false, args => schedule(findRoutine(args.routine_id), args.date));
+
+  tool('unschedule_workout', 'Remove a workout from Setline Calendar',
+    'Remove only this date from a routine. Find the routine ID in get_log planned. Keeps the routine, other dates and completed workouts.',
+    calendarDay, false, args => {
       const routine = findRoutine(args.routine_id);
-      routine.data.scheduledDays = [...new Set([...routine.data.scheduledDays, args.date])].sort();
+      routine.data.scheduledDays = routine.data.scheduledDays.filter(day => day !== args.date);
       return routine;
     });
 

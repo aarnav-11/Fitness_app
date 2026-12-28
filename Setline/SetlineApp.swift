@@ -71,6 +71,7 @@ struct RootView: View {
                     case .editWorkout(let entry):
                         if let workout = entry.workout { EditTrainingScreen(entry: entry, plan: workout, unit: store.unit) }
                     case .schedule(let entry): ScheduleScreen(entry: entry)
+                    case .planWorkout(let date): PlanWorkoutScreen(day: date)
                     }
                 }
                 .fullScreenCover(isPresented: $store.showWorkout) {

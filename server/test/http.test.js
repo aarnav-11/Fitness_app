@@ -189,7 +189,7 @@ test('actual HTTP MCP client creates a routine while the phone is closed', async
   });
   await client.connect(transport);
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 13);
+  assert.equal(tools.length, 14);
   for (const tool of tools) {
     assert.deepEqual(tool._meta?.securitySchemes, [{ type: 'oauth2', scopes: ['fitness'] }]);
   }
@@ -297,7 +297,7 @@ async function autoOAuth(t, ClientType, Transport, options) {
   if (options) assert.equal(after.getProtocolEra(), 'modern');
   const original = tokens.access_token;
   journal.db.exec("UPDATE oauth_tokens SET expires = 0 WHERE type = 'access'");
-  assert.equal((await after.listTools()).tools.length, 13);
+  assert.equal((await after.listTools()).tools.length, 14);
   assert.notEqual(tokens.access_token, original);
   await after.close();
 }
@@ -323,7 +323,7 @@ test('clients pinned to MCP 2026-07-28 can use HTTP and stdio with the same jour
     for (const client of [local, remote]) {
       assert.equal(client.getProtocolEra(), 'modern');
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 13);
+      assert.equal(tools.length, 14);
       for (const tool of tools) {
         assert.deepEqual(tool._meta?.securitySchemes,
           client === remote ? [{ type: 'oauth2', scopes: ['fitness'] }] : undefined);

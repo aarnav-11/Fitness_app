@@ -6,7 +6,7 @@ enum AppTab { case training, meals, history, progress, face }
 
 enum Panel: Identifiable {
     case settings, goals, weight(Entry?, Date), meal(Entry?, Date)
-    case routine(Entry?, Training), editWorkout(Entry), schedule(Entry)
+    case routine(Entry?, Training), editWorkout(Entry), schedule(Entry), planWorkout(Date)
     var id: String {
         switch self {
         case .settings: "settings"
@@ -16,6 +16,7 @@ enum Panel: Identifiable {
         case .routine: "routine"
         case .editWorkout: "workout"
         case .schedule: "schedule"
+        case .planWorkout: "planWorkout"
         }
     }
 }
@@ -93,6 +94,22 @@ final class AppStore {
             for mark in marks { next.remove(mark) }
             commit(next)
         }
+    }
+
+    func schedule(_ entry: Entry, on date: Date) -> Bool {
+        var next = journal.entry(entry.id) ?? entry
+        guard var plan = next.routine else { return false }
+        if plan.scheduledDays?.contains(date.dayKey()) == true { return true }
+        plan.schedule(date)
+        next.content = .routine(plan)
+        return save(next)
+    }
+
+    func unschedule(_ entry: Entry, day: String) {
+        guard var next = journal.entry(entry.id), var plan = next.routine else { return }
+        plan.scheduledDays?.removeAll { $0 == day }
+        next.content = .routine(plan)
+        save(next)
     }
 
     func schedule(_ split: TrainingSplit, starting date: Date) -> Bool {

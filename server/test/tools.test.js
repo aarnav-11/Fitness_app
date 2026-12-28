@@ -63,12 +63,12 @@ test('MCP discovery distinguishes reads from writes and publishes usable schemas
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name).sort(), [
     'create_face_routine', 'create_routine', 'get_exercise_history', 'get_log', 'list_presets', 'list_routines', 'log_face_workout', 'log_meal', 'log_weight',
-    'log_workout', 'save_preset', 'schedule_workout', 'set_goals'
+    'log_workout', 'save_preset', 'schedule_workout', 'set_goals', 'unschedule_workout'
   ]);
   for (const tool of tools) {
     assert.equal(tool.inputSchema.type, 'object');
     assert.equal(tool.annotations.readOnlyHint, ['get_exercise_history', 'get_log', 'list_presets', 'list_routines'].includes(tool.name));
-    assert.equal(tool.annotations.destructiveHint, tool.name === 'set_goals');
+    assert.equal(tool.annotations.destructiveHint, ['set_goals', 'unschedule_workout'].includes(tool.name));
     assert.equal(tool.annotations.openWorldHint, false);
     if (tool.name === 'create_routine' || tool.name === 'log_workout') {
       const exercise = tool.inputSchema.properties.exercises.items;
@@ -203,6 +203,53 @@ test('MCP finds creator presets and schedules editable copies without recording 
     exercises: [{ name: saved.data.exercises[0].name, sets: [{ reps: 8, weight: 45 }] }] });
   assert.equal(finished.data.sourceURL, saved.data.sourceURL);
   assert.deepEqual((await call('get_log', { date })).planned, []);
+});
+
+test('Calendar schedules starters, creator presets and saved routines independently by local day', async t => {
+  const { call, client } = await connect(t);
+  const next = '2027-01-02';
+  const { starters } = await call('list_presets', { query: 'Pull' });
+  assert.deepEqual(starters.map(p => p.name), ['Pull']);
+  const preset_id = starters[0].preset_id;
+  const pull = await call('save_preset', { preset_id, scheduled_for: next });
+  const both = await call('save_preset', { preset_id, scheduled_for: date });
+  assert.equal(both.id, pull.id);
+  assert.deepEqual(both.data.scheduledDays, [date, next]);
+  const args = { preset_id: 'bumstead-push', scheduled_for: date };
+  const push = await call('save_preset', args);
+  assert.deepEqual(await call('save_preset', args), push);
+  assert.equal((await call('list_routines', {})).routines.length, 2);
+  const before = await call('get_log', { date });
+  assert.equal(before.planned.length, 2);
+  assert.deepEqual(before.workouts, []);
+  await call('log_workout', { name: push.data.name, routine_id: push.id, exercises, unit: 'kg', at });
+  assert.deepEqual((await call('get_log', { date })).planned, [both]);
+  const remove = { routine_id: pull.id, date };
+  assert.deepEqual(await call('unschedule_workout', remove), pull);
+  assert.deepEqual(await call('unschedule_workout', remove), pull);
+  const after = await call('get_log', { date });
+  assert.deepEqual(after.planned, []);
+  assert.equal(after.workouts.length, 1);
+  assert.deepEqual((await call('get_log', { date: next })).planned, [pull]);
+  assert.deepEqual(await call('schedule_workout', remove), both);
+  const invalid = await client.callTool({ name: 'unschedule_workout', arguments: { ...remove, date: '2027-02-29' } });
+  assert.equal(invalid.isError, true);
+  assert.deepEqual((await call('get_log', { date })).planned, [both]);
+});
+
+test('planning a preset leaves personalized weights and notes intact', async t => {
+  const { call, journal } = await connect(t);
+  const preset_id = 'starter-legs';
+  const custom = await call('save_preset', { preset_id });
+  custom.data.exercises[0].sets[0].kg = 65;
+  custom.data.notes = 'My leg day';
+  journal.save(custom);
+  const preset = await call('save_preset', { preset_id, scheduled_for: date });
+  assert.notEqual(preset.id, custom.id);
+  assert.equal(preset.data.exercises[0].sets[0].kg, 0);
+  assert.deepEqual(journal.get(custom.id), custom);
+  const saved = await call('schedule_workout', { routine_id: custom.id, date });
+  assert.deepEqual(saved.data, { ...custom.data, scheduledDays: [date] });
 });
 
 test('custom exercise demos survive a partial log and reject invalid video IDs and times', async t => {

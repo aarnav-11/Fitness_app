@@ -28,6 +28,20 @@ extension Array where Element == Entry {
     var weights: [Entry] { filter { $0.weight != nil } }
     var routines: [Entry] { filter { $0.routine != nil } }
 
+    var pendingWorkoutDays: Set<String> {
+        var completed: [String: Set<String>] = [:]
+        for entry in self {
+            if let id = entry.workout?.routineID { completed[id, default: []].insert(entry.at.dayKey()) }
+        }
+        var days = Set<String>()
+        for entry in routines {
+            for day in entry.routine?.scheduledDays ?? [] where completed[entry.id]?.contains(day) != true {
+                days.insert(day)
+            }
+        }
+        return days
+    }
+
     func suggestedWorkout(at now: Date, planned: [Entry], calendar: Calendar = .current) -> Entry? {
         if !planned.isEmpty { return planned.count == 1 ? planned.first : nil }
         let today = calendar.startOfDay(for: now)

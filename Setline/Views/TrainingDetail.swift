@@ -170,20 +170,16 @@ struct ScheduleScreen: View {
     let entry: Entry
     @State private var date = Date()
 
-    private var plan: Training? { store.journal.entry(entry.id)?.routine }
-
     var body: some View {
         NavigationStack {
             Form {
-                if let plan {
+                if let current = store.journal.entry(entry.id), let plan = current.routine {
                     Section(plan.name) {
                         DatePicker("Workout day", selection: $date, in: Calendar.current.startOfDay(for: Date())...,
                                    displayedComponents: .date)
                             .datePickerStyle(.graphical)
                         Button("Schedule workout") {
-                            var next = plan
-                            next.schedule(date)
-                            if save(next) {
+                            if store.schedule(current, on: date) {
                                 store.historyDate = date
                                 dismiss()
                             }
@@ -197,9 +193,7 @@ struct ScheduleScreen: View {
                                     Text(day)
                                     Spacer()
                                     Button("Remove", role: .destructive) {
-                                        var next = plan
-                                        next.scheduledDays?.removeAll { $0 == day }
-                                        _ = save(next)
+                                        store.unschedule(current, day: day)
                                     }
                                 }
                             }
@@ -210,12 +204,6 @@ struct ScheduleScreen: View {
             .formBackground().pageTitle("Schedule")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
-    }
-
-    private func save(_ plan: Training) -> Bool {
-        var next = entry
-        next.content = .routine(plan)
-        return store.save(next)
     }
 }
 

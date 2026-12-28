@@ -112,7 +112,9 @@ header h1,.grow{flex:1;min-width:0}
 .food-grid .future{opacity:.42}
 .food-grid .planned{position:relative}
 .food-grid .planned:after{position:absolute;content:'';background:var(--accent);top:23px;right:5px;border-radius:50%;width:5px;height:5px}
-.plannedLabel{display:block;color:var(--accent);padding:13px 0 6px}
+.plannedLabel,#plan-options svg{color:var(--accent)}
+.plannedLabel+button{min-height:44px;font-size:15px}
+.card.plan-workout{display:flex;min-height:52px;padding:10px}
 .repeat{min-height:44px;margin:-8px 0}
 .repeat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #workout-actions{gap:12px;text-align:center}

@@ -2,6 +2,41 @@ import XCTest
 @testable import Setline
 
 final class AppStoreTests: XCTestCase {
+    @MainActor func testCalendarPlansSurviveReopenAndStaySeparateFromCompletedWorkouts() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = AppStore(folder: folder)
+        let today = Calendar.current.startOfDay(for: Date())
+        let tomorrow = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: today))
+        var custom = Training.presets[1]
+        custom.exercises[0].sets[0].kg = 35
+        let saved = Entry(.routine(custom))
+        let preset = Entry(.routine(Training.presets[2]))
+        XCTAssertTrue(store.save(saved))
+        XCTAssertTrue(store.schedule(saved, on: tomorrow))
+        XCTAssertTrue(store.schedule(saved, on: today))
+        XCTAssertTrue(store.schedule(saved, on: today))
+        XCTAssertTrue(store.schedule(preset, on: today))
+        XCTAssertTrue(store.entries.workouts.isEmpty)
+        let reopened = AppStore(folder: folder)
+        XCTAssertEqual(reopened.entries.routines.count, 2)
+        XCTAssertEqual(reopened.journal.entry(saved.id)?.routine?.scheduledDays, [today.dayKey(), tomorrow.dayKey()])
+        XCTAssertEqual(reopened.journal.planned(on: today).count, 2)
+        XCTAssertEqual(reopened.entries.pendingWorkoutDays, [today.dayKey(), tomorrow.dayKey()])
+        reopened.start(custom, routineID: saved.id)
+        reopened.active?.exercises[0].sets[0].done = true
+        reopened.finish()
+        XCTAssertEqual(reopened.journal.planned(on: today).map(\.id), [preset.id])
+        XCTAssertTrue(reopened.entries.pendingWorkoutDays.contains(today.dayKey()))
+        reopened.unschedule(preset, day: today.dayKey())
+        let final = AppStore(folder: folder)
+        XCTAssertTrue(final.journal.planned(on: today).isEmpty)
+        XCTAssertEqual(final.entries.pendingWorkoutDays, [tomorrow.dayKey()])
+        XCTAssertEqual(final.journal.planned(on: tomorrow).first?.routine?.exercises, custom.exercises)
+        XCTAssertEqual(final.entries.workouts.count, 1)
+        XCTAssertEqual(final.entries.routines.count, 2)
+    }
+
     @MainActor func testFaceRoutinesResumeAndLogOnlyCheckedMoves() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

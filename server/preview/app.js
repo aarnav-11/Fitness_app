@@ -1,6 +1,6 @@
 import { macroPills, macros, tracks, shapes, palettes, readDesign } from './pills.js';
 import { exerciseHistory, mealSlot, suggestedExercises, suggestedMeals, suggestedWorkout } from './history.js';
-import { searchPresets, matchesSplit, muscleTargets, presetTraining, suggestedFace, suggestedSplit } from './presets.js';
+import { starters as presets, searchPresets, matchesSplit, muscleTargets, presetTraining, suggestedFace, suggestedSplit } from './presets.js';
 
 const $ = s => document.querySelector(s);
 const page = $('#page'), overlay = $('#overlay');
@@ -43,16 +43,6 @@ const timeLabel = d => d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-di
 const volume = w => w.exercises.reduce((n,x)=>n+x.sets.reduce((m,s)=>m+s.kg*s.reps,0),0);
 const seconds = n => Math.floor(n/60)+':'+pad(n%60);
 const tabs = ['Workouts','Nutrition','Calendar','Progress','Face'];
-const presets = [
-  ['Full body',['Leg press',8],['Machine chest press',10],['Chest-supported machine row',10],['Seated leg curl',12],['Lat pulldown',10]],
-  ['Push',['Machine chest press',10],['Machine shoulder press',10],['Pec deck',12],['Lateral raise',12],['Rope triceps pushdown',12]],
-  ['Pull',['Lat pulldown',10],['Chest-supported machine row',10],['Reverse pec deck',12],['Dumbbell curl',12]],
-  ['Legs',['Leg press',10],['Hip thrust',10],['Seated leg curl',12],['Leg extension',12],['Seated calf raise',15]],
-  ['Bodyweight',['Bodyweight squat',12],['Push-up',8],['Glute bridge',12],['Prone W pull',10],['Dead bug',10]]
-].map(([name,...ex],i)=>({id:'preset'+i,kind:'preset',data:{name,
-  notes:'Warm up first. Choose a load or variation that leaves 2–3 good reps in reserve. Use a comfortable range and stop if you feel pain.',
-  exercises:ex.map(([name,reps])=>({name,restSeconds:90,sets:Array.from({length:3},()=>({kg:0,reps}))}))}}));
-
 let entries=[], cursor=0, goals={}, tab=0, day=today(), history=today(), unit=localStorage.getItem('unit')||'kg';
 let active=JSON.parse(localStorage.getItem('session')||'null'), editing=null, selected=null, toastTimeout;
 let design=readDesign(localStorage.getItem('progressDesign'));
@@ -99,9 +89,12 @@ function workoutMonth(d,meals,trained,faces) {
   }
   return `<div class="month">${html}</div>`;
 }
-function routineItem(r) {
+function routineLabel(r,title) {
   const n=r.data.exercises.length, sets=r.data.exercises.reduce((t,x)=>t+x.sets.length,0);
-  return button('detail:'+r.id,label(r.data.creator?r.data.creator+" · "+r.data.name:r.info?.title??r.data.name,`${n} exercise${n===1?'':'s'}  ·  ${sets} set${sets===1?'':'s'}`)+arrow,'item');
+  return label(r.data.creator?r.data.creator+" · "+r.data.name:title,`${n} exercise${n===1?'':'s'}  ·  ${sets} set${sets===1?'':'s'}`);
+}
+function routineItem(r) {
+  return button('detail:'+r.id,routineLabel(r,r.info?.title??r.data.name)+arrow,'item');
 }
 function ago(e) {
   if(!e) return 'Log a weigh-in';
@@ -193,10 +186,11 @@ const weekdays=()=>'MTWTFSS'.split('').map(letter=>`<small>${letter}</small>`).j
 const mondayOffset=d=>(d.getDay()+6)%7;
 function activityGrid(start,through,overview,days=foodDays()){
   const workouts=new Set(rows('workout').map(asDate)), faces=faceDays(), current=today();
-  const planned=new Set(rows('routine').flatMap(r=>r.data.scheduledDays));
+  const done=new Set(rows('workout').map(e=>e.data.routineID+':'+asDate(e)));
+  const planned=new Set(rows('routine').flatMap(r=>r.data.scheduledDays.filter(k=>!done.has(r.id+':'+k))));
   let html='';
   for(let d=start;d<=through;d=shift(d,1)){
-    const k=dateKey(d), sum=days.get(k), trained=workouts.has(k), face=faces.has(k), upcoming=!overview&&!trained&&planned.has(k);
+    const k=dateKey(d), sum=days.get(k), trained=workouts.has(k), face=faces.has(k), upcoming=!overview&&planned.has(k);
     if(overview&&d.getDay()===1){
       const end=shift(d,6);
       if(end.getMonth()!==d.getMonth()||d.getDate()===1){
@@ -206,7 +200,7 @@ function activityGrid(start,through,overview,days=foodDays()){
     }
     const label=sum?macros.map(key=>macroName(key)+' '+fmt(sum[key])+' g').join(', '):'No meals';
     const first=d===start?`style="grid-column:${mondayOffset(d)+1}"`:'';
-    html+=`<button ${first} data-go="day:${k}" aria-label="${k}, ${trained?'Workout completed, ':upcoming?'Workout planned, ':''}${face?'Facial exercise completed, ':''}${label}" aria-pressed="${k===history}" class="${upcoming?'planned':k>current?'future':''}">
+    html+=`<button ${first} data-go="day:${k}" aria-label="${k}, ${trained?'Workout completed, ':''}${upcoming?'Workout planned, ':''}${face?'Facial exercise completed, ':''}${label}" aria-pressed="${k===history}" class="${upcoming?'planned':k>current?'future':''}">
       <span>${d.getDate()}</span>${sum||trained||face?dailyMark(sum,goals,trained,face):'<i></i>'}</button>`;
   }
   return `<div class="food-grid">${overview?'':weekdays()}${html}</div>`;
@@ -231,14 +225,38 @@ function calendarView(){
     ${button('month-next',icon('next',17),'','Next month')}</div>`;
   const logs=entries.filter(e=>['workout','meal','weight'].includes(e.kind)&&asDate(e)===history);
   const completed=logs.filter(e=>e.kind==='workout').length, face=faceDays().has(history);
-  return header('Calendar',button('today','Today','link')+(history<=today()?round('add-history','plus','Add an entry'):''))+
+  return header('Calendar',button('today','Today','link')+(history<=today()?round('add-history','plus','Add an entry'):round('plan','plus','Plan workout')))+
     `<div class="card calcard">${head}${grid}</div>`+
     heading(dayLabel(d,{weekday:'long',month:'short',day:'numeric'}),sum?`<small>${fmt(sum.calories)} kcal</small>`:'')+
     `<div class="stack">
+    ${history>=today()&&!pending.length?button('plan',icon('plus')+'Plan workout','card link plan-workout'):''}
+    ${pending.map(e=>list(`<div class="between"><small class="plannedLabel">Planned</small>${button('remove-plan:'+e.id,'Remove','muted','Remove '+e.data.name+' from this day')}</div>`+routineItem(e))).join('')}
     ${sum||completed||face?`<div class="card">${macroSummary(sum,completed,face)}</div>`:''}
     ${rows('face').filter(e=>e.data&&asDate(e)===history).map(e=>list(button('face-plan:'+e.id,label(e.data.name,'Face · '+faceSummary(e.data))+arrow,'item'))).join('')}
-    ${pending.map(e=>`<div class="card list"><small class="plannedLabel">Planned</small>${routineItem(e)}</div>`).join('')}
-    ${logs.map(e=>e.kind==='workout'?`<div class="card list">${routineItem(e)}</div>`:e.kind==='meal'?mealCard(e):weightCard(e)).join('')||(!pending.length&&!face?'<p>No entries for this day.</p>':'')}</div>`;
+    ${logs.map(e=>e.kind==='workout'?`<div class="card list">${routineItem(e)}</div>`:e.kind==='meal'?mealCard(e):weightCard(e)).join('')||(history<today()&&!pending.length&&!face?'<p>No entries for this day.</p>':'')}</div>`;
+}
+function planWorkout(){
+  show('Plan workout',`<div class="stack">
+    <h3>${dayLabel(date(history),{dateStyle:'full'})}</h3>
+    <label class="face-search">${icon('search',18)}<input type="search" id="plan-search" placeholder="Workout, creator or exercise" aria-label="Find a workout"></label>
+    ${list(line('plan-new','New workout'))}</div><div id="plan-options"></div>`,'close','',true);
+  planOptions('');
+}
+function planOptions(query){
+  const saved=rows('routine'), term=query.trim().toLowerCase();
+  const done=new Set(rows('workout').filter(e=>asDate(e)===history).map(e=>e.data.routineID));
+  const template=({data})=>JSON.stringify(data,['name','creator','sourceURL','notes','exercises','restSeconds','sets','kg','reps','seconds','youtube']);
+  const copies=new Set(saved.map(template));
+  const section=(title,options)=>{
+    const items=options.filter(r=>r.kind==='routine'||!copies.has(template(r))).filter(({data})=>
+      [data.name,data.creator,...data.exercises.map(x=>x.name)].some(s=>s?.toLowerCase().includes(term)));
+    return items.length?heading(title)+list(items.map(r=>{
+      const name=routineLabel(r,r.data.name);
+      if(done.has(r.id)||r.data.scheduledDays.includes(history))return `<div class="item">${name}<small>${done.has(r.id)?'Done':'Planned'}</small></div>`;
+      return button('plan-add:'+r.id,name+icon('plus',18),'item');
+    }).join('')):'';
+  };
+  $('#plan-options').innerHTML=section('Saved routines',saved)+section('Presets',presets)+section('Creator workouts',creatorPlans)||'<p class="note">No matches</p>';
 }
 function progress(){
   const weights=rows('weight'), recentWeights=weights.filter(e=>asDate(e)>=dateKey(shift(new Date(),-29))).reverse();
@@ -665,7 +683,8 @@ function addMenu(past=false) {
   formDay=past?history:today();
   const done=faceDays().has(formDay);
   const face=past&&!rows('face').some(e=>e.data&&asDate(e)===formDay)?line((done?'face-undo:':'face-done:')+formDay,done?'Undo face exercise':'Mark face done'):'';
-  show('Add',list(line(past?'backfill':'start',past?'Log workout':'Start workout')+face+line('new','New routine')+line('add-weight','Log weight')+line('add-meal','Log meal')));
+  const plan=past&&formDay===today()?line('plan','Plan workout'):'';
+  show('Add',list(plan+line(past?'backfill':'start',past?'Log workout':'Start workout')+face+line('new','New routine')+line('add-weight','Log weight')+line('add-meal','Log meal')));
 }
 const targets=[['calories','Calories','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g']];
 const foodFields = data => targets.map(([key,name,u])=>field(key,name,data[key]??'','number',u,'max="'+(key==='calories'?100000:10000)+'"')).join('');
@@ -1128,11 +1147,11 @@ function persist(){
   if(active)localStorage.setItem('session',JSON.stringify(active));
   else localStorage.removeItem('session');
 }
-function begin(mode,id){
+function begin(mode,id,scheduledFor){
   if(active&&mode==='live'){editor=active;drawEditor();return;}
   const source=byId(id), t=source?.data;
   editor={mode,id:mode==='copy'?null:id,sourceURL:t?.sourceURL,creator:t?.creator,name:t?.name??(mode==='routine'?'':'Workout'),notes:t?.notes||'',unit,start:Date.now(),deadline:0,
-    date:mode==='backfill'?history:mode==='editWorkout'?asDate(source):today(),
+    scheduledFor,date:mode==='backfill'?history:mode==='editWorkout'?asDate(source):today(),
     exercises:(t?.exercises||[]).map(x=>({name:x.name,notes:x.notes,youtube:x.youtube,rest:x.restSeconds,sets:x.sets.map(s=>setValues(s))}))};
   if(mode==='copy')editor.mode='routine';
   if(mode==='live'){active=editor;persist();}
@@ -1168,6 +1187,7 @@ function drawEditor(scrollTop=0) {
       ${x.sets.length<50?button('add-set:'+i,icon('plus',16)+'Add set','add-set'):''}</div>`;
   }).join('');
   show(live?'Workout':editor.mode==='routine'?'Routine':'Log workout',`<div class="stack">
+    ${editor.scheduledFor?`<p>${dayLabel(date(editor.scheduledFor),{dateStyle:'full'})}</p>`:''}
     ${editor.isFace?`<h2>${esc(editor.name)}</h2><p>Use a light touch. Avoid your eyes and stop if it hurts.</p>`:`<input data-bind="name" class="workoutName" maxlength="120" aria-label="Workout name" placeholder="Workout name" value="${esc(editor.name)}">
     <input data-bind="notes" aria-label="Workout note" maxlength="2000" placeholder="Add a note" value="${esc(editor.notes)}">`}
     ${cards}
@@ -1219,7 +1239,7 @@ function valid(s){
   return Number.isInteger(+s.reps)&&s.reps>0&&s.reps<=9999&&+s.weight>=0&&+s.weight<=5000;
 }
 async function finish(){
-  const {name,notes,unit:u,mode,id}=editor;
+  const {name,notes,unit:u,mode,id,scheduledFor}=editor;
   const live=mode==='live';
   const exercises=editor.exercises.map(x=>({...x,sets:x.sets.filter(s=>!live||s.done)})).filter(x=>x.sets.length);
   if(!name.trim())throw Error('Name your workout first.');
@@ -1240,7 +1260,7 @@ async function finish(){
   if(!live&&['routine','workout'].includes(source?.kind)){
     const data={...source.data,name,notes,exercises:exercises.map(x=>({name:x.name,notes:x.notes,youtube:x.youtube,restSeconds:x.rest,sets:x.sets.map(stored)}))};
     await request('sync',[{...source,data}]);
-  }else if(mode==='routine')await request('create_routine',args);
+  }else if(mode==='routine')await request('create_routine',{...args,scheduled_for:scheduledFor});
   else{
     if(source?.kind==='routine')args.routine_id=id;
     if(live)args.duration_minutes=(Date.now()-editor.start)/60000;
@@ -1248,7 +1268,7 @@ async function finish(){
     await request('log_workout',args);
   }
   if(live){active=null;persist();}
-  editor=null;close();toast(mode==='routine'?'Routine saved':'Workout saved');
+  editor=null;close();toast(scheduledFor?'Workout scheduled':mode==='routine'?'Routine saved':'Workout saved');
 }
 
 
@@ -1333,6 +1353,18 @@ async function action(command){
     case 'setup-back':Object.assign(setup,editingForm());setup.step--;return goalSheet();
     case 'save':return saveEntry();
     case 'add':case 'add-history':return addMenu(a==='add-history');
+    case 'plan':return planWorkout();
+    case 'plan-new':return begin('routine',null,history);
+    case 'plan-add':
+      if(byId(id).kind==='preset')await request('save_preset',{preset_id:id,scheduled_for:history});
+      else await request('schedule_workout',{routine_id:id,date:history});
+      close();toast('Workout scheduled');return;
+    case 'remove-plan':
+      if(await ask(`Remove ${byId(id).data.name} from ${dayLabel(date(history))}?`,'Remove from day')){
+        await request('unschedule_workout',{routine_id:id,date:history});
+        render();toast('Removed from day');
+      }
+      return;
     case 'use-meal':
       $('#recent-meal').value='';
       return useMeal(id);
@@ -1394,7 +1426,7 @@ async function action(command){
       await request('schedule_workout',{routine_id:selected.id,date:$('#schedule').value});
       history=$('#schedule').value;close();toast('Workout scheduled');return;
     case 'unschedule':
-      await request('sync',[{...selected,data:{...selected.data,scheduledDays:selected.data.scheduledDays.filter(k=>k!==id)}}]);
+      await request('unschedule_workout',{routine_id:selected.id,date:id});
       selected=byId(selected.id);return schedule();
     case 'new':return begin('routine');
     case 'edit':return begin(byId(id).kind==='workout'?'editWorkout':'routine',id);
@@ -1454,6 +1486,7 @@ document.addEventListener('input',({target:t})=>{
   }
   if(t.id==='face-filter')return faceOptions();
   if(t.id==='face-search'){faceQuery=t.value;return filterFace();}
+  if(t.id==='plan-search')return planOptions(t.value);
   if(t.id==='creator-search')return filterLibrary(t.value);
   if(t.id==='find')return matches(t.value.trim());
   if(!t.dataset.bind)return;

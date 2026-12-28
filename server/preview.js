@@ -81,7 +81,7 @@ app.post('/journal', (req, res, next) => {
     if (!parsed.success) return res.status(400).json({error: 'Check the names, dates and numbers.'});
     if (journal.sync(parsed.data).conflicts.length) return res.status(409).json({error: 'This entry changed. Refresh and retry.'});
   } else if (op !== 'read') {
-    if (!['log_meal','log_weight','log_workout','create_routine','schedule_workout','set_goals'].includes(op)) {
+    if (!['log_meal','log_weight','log_workout','create_routine','save_preset','schedule_workout','unschedule_workout','set_goals'].includes(op)) {
       return res.sendStatus(400);
     }
     const result = await client.callTool({ name: op, arguments: args });
