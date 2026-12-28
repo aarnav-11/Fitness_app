@@ -5,6 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { Journal, syncInput } from './src/journal.js';
 import { fitnessServer } from './src/tools.js';
+import { searchFoods } from './foods.js';
 
 const port = Number(process.env.PREVIEW_PORT || 4173);
 const app = express();
@@ -88,6 +89,13 @@ app.post('/journal', (req, res, next) => {
   }
   const result = journal.sync({ cursor: 0, changes: [] });
   res.json({ cursor: result.cursor, entries: result.changes.filter(e => e.kind !== 'deleted').reverse() });
+});
+app.get('/foods', (req, res) => {
+  try {
+    res.json(searchFoods(req.query.q, Number(req.query.offset || 0)));
+  } catch {
+    res.sendStatus(503);
+  }
 });
 app.get('/icon.png', (req, res) => res.sendFile('Setline.png', {
   root: import.meta.dirname + '/../Setline/Assets.xcassets/AppIcon.appiconset'

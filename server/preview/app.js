@@ -679,9 +679,95 @@ function mealPicks(date){
     button('use-meal:'+id,label(data.name)+`<small>${fmt(data.calories)} kcal</small>`,'item')).join('')):'';
 }
 function useMeal(id){
-  const form=$('#entry'), meal=byId(id).data;
+  $('#food-portion').replaceChildren();
+  fillMeal(byId(id).data);
+}
+function fillMeal(meal){
+  const form=$('#entry');
   form.elements.name.value=meal.name;
   for(const [key] of targets)form.elements[key].value=meal[key];
+}
+function foodPortion(food){
+  const container=$('#food-portion'), options=food.portions.map(({name,size},i)=>
+    `<option value="${i}">${esc(name||'serving')} (${fmt(size)} ${food.unit})</option>`);
+  const picker=options.length?`<label class="item">Portion<select id="food-unit">${options.join('')}<option value="">${food.unit==='g'?'Grams':'Milliliters'}</option></select></label>`:'';
+  const source=/^\d/.test(food.code)?'USDA FoodData Central':'Indian Nutrient Databank · Recipe estimate';
+  container.innerHTML=heading(esc(food.name))+list(picker+`<label class="item">Quantity<input type="number" id="food-quantity" inputmode="decimal" step="any" required><span class="muted"></span></label>`)+`<small>${source}</small>`;
+  const select=$('#food-unit'), quantity=$('#food-quantity'), note=container.querySelector('small');
+  const portion=()=>food.portions[select?.value];
+  function update(){
+    const amount=quantity.valueAsNumber*(portion()?.size??1);
+    const valid=amount>=0.01&&amount<=100000;
+    note.textContent=valid?source:'Enter a positive quantity for this portion.';
+    quantity.setCustomValidity(valid?'':note.textContent);
+    if(!valid)return;
+    const meal={name:food.name+' · '+fix(amount)+' '+food.unit};
+    for(const [key] of targets)meal[key]=fix(food[key]*(amount/100));
+    fillMeal(meal);
+  }
+  function reset(){
+    quantity.value=portion()?1:100;
+    quantity.nextElementSibling.textContent=portion()?'':food.unit;
+    update();
+  }
+  if(select)select.onchange=reset;
+  quantity.oninput=update;
+  reset();
+}
+function initFoodSearch(){
+  const input=$('#food-search'), results=$('#food-results'), form=$('#entry'), save=$('.toolbar [data-go="save"]');
+  let timer, revision=0, foods=[];
+  function choose(food){
+    const name=input.value.trim();
+    input.value='';input.oninput();input.blur();
+    $('.sheetbody').scrollTop=0;
+    if($('#recent-meal'))$('#recent-meal').value='';
+    if(food)foodPortion(food);
+    else{
+      $('#food-portion').replaceChildren();
+      fillMeal({name,calories:'',protein:'',carbs:'',fat:''});
+    }
+  }
+  async function load(query,request){
+    try{
+      const response=await fetch('/foods?q='+encodeURIComponent(query)+'&offset='+foods.length);
+      if(!response.ok)throw Error();
+      const {items,more}=await response.json();
+      if(request!==revision||!input.isConnected)return;
+      foods.push(...items);
+      const rows=foods.map((food,i)=>{
+        const portion=food.portions[0], size=portion?.size??100, scale=size/100;
+        const serving=portion?`1 ${esc(portion.name||'serving')} (${fmt(size)} ${food.unit})`:`100 ${food.unit}`;
+        const macros=targets.slice(1).map(([key,title])=>`<abbr title="${title}">${title[0]}</abbr> ${fmt(food[key]*scale)} g`);
+        return `<button type="button" class="item" data-food="${i}"><div class="between"><h3>${esc(food.name)}</h3><b>${fmt(food.calories*scale)} kcal</b></div><small>${serving} · ${macros.join(' · ')}</small></button>`;
+      });
+      results.innerHTML=foods.length?list(rows.join('')+(more?'<button class="item link" data-more>Show more foods</button>':'')):
+        '<p>No matching foods.</p><button class="link">Enter manually</button>';
+    }catch{
+      if(request===revision)results.innerHTML='<p>Food search is unavailable.</p><button class="link">Enter manually</button>';
+    }
+  }
+  input.oninput=()=>{
+    clearTimeout(timer);
+    const query=input.value.trim(), request=++revision;
+    foods=[];
+    form.hidden=save.disabled=!!query;
+    results.textContent=query?'Searching foods…':'';
+    if(query)timer=setTimeout(()=>load(query,request),120);
+  };
+  input.onkeydown=e=>{
+    if(e.key==='Enter'&&foods.length){e.preventDefault();choose(foods[0]);}
+    if(e.key==='Escape'&&input.value){e.stopPropagation();input.value='';input.oninput();}
+  };
+  results.onclick=e=>{
+    const target=e.target.closest('button');
+    if(!target)return;
+    if(target.hasAttribute('data-more')){
+      target.disabled=true;
+      return load(input.value.trim(),revision);
+    }
+    choose(foods[target.dataset.food]);
+  };
 }
 function entry(kind,id,k){
   editing=byId(id);
@@ -690,13 +776,16 @@ function entry(kind,id,k){
   const m=editing?.data||{}, d=editing?localDate(editing):new Date(stamp(k));
   const meals=rows('meal').filter((e,i,a)=>a.findIndex(x=>x.data.name===e.data.name)===i).slice(0,8);
   const reusable=meals.length&&!id?`<label class="item">Recent<select id="recent-meal"><option value="">Choose meal</option>${meals.map(e=>`<option value="${e.id}">${esc(e.data.name)}</option>`).join('')}</select></label>`:'';
-  show((editing?'Edit ':'Log ')+kind,`<form id="entry" data-kind="${kind}" class="stack">
+  const search=kind==='meal'?`<div class="food-search">${icon('search')}<input type="search" id="food-search" maxlength="120" placeholder="Search foods or brands" aria-label="Search foods or brands" autocomplete="off" autocorrect="off"></div><div id="food-results" aria-live="polite"></div>`:'';
+  show((editing?'Edit ':'Log ')+kind,`${search}<form id="entry" data-kind="${kind}" class="stack">
+  ${kind==='meal'?'<div id="food-portion"></div>':''}
   ${kind==='meal'&&!editing?'<div id="meal-picks"></div>':''}
   ${kind==='meal'?list(reusable+field('name','Meal name',m.name,'text','','required maxlength="120" placeholder="Name"')):units(unit,'form-unit')}
   ${list((kind==='weight'?field('weight','Body weight',m.kg?fix(fromKg(m.kg)):'','number',unit,'required max="5000"'):'')+field('time','Time',localTime(d),'datetime-local','','required min="1970-01-02T00:00" max="'+localTime(new Date())+'"'))}
   ${kind==='meal'?list(foodFields(m))+'<p>Enter a name and calories. Blank macros count as zero.</p>':''}
   ${id?button('delete:'+id,'Delete entry','destructive'):''}</form>`,'',saveBtn());
   if(kind==='meal'){
+    initFoodSearch();
     $('#entry input[name="calories"]').required=true;
     if(!editing)mealPicks(d);
   }

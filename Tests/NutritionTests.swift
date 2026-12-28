@@ -2,6 +2,50 @@ import XCTest
 @testable import Setline
 
 final class NutritionTests: XCTestCase {
+    func testFoodSearchRanksStaplesAndAcceptsAliasesAndPartialWords() async throws {
+        let empty = try await Food.search("  -/+ ")
+        XCTAssertTrue(empty.isEmpty)
+        let chicken = try await Food.search("BREA chicken")
+        XCTAssertEqual(chicken.first?.name, "Chicken breast, roasted, skinless")
+        XCTAssertEqual(chicken.count, 20)
+        let curd = try await Food.search("dahi")
+        XCTAssertEqual(curd.first?.name, "Plain yogurt, whole milk")
+        let biryani = try await Food.search("chicken biryani")
+        XCTAssertEqual(biryani.first?.name, "Chicken biryani")
+        let roti = try await Food.search("roti")
+        XCTAssertEqual(roti.first?.id, "ASC096")
+        let missing = try await Food.search("nonexistentfood OR *")
+        XCTAssertTrue(missing.isEmpty)
+    }
+
+    func testFoodPortionsFillEditableMealFieldsFromTheOriginalValues() async throws {
+        let results = try await Food.search("banana")
+        let banana = try XCTUnwrap(results.first)
+        let medium = try XCTUnwrap(banana.portions.first)
+        XCTAssertEqual(medium.size, 118)
+        var fields = MealFields(banana.meal(quantity: 1.5, portion: medium))
+        let meal = try XCTUnwrap(fields.value)
+        XCTAssertEqual(meal, Meal(name: "Banana · 177 g", calories: 157.53, protein: 1.93, carbs: 40.43, fat: 0.58))
+        fields.calories = "160"
+        XCTAssertEqual(fields.value?.calories, 160)
+        XCTAssertEqual(banana.meal(quantity: 100)?.calories, 89)
+        XCTAssertNil(banana.meal(quantity: 0))
+        XCTAssertNil(banana.meal(quantity: -1))
+        XCTAssertNil(banana.meal(quantity: .infinity))
+    }
+
+    func testPackagedDrinkKeepsItsVolumeAndUsesLabelCalories() async throws {
+        let results = try await Food.search("coca-cola")
+        let cola = try XCTUnwrap(results.first)
+        XCTAssertEqual(cola.unit, "mL")
+        let can = try XCTUnwrap(cola.portions.first)
+        let meal = try XCTUnwrap(MealFields(cola.meal(quantity: 1, portion: can)).value)
+        XCTAssertEqual(meal.name, "Coca-Cola · 355 mL")
+        XCTAssertEqual(meal.calories, 138.45)
+        XCTAssertEqual(meal.carbs, 39.01)
+        XCTAssertEqual(cola.meal(quantity: 200)?.calories, 78)
+    }
+
     func testLegacyMealKeepsItsValuesWhenEdited() throws {
         let old = #"{"name":"Rice bowl","calories":625,"protein":45,"carbs":76,"fat":16,"estimated":true}"#
         let meal = try JSONDecoder().decode(Meal.self, from: Data(old.utf8))

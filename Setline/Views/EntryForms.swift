@@ -5,6 +5,11 @@ struct MealForm: View {
     let entry: Entry?
     @State private var meal: MealFields
     @State private var date: Date
+    @State private var query = ""
+    @FocusState private var searching: Bool
+    @State private var food: Food?
+    @State private var portion: Food.Portion?
+    @State private var quantity = ""
 
     init(entry: Entry?, day: Date) {
         self.entry = entry
@@ -18,42 +23,165 @@ struct MealForm: View {
     }
 
     var body: some View {
-        EntryForm(title: entry == nil ? "Log meal" : "Edit meal", entry: entry,
-                  value: meal.value.map(Entry.Content.meal), date: date) {
-            if entry == nil, let slot = ReminderKind.meal(at: Calendar.current.component(.hour, from: date)) {
-                let suggestions = store.entries.suggestedMeals(at: date)
-                if !suggestions.isEmpty {
-                    Section("Often at \(slot.rawValue)") {
-                        ForEach(suggestions, id: \.name) { item in
-                            Button { meal = MealFields(item) } label: {
-                                HStack {
-                                    Text(item.name).multilineTextAlignment(.leading)
-                                    Spacer()
-                                    Text(item.calories.number + " kcal").font(.subheadline).foregroundStyle(Color.muted)
-                                }
-                            }.accessibilityHint("Fill in the meal for review")
-                        }
+        let picking = !query.trimmed.isEmpty
+        let valid = !picking && (food == nil || scaledMeal != nil)
+        EntryForm(title: entry == nil ? "Log meal" : "Edit meal", entry: picking ? nil : entry,
+                  value: valid ? meal.value.map(Entry.Content.meal) : nil, date: date) {
+            Section {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.muted)
+                    TextField("Search foods or brands", text: $query, prompt: Text("Search foods or brands"))
+                        .labelsHidden().focused($searching).autocorrectionDisabled().submitLabel(.search)
+                    if !query.isEmpty {
+                        Button { query = "" } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(Color.muted)
+                        }.buttonStyle(.plain).accessibilityLabel("Clear search")
                     }
                 }
             }
+            if picking {
+                FoodResults(query: query.trimmed, choose: choose).id(query.trimmed)
+            } else {
+                mealDetails
+            }
+        }
+    }
+
+    private var scaledMeal: Meal? {
+        guard let quantity = quantity.decimal else { return nil }
+        return food?.meal(quantity: quantity, portion: portion)
+    }
+
+    private func choose(_ item: Food?) {
+        searching = false
+        food = item
+        if let item {
+            setPortion(item.portions.first)
+        } else {
+            meal = MealFields()
+            meal.name = String(query.trimmed.prefix(120))
+        }
+        query = ""
+    }
+
+    private func setPortion(_ size: Food.Portion?) {
+        portion = size
+        setQuantity(size == nil ? "100" : "1")
+    }
+
+    private func setQuantity(_ text: String) {
+        quantity = text
+        if let scaledMeal { meal = MealFields(scaledMeal) }
+    }
+
+    @ViewBuilder private var mealDetails: some View {
+        if let food {
             Section {
-                if entry == nil && !recent.isEmpty {
-                    Menu("Use a recent meal") {
-                        ForEach(recent, id: \.name) { item in
-                            Button(item.name) { meal = MealFields(item) }
+                if !food.portions.isEmpty {
+                    Picker("Portion", selection: Binding(get: { portion }, set: setPortion)) {
+                        ForEach(food.portions, id: \.self) { size in
+                            Text("\(size.label) (\(size.size.number) \(food.unit))").tag(Optional(size))
                         }
+                        Text(food.unit == "g" ? "Grams" : "Milliliters").tag(nil as Food.Portion?)
                     }
                 }
-                TextField("Meal name", text: $meal.name)
-                DatePicker("Time", selection: $date, in: Date.logRange)
-            }
-            Section {
-                AmountRow("Calories", "kcal", $meal.calories)
-                AmountRow("Protein", "g", $meal.protein)
-                AmountRow("Carbs", "g", $meal.carbs)
-                AmountRow("Fat", "g", $meal.fat)
+                AmountRow("Quantity", portion == nil ? food.unit : "", Binding(get: { quantity }, set: setQuantity))
+            } header: {
+                Text(food.name)
             } footer: {
-                Text("Enter a name and calories. Blank macros count as zero.")
+                if scaledMeal == nil {
+                    Text("Enter a positive quantity for this portion.")
+                } else {
+                    Text(food.id.first?.isLetter == true ? "Indian Nutrient Databank · Recipe estimate" : "USDA FoodData Central")
+                }
+            }
+        } else if entry == nil, let slot = ReminderKind.meal(at: Calendar.current.component(.hour, from: date)) {
+            let suggestions = store.entries.suggestedMeals(at: date)
+            if !suggestions.isEmpty {
+                Section("Often at \(slot.rawValue)") {
+                    ForEach(suggestions, id: \.name) { item in
+                        Button { meal = MealFields(item) } label: {
+                            HStack {
+                                Text(item.name).multilineTextAlignment(.leading)
+                                Spacer()
+                                Text(item.calories.number + " kcal").font(.subheadline).foregroundStyle(Color.muted)
+                            }
+                        }.accessibilityHint("Fill in the meal for review")
+                    }
+                }
+            }
+        }
+        Section {
+            if entry == nil && !recent.isEmpty {
+                Menu("Use a recent meal") {
+                    ForEach(recent, id: \.name) { item in
+                        Button(item.name) { food = nil; meal = MealFields(item) }
+                    }
+                }
+            }
+            TextField("Meal name", text: $meal.name)
+            DatePicker("Time", selection: $date, in: Date.logRange)
+        }
+        Section {
+            AmountRow("Calories", "kcal", $meal.calories)
+            AmountRow("Protein", "g", $meal.protein)
+            AmountRow("Carbs", "g", $meal.carbs)
+            AmountRow("Fat", "g", $meal.fat)
+        } footer: {
+            Text("Enter a name and calories. Blank macros count as zero.")
+        }
+    }
+}
+
+private struct FoodResults: View {
+    let query: String
+    let choose: (Food?) -> Void
+    @State private var matches: [Food]?
+    @State private var limit = 20
+    @State private var failed = false
+
+    var body: some View {
+        Section {
+            if let matches {
+                ForEach(matches.prefix(limit)) { food in
+                    let size = food.portions.first?.size ?? 100
+                    let factor = size / 100
+                    let measurement = "\(size.number) \(food.unit)"
+                    let serving = food.portions.first.map { "1 \($0.label) (\(measurement))" } ?? measurement
+                    let protein = (food.protein * factor).number
+                    let carbs = (food.carbs * factor).number
+                    let fat = (food.fat * factor).number
+                    Button { choose(food) } label: {
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(food.name).fontWeight(.medium)
+                                Spacer()
+                                Text("\((food.calories * factor).number) kcal")
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.lime).fixedSize()
+                            }
+                            Text("\(serving) · P \(protein) g · C \(carbs) g · F \(fat) g")
+                                .font(.caption).foregroundStyle(Color.muted)
+                                .accessibilityLabel("\(serving), protein \(protein) g, carbs \(carbs) g, fat \(fat) g")
+                        }.multilineTextAlignment(.leading)
+                    }.buttonStyle(.plain)
+                }
+                if matches.count > limit { Button("Show more foods") { limit += 20 } }
+                if matches.isEmpty {
+                    Text(failed ? "Food search is unavailable." : "No matching foods.").foregroundStyle(Color.muted)
+                    Button("Enter manually") { choose(nil) }
+                }
+            } else {
+                ProgressView("Searching foods")
+            }
+        }
+        .task(id: limit) {
+            do {
+                try await Task.sleep(for: .milliseconds(120))
+                matches = try await Food.search(query, limit: limit + 1)
+            } catch {
+                guard !Task.isCancelled else { return }
+                failed = true
+                matches = []
             }
         }
     }

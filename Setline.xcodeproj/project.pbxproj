@@ -28,6 +28,7 @@
 		6B6F67A8331F1D74B1FCF0F5 /* splits.json in Resources */ = {isa = PBXBuildFile; fileRef = 1C323412C58AD140E7B53A2D /* splits.json */; };
 		F5824DF0B555A850437142AC /* muscles.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F4880976D57C2134E607868 /* muscles.json */; };
 		43209EF75DC47031EC2A1045 /* face.json in Resources */ = {isa = PBXBuildFile; fileRef = 95745A27207AB6F5F3583B0D /* face.json */; };
+		52F957716E1FDC0AAD712846 /* Foods.db in Resources */ = {isa = PBXBuildFile; fileRef = 17221547ACE49DE34D9B60FB /* Foods.db */; };
 		3EC79C2A21A740A4B075F48C /* form in Resources */ = {isa = PBXBuildFile; fileRef = AA34D166A7BD46FEB5F03931 /* form */; };
 		BC9DC86F150D482FA1D831F7 /* portraits in Resources */ = {isa = PBXBuildFile; fileRef = 940837AEDF04487E8959CFBB /* portraits */; };
 		81D0C47EBB3C4AA2B78E30AA /* CreatorWorkouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B83CC4EF1B34DE2B7443C13 /* CreatorWorkouts.swift */; };
@@ -41,6 +42,7 @@
 		8C7D0FF94760ED0977E52524 /* Presets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368CDCD20E4A7F6263BDB83B /* Presets.swift */; };
 		7C065FFAAB0D09177E8959D7 /* Muscles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190E7AB6F2411B2AF79C5AC3 /* Muscles.swift */; };
 		462B0D02A8F5E21FB630245C /* FaceLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE98F59CC4EC579DC6074D0 /* FaceLibrary.swift */; };
+		E27E238810CAC8036EBE9728 /* Food.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA5B641623ADA614737309C /* Food.swift */; };
 		8F50E522E64C8BD2B5223F6D /* StorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436719942E969781495C628E /* StorageTests.swift */; };
 		A3E49ACDE979B885DA50ACD1 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 37DA050D8341B02AD3517501 /* Foundation.framework */; };
 		B656949E149CF77CC6F53FAC /* TrainingDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64520EBAD8779998D8519168 /* TrainingDetail.swift */; };
@@ -76,6 +78,7 @@
 		368CDCD20E4A7F6263BDB83B /* Presets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Presets.swift; sourceTree = "<group>"; };
 		190E7AB6F2411B2AF79C5AC3 /* Muscles.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Muscles.swift; sourceTree = "<group>"; };
 		EBE98F59CC4EC579DC6074D0 /* FaceLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FaceLibrary.swift; sourceTree = "<group>"; };
+		2CA5B641623ADA614737309C /* Food.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Food.swift; sourceTree = "<group>"; };
 		37DA050D8341B02AD3517501 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		3C5F0F67B3A0090FA1D07A2B /* Style.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
 		3CBBD488D9417D7C62C17B51 /* EntryForms.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EntryForms.swift; sourceTree = "<group>"; };
@@ -106,6 +109,7 @@
 		1C323412C58AD140E7B53A2D /* splits.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = splits.json; path = server/preview/splits.json; sourceTree = SOURCE_ROOT; };
 		6F4880976D57C2134E607868 /* muscles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = muscles.json; path = server/preview/muscles.json; sourceTree = SOURCE_ROOT; };
 		95745A27207AB6F5F3583B0D /* face.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = face.json; path = server/preview/face.json; sourceTree = SOURCE_ROOT; };
+		17221547ACE49DE34D9B60FB /* Foods.db */ = {isa = PBXFileReference; lastKnownFileType = file; name = Foods.db; path = Catalog/Foods.db; sourceTree = SOURCE_ROOT; };
 		AA34D166A7BD46FEB5F03931 /* form */ = {isa = PBXFileReference; lastKnownFileType = folder; name = form; path = server/preview/form; sourceTree = SOURCE_ROOT; };
 		940837AEDF04487E8959CFBB /* portraits */ = {isa = PBXFileReference; lastKnownFileType = folder; name = portraits; path = server/preview/portraits; sourceTree = SOURCE_ROOT; };
 		5B83CC4EF1B34DE2B7443C13 /* CreatorWorkouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorWorkouts.swift; sourceTree = "<group>"; };
@@ -200,6 +204,7 @@
 				1C323412C58AD140E7B53A2D /* splits.json */,
 				6F4880976D57C2134E607868 /* muscles.json */,
 				95745A27207AB6F5F3583B0D /* face.json */,
+				17221547ACE49DE34D9B60FB /* Foods.db */,
 				AA34D166A7BD46FEB5F03931 /* form */,
 				940837AEDF04487E8959CFBB /* portraits */,
 			);
@@ -225,6 +230,7 @@
 				368CDCD20E4A7F6263BDB83B /* Presets.swift */,
 				190E7AB6F2411B2AF79C5AC3 /* Muscles.swift */,
 				EBE98F59CC4EC579DC6074D0 /* FaceLibrary.swift */,
+				2CA5B641623ADA614737309C /* Food.swift */,
 				26F88C76AB884040B5430F9B /* Reminders.swift */,
 				49E918843248C6D3E61971F9 /* Statistics.swift */,
 				0A94AF04422717984C4A3DE1 /* Storage.swift */,
@@ -338,6 +344,7 @@
 				6B6F67A8331F1D74B1FCF0F5 /* splits.json in Resources */,
 				F5824DF0B555A850437142AC /* muscles.json in Resources */,
 				43209EF75DC47031EC2A1045 /* face.json in Resources */,
+				52F957716E1FDC0AAD712846 /* Foods.db in Resources */,
 				3EC79C2A21A740A4B075F48C /* form in Resources */,
 				BC9DC86F150D482FA1D831F7 /* portraits in Resources */,
 			);
@@ -360,6 +367,7 @@
 				8C7D0FF94760ED0977E52524 /* Presets.swift in Sources */,
 				7C065FFAAB0D09177E8959D7 /* Muscles.swift in Sources */,
 				462B0D02A8F5E21FB630245C /* FaceLibrary.swift in Sources */,
+				E27E238810CAC8036EBE9728 /* Food.swift in Sources */,
 				BEB101C7CB6A46F8AC059D46 /* Reminders.swift in Sources */,
 				CFAFE3245D483114B7FF7C4E /* Statistics.swift in Sources */,
 				559C8E168573EC1D8A249F7B /* Storage.swift in Sources */,
