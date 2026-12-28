@@ -58,6 +58,14 @@ If you already have a Setline server, choose **Connect an existing journal** fir
 
 Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytime. Leave the current weight field blank when you only want to change targets. Clearing a target in **Edit goals** removes that target.
 
+### Find a routine
+
+**Save and finish** opens **For you**. Reopen it with the sparkle button in Workouts, or use the sparkle in Face for just the facial routine. For goals of two to six workouts per week, Setline picks a complete seven-day plan with that many sessions. Review the exercises and rest days before choosing a start date. Nothing goes on your calendar until you tap **Schedule these days**. Single gym and bodyweight workouts are available with any goal, including a blank one.
+
+The Face suggestion defaults to **Morning massage** from 5 am until noon, **Jaw & cheeks** from noon until 5 pm and **Evening reset** otherwise. Choose a focus area to override it on this device. You can preview, customize or start the routine.
+
+On iPhone, **Estimate jaw outline from a selfie** is optional. Pick a clear, straight-on photo of one person. Setline compares the width of the visible outline near the chin with its widest point, rounding the difference to the nearest five percentage points. Camera position and expression affect the result. It describes the photo only. Setline doesn’t upload or save the photo or outline. Tap **Focus on jaw & cheeks** to choose that routine, or select any other focus without using a photo.
+
 ### Use it at the gym
 
 - Choose a preset under **Routines**, save a customized version, or tap **Start workout** to start empty. Search **Add exercise** to find a lift or create your own.

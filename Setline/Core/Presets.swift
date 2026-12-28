@@ -103,6 +103,17 @@ struct TrainingSplit: Decodable, Identifiable, Sendable {
     var byline: String { creator + (published.map { " · " + $0 } ?? "") }
 
     static let all: [TrainingSplit] = Catalog.load("splits") ?? []
+
+    static func suggested(weeklyWorkouts: Int?) -> TrainingSplit? {
+        guard let weeklyWorkouts else { return nil }
+        // Pick a complete week, preserving the creator's rest days and repeated sessions.
+        let starters = ["dr-milo-wolf", "greg-nuckols", "ben-bray", "marissa-mcnamara", "nippard-ppl"]
+        return all.first { split in
+            starters.contains(split.id) && split.days.count == 7 &&
+            split.days.filter { $0 != "Rest" }.count == weeklyWorkouts && split.complete
+        }
+    }
+
     func session(_ day: String) -> CreatorPreset? { CreatorPreset.all.first { $0.id == day } }
     func matches(_ query: String) -> Bool {
         let alias = creator == "Chris Bumstead" ? "cbum" : ""

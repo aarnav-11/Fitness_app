@@ -1,3 +1,20 @@
+export function suggestedSplit(splits, workouts, weekly) {
+  const starters = ['dr-milo-wolf', 'greg-nuckols', 'ben-bray', 'marissa-mcnamara', 'nippard-ppl'];
+  return splits.find(s => starters.includes(s.id) && s.days.length === 7 &&
+    s.days.filter(day => day !== 'Rest').length === weekly &&
+    s.days.every(day => day === 'Rest' || workouts.some(w => w.id === day)));
+}
+
+export function suggestedFace(library, focus, hour) {
+  const jaw = library.routines.find(r => r.name === 'Jaw & cheeks');
+  if (focus === 'Jaw' && jaw) return jaw;
+  const moves = library.exercises.filter(m => m.area === focus).slice(0, 3).map(m => m.name);
+  if (moves.length) return { name: focus + ' focus', moves };
+  if (hour >= 12 && hour < 17 && jaw) return jaw;
+  const name = hour >= 5 && hour < 12 ? 'Morning massage' : 'Evening reset';
+  return library.routines.find(r => r.name === name);
+}
+
 export function muscleTargets(names, rules) {
   const primary = new Set(), support = new Set();
   for (const name of names) {

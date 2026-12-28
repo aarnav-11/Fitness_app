@@ -222,3 +222,58 @@ struct SetupFields: View {
         }
     }
 }
+
+struct SuggestionsScreen: View {
+    @Environment(AppStore.self) private var store
+    var faceOnly = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if !faceOnly {
+                    if let goal = store.journal.goals.weeklyWorkouts,
+                       let split = TrainingSplit.suggested(weeklyWorkouts: goal) {
+                        SectionTitle(title: "Your week")
+                        NavigationLink { SplitDetail(split: split) } label: {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Label("Matches your goal of \(goal) workouts a week", systemImage: "calendar")
+                                    .font(.subheadline.weight(.medium)).foregroundStyle(Color.lime)
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(split.title).font(.headline)
+                                        Text(split.creator).font(.subheadline).foregroundStyle(Color.muted)
+                                    }
+                                    Spacer()
+                                    Chevron()
+                                }
+                                HStack(spacing: 5) {
+                                    ForEach(split.days.indices, id: \.self) { index in
+                                        Capsule().fill(split.days[index] == "Rest" ? Color.muted.opacity(0.35) : Color.lime)
+                                            .frame(height: 5)
+                                    }
+                                }.accessibilityHidden(true)
+                                Hint(text: "Preview the workouts and choose a start date.")
+                            }.padding(18).card(radius: 22)
+                        }
+                    }
+                    SectionTitle(title: "Single workouts")
+                    VStack(spacing: 0) {
+                        ForEach(Training.presets.filter { ["Full body", "Bodyweight"].contains($0.name) }, id: \.name) { plan in
+                            if plan.name == "Bodyweight" { Divider() }
+                            NavigationLink { TrainingDetail(training: plan) } label: {
+                                TrainingRow(training: plan, title: plan.name == "Full body" ? "Full body · Gym" : "Bodyweight · No equipment")
+                            }
+                        }
+                    }.padding(.horizontal, 18).card(radius: 22)
+                }
+                if let library = FaceLibrary.shared {
+                    FaceSuggestion(library: library)
+                } else if faceOnly {
+                    ContentUnavailableView("Facial exercises unavailable", systemImage: "face.smiling")
+                }
+            }.padding(18)
+        }
+        .buttonStyle(.plain).multilineTextAlignment(.leading)
+        .background(Color.canvas).pageTitle("For you")
+    }
+}

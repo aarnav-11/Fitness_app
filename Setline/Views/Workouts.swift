@@ -4,10 +4,13 @@ struct WorkoutsScreen: View {
     @Environment(AppStore.self) private var store
 
     var body: some View {
+        @Bindable var store = store
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     ScreenHeader(title: "Workouts") {
+                        Button { store.showSuggestions = true } label: { RoundIcon(system: "sparkles") }
+                            .accessibilityLabel("Suggested for you")
                         Button { store.panel = .settings } label: { RoundIcon(system: "slider.horizontal.3") }
                             .accessibilityLabel("Settings and sync")
                         Menu {
@@ -44,6 +47,7 @@ struct WorkoutsScreen: View {
             .background(Color.canvas)
             .buttonStyle(.plain)
             .refreshable { await store.sync() }
+            .navigationDestination(isPresented: $store.showSuggestions) { SuggestionsScreen() }
         }
     }
 

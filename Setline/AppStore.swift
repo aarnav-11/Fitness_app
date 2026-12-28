@@ -28,6 +28,7 @@ final class AppStore {
     var mealDate = Date()
     var historyDate = Date()
     var showWorkout = false
+    var showSuggestions = false
     var message: String?
     var unit: MassUnit {
         didSet { UserDefaults.standard.set(unit.rawValue, forKey: "massUnit") }
@@ -120,6 +121,9 @@ final class AppStore {
         }
         guard commit(next) else { return false }
         unit = draft.unit
+        tab = .training
+        panel = nil
+        showSuggestions = true
         return true
     }
 

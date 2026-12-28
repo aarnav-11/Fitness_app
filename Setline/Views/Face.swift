@@ -1,4 +1,8 @@
 import SwiftUI
+#if os(iOS)
+import PhotosUI
+import Vision
+#endif
 
 struct FaceScreen: View {
     @State private var area = "All"
@@ -17,6 +21,8 @@ struct FaceScreen: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ScreenHeader(title: "Facial exercises") {
+                        NavigationLink { SuggestionsScreen(faceOnly: true) } label: { RoundIcon(system: "sparkles") }
+                            .accessibilityLabel("Suggested Face routine")
                         Button { showSafety = true } label: { RoundIcon(system: "info") }
                             .accessibilityLabel("Before you start")
                     }
@@ -173,6 +179,129 @@ struct FaceCheckIn: View {
 private extension FaceRoutine {
     var summary: String { moves.count.counted("exercise") + " · " + seconds.clockText }
 }
+
+struct FaceSuggestion: View {
+    let library: FaceLibrary
+    @AppStorage("faceFocus") private var focus = "All"
+
+    var body: some View {
+        SectionTitle(title: "Face routine")
+        VStack(spacing: 0) {
+            HStack {
+                Text("Focus").font(.subheadline).foregroundStyle(Color.muted)
+                Spacer()
+                Picker("Focus", selection: $focus) {
+                    ForEach(library.areas, id: \.self) { area in
+                        Text(area == "All" ? "Time of day" : area).tag(area)
+                    }
+                }.labelsHidden().tint(.lime)
+            }.frame(minHeight: 50)
+            Divider()
+            if let routine = library.suggested(focus: focus, hour: Calendar.current.component(.hour, from: Date())) {
+                NavigationLink {
+                    FaceRoutineDetail(library: library, routine: routine, entry: nil)
+                } label: {
+                    HStack(spacing: 12) {
+                        if let first = routine.exercises.first {
+                            FaceScreen.diagram(library, first).frame(width: 50, height: 50)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(routine.name).font(.headline)
+                            Text(routine.summary).font(.subheadline).foregroundStyle(Color.muted)
+                        }
+                        Spacer()
+                        Chevron()
+                    }.padding(.vertical, 14).contentShape(Rectangle())
+                }
+            }
+        }.padding(.horizontal, 16).card(radius: 22)
+        #if os(iOS)
+        JawOutlinePicker(focus: $focus)
+        #endif
+    }
+}
+
+#if os(iOS)
+private struct JawOutlinePicker: View {
+    @Binding var focus: String
+    @State private var photo: PhotosPickerItem?
+    @State private var outline: JawOutline?
+    @State private var failed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            PhotosPicker(selection: $photo, matching: .images) {
+                Label("Estimate jaw outline from a selfie", systemImage: "photo")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.lime).frame(minHeight: 44)
+            }.disabled(photo != nil)
+            if photo != nil {
+                ProgressView("Reading outline…")
+            } else if let outline {
+                HStack(spacing: 14) {
+                    Canvas { context, size in
+                        var trace = Path()
+                        trace.addLines(outline.points)
+                        let bounds = trace.boundingRect
+                        let scale = min((size.width - 6) / bounds.width, (size.height - 6) / bounds.height)
+                        context.translateBy(x: size.width / 2, y: size.height / 2)
+                        context.scaleBy(x: scale, y: -scale)
+                        context.translateBy(x: -bounds.midX, y: -bounds.midY)
+                        context.stroke(trace, with: .color(.white), lineWidth: 2 / scale)
+                        var width = Path()
+                        width.addLines(outline.jaw)
+                        context.stroke(width, with: .color(.lime), lineWidth: 3 / scale)
+                    }.frame(width: 92, height: 80).accessibilityHidden(true)
+                    Hint(text: outline.taperPercent == 0 ? "The outline stays about the same width down to the lower jaw."
+                         : "In this photo, the outline narrows by about \(outline.taperPercent)% from the widest point to the lower jaw.")
+                }
+                Hint(text: "Camera angle and expression affect this estimate. Choose the area you want to exercise.")
+                HStack {
+                    if focus != "Jaw" {
+                        Button("Focus on jaw & cheeks") { focus = "Jaw" }.foregroundStyle(Color.lime)
+                    }
+                    Spacer()
+                    Button("Clear") { self.outline = nil }.foregroundStyle(Color.muted)
+                }.font(.subheadline.weight(.medium)).frame(minHeight: 44)
+            } else {
+                if failed {
+                    Text("Couldn’t read a clear outline. Try a different photo or choose a focus above.")
+                        .font(.subheadline).foregroundStyle(.orange)
+                }
+                Hint(text: "Optional. Choose a front-facing photo of just you. Setline processes it on this iPhone without saving or uploading it.")
+            }
+        }
+        .task(id: photo) {
+            guard let photo else { return }
+            outline = nil
+            failed = false
+            let data = try? await photo.loadTransferable(type: Data.self)
+            guard !Task.isCancelled else { return }
+            let estimate = await Self.estimate(data)
+            guard !Task.isCancelled else { return }
+            outline = estimate
+            failed = estimate == nil
+            self.photo = nil
+        }
+    }
+
+    nonisolated private static func estimate(_ data: Data?) async -> JawOutline? {
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                       kCGImageSourceCreateThumbnailWithTransform: true,
+                                       kCGImageSourceThumbnailMaxPixelSize: 1280]
+        guard let data, let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let request = VNDetectFaceLandmarksRequest()
+        do { try VNImageRequestHandler(cgImage: image).perform([request]) }
+        catch { return nil }
+        guard let faces = request.results, faces.count == 1, let face = faces.first,
+              face.boundingBox.width * CGFloat(image.width) >= 160,
+              let yaw = face.yaw, let roll = face.roll, abs(yaw.doubleValue) < 0.2, abs(roll.doubleValue) < 0.15,
+              abs(face.pitch?.doubleValue ?? 0) < 0.25,
+              let contour = face.landmarks?.faceContour else { return nil }
+        return JawOutline(contour.pointsInImage(imageSize: CGSize(width: image.width, height: image.height)))
+    }
+}
+#endif
 
 struct FaceRoutines: View {
     @Environment(AppStore.self) private var store

@@ -1,10 +1,11 @@
 import { macroPills, macros, tracks, shapes, palettes, readDesign } from './pills.js';
 import { exerciseHistory, mealSlot, suggestedExercises, suggestedMeals, suggestedWorkout } from './history.js';
-import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from './presets.js';
+import { matchesPreset, matchesSplit, muscleTargets, presetTraining, suggestedFace, suggestedSplit } from './presets.js';
 
 const $ = s => document.querySelector(s);
 const page = $('#page'), overlay = $('#overlay');
 const paths = {
+  sparkle:'M10 4c0 6 3 9 8 9-5 0-8 3-8 9 0-6-3-9-8-9 5 0 8-3 8-9ZM19 2v6m-3-3h6',
   form:'M12 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM2 6v4m20-4v4M2 8h4l1 3h10l1-3h4M12 11v5m-5 6 5-6 5 6',
   plus: 'M12 4v16M4 12h16', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12l5 5L20 6',
   next: 'M9 5l7 7-7 7', back: 'M15 5l-7 7 7 7', down: 'M5 9l7 7 7-7',
@@ -126,7 +127,7 @@ function workouts() {
   const trained=new Set(rows('workout').map(asDate).filter(k=>k>=first&&k<=today())), meals=foodDays(), faces=faceDays();
   const ring=`<div class="ring"><svg width="66" height="66" viewBox="0 0 66 66" fill="none"><circle cx="33" cy="33" r="31" stroke="#414148" stroke-width="3.6"/><circle cx="33" cy="33" r="31" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${target&&count?194.78*Math.min(count/target,1):0} 195" transform="rotate(-90 33 33)"/></svg>${count}</div>`;
   const saved=rows('routine');
-  return header('Workouts',round('settings','settings','Settings')+round('add','plus','Add'))+`<div class="stack">
+  return header('Workouts',round('suggestions','sparkle','Suggested for you')+round('settings','settings','Settings')+round('add','plus','Add'))+`<div class="stack">
     <div class="tilegrid">
     ${button('goals',ring+label('This week',target?'Goal of '+target+' workout'+(target===1?'':'s'):'Set a weekly goal'),'tile card')}
     ${button('weight',`<div class="mass ${latest&&fmt(fromKg(latest.data.kg)).length>5?'long':''}">${latest?fmt(fromKg(latest.data.kg)):'—'} <span>${unit}</span></div>`+label('Body weight',ago(latest)),'tile card')}
@@ -346,7 +347,8 @@ function faceDiagram(move){
 }
 const faceMove=name=>faceLibrary.exercises.find(m=>m.name===name);
 const faceDuration=move=>move.youtube.end-move.youtube.start;
-const facePlan=id=>byId(id)?.data??faceLibrary.routines[Number(id)];
+let facePick;
+const facePlan=id=>id==='suggested'?facePick:byId(id)?.data??faceLibrary.routines[Number(id)];
 const faceSummary=plan=>plan.moves.length+' exercise'+(plan.moves.length===1?'':'s')+' · '+
   seconds(plan.moves.reduce((total,name)=>total+faceDuration(faceMove(name)),0));
 
@@ -366,7 +368,7 @@ function faceDetail(id){
   show(logged?'Face workout':'Face routine',`<div class="stack"><div><h2>${esc(plan.name)}</h2><p>${faceSummary(plan)}</p></div>
     ${active?'<p>Finish your current workout before starting another.</p>':''}${play}${cards}
     <p>Use a light touch. Avoid your eyes and stop if it hurts.</p>
-    ${entry?button('delete:'+id,logged?'Delete workout':'Delete routine','destructive'):''}</div>`,'close',edit,true);
+    ${entry?button('delete:'+id,logged?'Delete workout':'Delete routine','destructive'):''}</div>`,id==='suggested'?'back-suggestions':'close',edit,true);
 }
 let faceDraft;
 function faceBuilder(id){
@@ -419,7 +421,7 @@ function faceScreen(){
   const {featured,exercises,instructor}=faceLibrary;
   const areas=['All',...new Set(exercises.map(m=>m.area))];
   const duration=seconds(featured.youtube.end-featured.youtube.start);
-  return header('Facial exercises',round('face-info','info','Before you start'))+faceCheckIn+
+  return header('Facial exercises',round('suggestions','sparkle','Suggested Face routine')+round('face-info','info','Before you start'))+faceCheckIn+
     faceRoutines()+button('face-video:featured',`<div class="grow"><b>Guided massage</b><h2>${esc(featured.name)}</h2><p>${esc(instructor)}</p>
       <span>${icon('play',14)} Play · ${duration}</span></div>`+faceDiagram(featured),'face-feature card row')+`
     <p class="face-hint">Use a light touch. Avoid your eyes and stop if it hurts.</p>
@@ -465,6 +467,7 @@ function show(title,content,action='',right='',full=false) {
   page.inert=$('#tabs').inert=$('#resume').inert=true;
 }
 function close(){
+  facePick=null;
   overlay.replaceChildren();page.inert=$('#tabs').inert=$('#resume').inert=false;
   render();
 }
@@ -742,7 +745,10 @@ async function saveEntry(){
     }
     if(setup.current)await request('log_weight',{weight:+setup.current,unit:setup.unit});
     unit=setup.unit;localStorage.setItem('unit',unit);
-    close();toast('Goals saved');return;
+    if(setup.step===2)tab=0;
+    close();
+    if(setup.step===2)return suggestions();
+    toast('Goals saved');return;
   }
   const at=new Date(values.time).toISOString();
   const args=kind==='meal'?{name:values.name.trim(),protein:0,fat:0,carbs:0,...nutrition(values),estimated:!!values.estimated}:{weight:+values.weight,unit:formUnit};
@@ -754,6 +760,35 @@ async function saveEntry(){
   close();toast(kind==='meal'?'Meal saved':'Weight saved');
 }
 
+
+function suggestions(){
+  const weekly=goals.weeklyWorkouts, split=suggestedSplit(splits,creatorPlans,weekly);
+  const areas=['All',...new Set(faceLibrary.exercises.map(m=>m.area))];
+  const focus=localStorage.getItem('faceFocus');
+  const options=areas.map(a=>`<option value="${esc(a)}" ${a===focus?'selected':''}>${a==='All'?'Time of day':esc(a)}</option>`).join('');
+  let training='';
+  if(tab!==4){
+    if(split){
+      const bars=split.days.map(d=>`<i class="${d==='Rest'?'off':''}"></i>`).join('');
+      training='<h2>Your week</h2>'+button('split:'+split.id,`<p class="link">Matches your goal of ${weekly} workouts a week</p>
+        <div class="between">${label(split.title,split.creator)}${arrow}</div><div class="cycle">${bars}</div>
+        <p>Preview the workouts and choose a start date.</p>`,'card split-card');
+    }
+    const singles=presets.filter(p=>['Full body','Bodyweight'].includes(p.data.name)).map(p=>
+      button('detail:'+p.id,label(p.data.name+(p.data.name==='Full body'?' · Gym':' · No equipment'),
+        p.data.exercises.length+' exercises · '+p.data.exercises.reduce((n,x)=>n+x.sets.length,0)+' sets')+arrow,'item'));
+    training+='<h2>Single workouts</h2>'+list(singles.join(''));
+  }
+  const picker=`<label class="item">Focus<select id="face-focus" class="link">${options}</select></label>`;
+  show('For you','<div class="stack">'+training+'<h2>Face routine</h2>'+
+    list(picker+'<div id="face-suggestion" aria-live="polite"></div>')+'</div>','close','',true);
+  updateFacePick();
+}
+function updateFacePick(){
+  facePick=suggestedFace(faceLibrary,$('#face-focus').value,new Date().getHours());
+  $('#face-suggestion').innerHTML=button('face-plan:suggested',faceDiagram(faceMove(facePick.moves[0]))+
+    label(facePick.name,faceSummary(facePick))+arrow,'item');
+}
 
 let libraryQuery='', libraryTop=0, category='All', splitMode=false, splits=[], atlas;
 const mappedMuscles=names=>muscleTargets(names,atlas.rules);
@@ -871,7 +906,7 @@ function showSplit(id){
     }).join('')}</div>
     ${trainingSource(s.source,'Original split',id)}
     ${complete?list(field('date','First day',today(),'date','','min="'+today()+'" id="schedule"'))+button('schedule-split:'+id,'Schedule these days','primary'):''}
-    </div>`,'back-creators','',true);
+    </div>`,facePick?'back-suggestions':'back-creators','',true);
 }
 async function scheduleSplit(id){
   const first=$('#schedule');
@@ -977,7 +1012,7 @@ function detail(id,split){
     ${button('start:'+id,active?'Resume current workout':isWorkout?'Repeat workout':'Start workout','primary')}
     ${kind==='routine'?list(line('schedule','Schedule',`<p>${dates[0]||''}</p>`+arrow)):button('copy:'+id,'Save as routine','link')}
     ${t.exercises.map((x,i)=>summary(x,plan,!!info,i)).join('')}
-    ${kind!=='preset'?button('delete:'+id,'Delete '+kind,'destructive'):''}</div>`,split?'back-split:'+split:info?'back-creators':'close',button('edit:'+id,'Edit','link'),true);
+    ${kind!=='preset'?button('delete:'+id,'Delete '+kind,'destructive'):''}</div>`,split?'back-split:'+split:facePick?'back-suggestions':info?'back-creators':'close',button('edit:'+id,'Edit','link'),true);
 }
 function schedule(){
   show('Schedule',`<div class="stack"><h2>${esc(selected.data.name)}</h2>${list(field('date','Workout day',today(),'date','','min="'+today()+'" id="schedule"'))}
@@ -1150,6 +1185,7 @@ async function action(command){
   const [a,id,j]=command.split(':'), top=$('.sheetbody')?.scrollTop||0;
   switch(a){
     case 'close':case 'minimize':return close();
+    case 'suggestions':case 'back-suggestions':return suggestions();
     case 'tab':tab=+id;render(true);return;
     case 'face-info':return show('Before you start','<div class="stack">'+faceLibrary.safety.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')+'</div>');
     case 'face-new':return faceBuilder();
@@ -1345,6 +1381,7 @@ document.addEventListener('input',({target:t})=>{
   persist();
 });
 document.addEventListener('change',({target:t})=>{
+  if(t.id==='face-focus'){localStorage.setItem('faceFocus',t.value);updateFacePick();}
   if(t.id==='food-date'&&t.value&&t.reportValidity()){day=t.value;render();}
   if(t.id==='recent-meal'&&t.value)useMeal(t.value);
   if(t.name==='time'&&$('#meal-picks'))mealPicks(new Date(t.value));

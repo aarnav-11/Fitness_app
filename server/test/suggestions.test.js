@@ -1,6 +1,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { suggestedExercises, suggestedMeals, suggestedWorkout } from '../preview/history.js';
+import { suggestedFace, suggestedSplit } from '../preview/presets.js';
+import splits from '../preview/splits.json' with { type: 'json' };
+import workouts from '../preview/creators.json' with { type: 'json' };
+import face from '../preview/face.json' with { type: 'json' };
+
+test('setup only suggests playable weeks with the requested number of workouts', () => {
+  for (let count = 2; count <= 6; count++) {
+    const split = suggestedSplit(splits, workouts, count);
+    assert.equal(split.days.length, 7);
+    assert.equal(split.days.filter(day => day !== 'Rest').length, count);
+    assert.equal(suggestedSplit(splits, [], count), undefined);
+  }
+  for (const count of [undefined, 1, 7, 21]) assert.equal(suggestedSplit(splits, workouts, count), undefined);
+});
+
+test('the selected Face area overrides local time and every suggested move is playable', () => {
+  assert.equal(suggestedFace(face, 'All', 7).name, 'Morning massage');
+  assert.equal(suggestedFace(face, 'All', 12).name, 'Jaw & cheeks');
+  assert.equal(suggestedFace(face, 'All', 17).name, 'Evening reset');
+  assert.equal(suggestedFace(face, 'Jaw', 18).name, 'Jaw & cheeks');
+  for (const area of new Set(face.exercises.map(move => move.area))) {
+    const plan = suggestedFace(face, area, 8);
+    assert.deepEqual(plan, suggestedFace(face, area, 19));
+    const moves = plan.moves.map(name => face.exercises.find(x => x.name === name));
+    assert.ok(moves.every(move => move.youtube.end > move.youtube.start));
+    assert.ok(moves.some(move => move.area === area));
+  }
+});
 
 const date = (day, hour = 18, minute = 0) => new Date(2026, 2, day, hour, minute);
 const session = (day, name, routineID, hour) => ({ at: date(day, hour) / 1000, data: { name, routineID } });
