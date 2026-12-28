@@ -60,7 +60,7 @@ Revisit **Workouts → sliders → Walk through setup** or **Edit goals** anytim
 
 ### Find a routine
 
-**Save and finish** opens **For you**. Reopen it with the sparkle button in Workouts, or use the sparkle in Face for just the facial routine. For goals of two to six workouts per week, Setline picks a complete seven-day plan with that many sessions. Review the exercises and rest days before choosing a start date. Nothing goes on your calendar until you tap **Schedule these days**. Single gym and bodyweight workouts are available with any goal, including a blank one.
+**Save and finish** opens **For you**. Reopen it with the sparkle button in Workouts, or use the sparkle in Face for just the facial routine. For goals of two to five workouts per week, Setline suggests a sample week built from individual Jeff Nippard sessions. The six-day option follows Nippard’s published push, pull, legs split. Review the exercises and rest days before choosing a start date. Nothing goes on your calendar until you tap **Schedule these days**. Single gym and bodyweight workouts are available with any goal, including a blank one.
 
 The Face suggestion defaults to **Morning massage** from 5 am until noon, **Jaw & cheeks** from noon until 5 pm and **Evening reset** otherwise. Choose a focus area to override it on this device. You can preview, customize or start the routine.
 
@@ -134,9 +134,9 @@ For a quick check-in, tap **Mark face done** on the Face tab or under a standalo
 
 ### Creator workouts
 
-Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). The library includes 271 sessions from 72 creators. **Featured** opens with seven picks, including CBum’s Olympia prep, Alex Eubank’s chest and shoulder workout and Jay Cutler’s leg day. Tap **CBum** to see all 13 of his sessions. **Latest** groups each new split video into a single card, newest first.
+Open **Workouts → Routines → Creator workouts** or [browse on your laptop](http://localhost:4173/?creators). Tap **Chris Bumstead** for 13 workouts or **Jeff Nippard** for 10. Search by creator, exercise, muscle or goal. Try [upper chest](http://localhost:4173/?creators&q=upper%20chest), [Bumstead’s back day](http://localhost:4173/?preset=bumstead-pull) or [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b).
 
-Search the full library by creator, muscle, exercise or goal. Try [upper chest activation](http://localhost:4173/?creators&q=upper%20chest%20activation) to see matching presses and flyes or [fat burn on treadmill](http://localhost:4173/?creators&q=fat%20burn%20on%20treadmill) to see dedicated sessions first. Choose **Diamond Gym** for individual visits with Shay “Unc” Fletcher, or **YoungLA** for workouts whose upload descriptions link the brand. You can also filter by bodybuilding, calisthenics, cardio or abs. Try [Bumstead’s Olympia chest session](http://localhost:4173/?preset=bumstead-push), [his back day](http://localhost:4173/?preset=bumstead-pull), [Nippard’s Pull B](http://localhost:4173/?preset=nippard-pull-b) or [10-minute abs](http://localhost:4173/?preset=tiff-dan-abs).
+**Add with MCP** shows how to connect your app and assistant to the same private Setline server. Give the assistant a workout, transcript or video it can access, then ask it to save a routine with the creator’s name. After sync, open **Creator workouts → Yours**. You can edit, schedule, start or delete that routine. It also appears under **Routines**. The built-in catalog stays the same for everyone. [See an example import](docs/CreatorWorkouts.md#adding-a-new-video-from-chat).
 
 Tap **Muscles worked** or an exercise name. [Front and back views](docs/Muscles.png) highlight primary muscles in lime and supporting muscles in muted green. The maps use common exercise names and typical involvement. Technique and equipment can change the emphasis. An unrecognized movement can still be logged.
 
@@ -144,15 +144,13 @@ Tap **Muscles worked** or an exercise name. [Front and back views](docs/Muscles.
 
 Try [Training splits](http://localhost:4173/?splits). Choose the first day and tap **Schedule these days** on a complete sequence. Rest days stay open. A repeating session in the same sequence uses one routine with multiple dates. Open a workout day to see its exercise list. [Bumstead’s 2020 Olympia prep](http://localhost:4173/?splits=bumstead-olympia) follows his [eight-day rotation](https://www.youtube.com/watch?v=yFdbirlDYsY&t=911s) with six sessions filmed during that prep. The exercises varied across weeks.
 
-[Sulek’s four-day split](http://localhost:4173/?splits=sulek-return) includes [Back is Back](https://www.youtube.com/watch?v=TFcyHiQt52k&t=948s). His earlier [Bulk Rebirth](http://localhost:4173/?splits=sulek-rebirth) has different chest and arm sessions separated by the rest day he describes on [day 81](https://www.youtube.com/watch?v=V7n76v2pTQ0&t=754s).
-
-The 59 schedules include [Armstrong Reid’s rotation](http://localhost:4173/?splits=armstrong-reid) and [Brandon Campbell’s PHUL](http://localhost:4173/?splits=brandon-campbell). New video schedules show the upload date. Some creators describe an example plan or show an exercise list. **Week 1** identifies the first week of a published program. Suggested rest days are labeled, and the exercise notes preserve rep ranges and effort targets.
+[Nippard’s six-day split](http://localhost:4173/?splits=nippard-ppl) keeps day seven free. His [2025 transformation schedule](http://localhost:4173/?splits=nippard-year) links the two available workouts. You can schedule them individually.
 
 In a **Filmed session**, the exercise notes describe the footage and identify confirmed counts. **Watch at** plays the movement inside Setline. The log uses editable entries where the video omits sets or reps. Rest timers start off for these sessions.
 
 These are editable adaptations. Enter your own weights, set counts, reps, seconds and rest times. For timed sets, tap play for a countdown and check off the set when you finish. Only completed sets go into your log. Timed exercises do not add to lifting volume or personal bests.
 
-[Library and exercise views](docs/Creators.png) · [Split and timed workout](docs/Splits.png) · [Source videos, dates and timestamps](docs/CreatorWorkouts.md)
+[Creator library and personal import](docs/Creators.png) · [Training splits](docs/Splits.png) · [Source videos, dates and timestamps](docs/CreatorWorkouts.md)
 
 ## Run the private server locally
 
@@ -183,7 +181,7 @@ Attach a meal photo or supply a video transcript to the assistant you connected.
 
 > Find CBum’s pull day in Setline. Show me the sets and the video for the rows. Save the preset for Friday with the weights blank.
 
-> Turn this workout transcript into a reusable Push routine. Keep the original YouTube link. Attach a demo to each exercise with a clear start and end time. Leave out any times you’d have to guess. Schedule it for Friday and leave it uncompleted.
+> Save this transcript as a reusable Push routine in Setline. Set `creator` to the coach’s name and keep the original YouTube link. Attach a demo to each exercise with a clear start and end time. Leave out any times you’d have to guess. Schedule it for Friday and leave it uncompleted.
 
 > Log my bench press today. I did three sets of eight at 60 kg, 65 kg and 65 kg, then two sets of ten dumbbell rows at 25 kg.
 
@@ -199,10 +197,10 @@ If the assistant cannot access the video, paste the relevant transcript or exerc
 
 | Tool | Effect |
 | --- | --- |
-| `list_presets` | Searches sessions and splits by creator, category, muscle, day, exercise or ID. A single preset includes reps or seconds, rest, muscle groups and any available video links. |
+| `list_presets` | Searches built-in sessions and splits by creator, category, muscle, day, exercise or ID. A single preset includes reps or seconds, rest, muscle groups and any available video links. |
 | `save_preset` | Saves an editable copy by `preset_id`, with optional `scheduled_for` date. Weights start blank. The session stays uncompleted. |
-| `create_routine` | Saves exercises, per-set reps and loads, rest seconds, notes, optional HTTPS source and optional `scheduled_for` date. |
-| `list_routines` | Reads saved gym routines and their IDs. Set `face` to `true` for Face presets, saved routines and available exercise names, areas and durations. |
+| `create_routine` | Set `creator` to show a personal import under **Yours**. Saves exercises, per-set reps and loads, rest seconds, notes, optional HTTPS source and optional `scheduled_for` date. |
+| `list_routines` | Reads saved gym routines and their IDs. Pass `creator` to filter private imports by name. Set `face` to `true` for Face presets, saved routines and available exercise names, areas and durations. |
 | `create_face_routine` | Saves a reusable Face routine with a `name` and an ordered list of `moves` from the Face library. |
 | `log_face_workout` | Logs only the facial exercises performed. Supply `name`, `moves` and an optional timestamp `at`. |
 | `schedule_workout` | Adds a local calendar day to a saved routine. Repeating the same date keeps a single plan. |

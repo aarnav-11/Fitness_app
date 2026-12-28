@@ -337,7 +337,7 @@ struct TrainingRow: View {
     var body: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(title ?? training.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
+                Text(title ?? training.creator.map { $0 + " · " + training.name } ?? training.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
                 Text(training.exercises.count.counted("exercise") + "  ·  " + training.setCount.counted("set"))
                     .font(.subheadline).foregroundStyle(Color.muted)
             }

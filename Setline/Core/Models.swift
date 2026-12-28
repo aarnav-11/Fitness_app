@@ -59,6 +59,7 @@ struct Exercise: Codable, Equatable {
 
 struct Training: Codable, Equatable {
     var name: String
+    var creator: String?
     var notes: String?
     var sourceURL: String?
     var exercises: [Exercise]
@@ -70,7 +71,7 @@ struct Training: Codable, Equatable {
     var setCount: Int { exercises.reduce(0) { $0 + $1.sets.count } }
 
     var asRoutine: Training {
-        Training(name: name, notes: notes, sourceURL: sourceURL, exercises: exercises, scheduledDays: scheduledDays ?? [])
+        Training(name: name, creator: creator, notes: notes, sourceURL: sourceURL, exercises: exercises, scheduledDays: scheduledDays ?? [])
     }
 
     mutating func schedule(_ date: Date) {

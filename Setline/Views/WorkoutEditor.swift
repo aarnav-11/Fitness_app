@@ -201,7 +201,7 @@ struct TrainingEditor<Footer: View>: View {
                     ForEach($draft.exercises) { $exercise in
                         let index = draft.exercises.firstIndex { $0.id == exercise.id } ?? 0
                         ExerciseEditor(exercise: $exercise, unit: draft.unit, live: live,
-                                       demo: exercise.youtube?.demo(for: exercise.name) ?? CreatorPreset.source(draft.sourceURL)?.demo(for: exercise.name),
+                                       demo: exercise.youtube?.demo(for: exercise.name, channel: draft.creator) ?? CreatorPreset.source(draft.sourceURL)?.demo(for: exercise.name),
                                        previous: store.entries.previousSets(for: exercise.name, timed: exercise.isTimed) ?? [],
                                        timedSetID: draft.timedSetID,
                                        toggleTimer: { draft.toggleTimer(for: $0) },

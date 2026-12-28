@@ -101,7 +101,7 @@ function workoutMonth(d,meals,trained,faces) {
 }
 function routineItem(r) {
   const n=r.data.exercises.length, sets=r.data.exercises.reduce((t,x)=>t+x.sets.length,0);
-  return button('detail:'+r.id,label(r.info?.title??r.data.name,`${n} exercise${n===1?'':'s'}  ·  ${sets} set${sets===1?'':'s'}`)+arrow,'item');
+  return button('detail:'+r.id,label(r.data.creator?r.data.creator+" · "+r.data.name:r.info?.title??r.data.name,`${n} exercise${n===1?'':'s'}  ·  ${sets} set${sets===1?'':'s'}`)+arrow,'item');
 }
 function ago(e) {
   if(!e) return 'Log a weigh-in';
@@ -788,9 +788,9 @@ function updateFacePick(){
     label(facePick.name,faceSummary(facePick))+arrow,'item');
 }
 
-let libraryQuery='', libraryTop=0, category='All', libraryMode='Featured', featured=[], splits=[], rankedSplits=[], atlas;
+const splitFor=id=>id==='sample-week'?suggestedSplit(splits,creatorPlans,goals.weeklyWorkouts):splits.find(p=>p.id===id);
+let libraryQuery='', libraryTop=0, libraryMode='Workouts', featured=[], splits=[], rankedSplits=[], atlas;
 const mappedMuscles=names=>muscleTargets(names,atlas.rules);
-const categories=['All','Diamond Gym','YoungLA','Bodybuilding','Calisthenics','Cardio','Abs'];
 function diagram(m){
   const tint=name=>m.primary.includes(name)?'var(--accent)':m.support.includes(name)?'var(--assist)':'#525252';
   return `<svg class="anatomy" viewBox="0 0 270 298" aria-hidden="true">${['front','back'].map((face,i)=>{
@@ -852,50 +852,42 @@ function showMuscles(mode,index){
   };
 }
 function library(back=false){
-  if(!back){libraryQuery='';libraryTop=0;category='All';libraryMode='Featured';}
-  show('Creator workouts',`<div class="library-toggle">${['Featured','Latest','Training splits'].map(name=>button('library-mode:'+name,name,libraryMode===name?'picked':'')).join('')}</div>
+  if(!back){libraryQuery='';libraryTop=0;libraryMode='Workouts';}
+  show('Creator workouts',`<div class="library-toggle">${['Workouts','Training splits'].map(name=>button('library-mode:'+name,name,libraryMode===name?'picked':'')).join('')}</div>
     <input type="search" id="creator-search" placeholder="${libraryMode==='Training splits'?'Creator or split':'Creator, goal or exercise'}" aria-label="Search creator workouts" value="${esc(libraryQuery)}">
-    ${libraryMode!=='Latest'?'':'<div class="categories">'+categories.map(name=>button('category:'+name,name,category===name?'picked':'')).join('')+'</div>'}<div id="creator-list"></div>`,'close','',true);
+    <div id="creator-list"></div>${libraryMode==='Workouts'?button('creator-import',icon('plus',16)+'Add with MCP','link import-creator'):''}`,'close','',true);
   filterLibrary(libraryQuery);
-  const filters=$('.categories');
-  if(filters){
-    for(const option of filters.children)option.setAttribute('aria-pressed',option.classList.contains('picked'));
-    const pick=filters.querySelector('.picked');
-    filters.scrollLeft=pick.offsetLeft-filters.offsetLeft+(pick.offsetWidth-filters.clientWidth)/2;
-  }
   $('.sheetbody').scrollTop=libraryTop;
 }
 const splitByline = s => esc(s.creator)+(s.published?' · '+esc(s.published):'');
 function filterLibrary(q){
   libraryQuery=q;
-  const splitMode=libraryMode==='Training splits', showPicks=libraryMode==='Featured'&&!q.trim();
-  const cycles=splitMode?rankedSplits.filter(s=>matchesSplit(s,q,s.days.map(day=>{
-    const info=byId(day)?.info;
-    return info?[info.title,info.collection].join(' '):day;
-  }))):[];
-  if(cycles.length){
+  const empty='<p>No matches. Try a different search.</p>';
+  if(libraryMode==='Training splits'){
+    const cycles=rankedSplits.filter(s=>matchesSplit(s,q,s.days.map(day=>byId(day)?.info?.title||day)));
     $('#creator-list').innerHTML=cycles.map(s=>{
       const bars=s.days.map(d=>`<i class="${d==='Rest'?'off':''}"></i>`).join('');
       const names=s.days.map(day=>byId(day)?.info?.title||day).map(esc).join(' · ');
       return button('split:'+s.id,`<p>${splitByline(s)}</p><div class="between"><h3>${esc(s.title)}</h3>${arrow}</div><div class="cycle">${bars}</div><p>${names}</p>`,'card split-card');
-    }).join('');
+    }).join('')||empty;
     return;
   }
-  const candidates=creatorPlans.filter(p=>libraryMode!=='Latest'||category==='All'||category===p.info.collection||p.info.category===category.toLowerCase());
-  const results=q.trim()?searchPresets(candidates.map(p=>p.info),q,atlas.rules)
-    :(showPicks?featured:candidates.filter(p=>p.info.published)).map(p=>({preset:p.info}));
-  const matches=results.map(({preset,movement})=>{
-    const {id,creator,title,published,exercises}=preset;
-    const split=showPicks?splits.find(s=>s.id===preset.featured.split):!q.trim()&&preset.source&&splits.find(s=>s.days.includes(id));
-    if(!showPicks&&split&&split.days.find(day=>day!=='Rest')!==id)return '';
-    const art=showPicks?`<img class="portrait" src="/portraits/${esc(id)}.jpg" alt="">`:diagram(byId(id).targets);
-    const source=showPicks?(split?'Training split':'Workout'):(published??'Week 1');
-    const count=split?split.days.length+' days':exercises.length+(exercises.length===1?' exercise':' exercises');
-    return button(split?'split:'+split.id:'detail:'+id,art+`<div class="grow"><p>${esc(creator)}</p><h3>${esc(split?.title??title)}</h3><small>${esc(movement??(source+' · '+count))}</small></div>`+arrow,'card row creator-session');
+  const words=q.toLowerCase().trim().split(/\s+/);
+  const saved=rows('routine').filter(({data})=>{
+    if(!data.creator)return false;
+    const text=[data.creator,data.name,...data.exercises.map(x=>x.name)].join(' ').toLowerCase();
+    return words.every(w=>text.includes(w));
   });
-  if(showPicks)matches.unshift('<div class="shortcuts">'+['CBum','Upper chest','Treadmill','Diamond Gym'].map(term=>button('creator-search:'+term,icon('search',14)+esc(term))).join('')+'</div>');
-  if(splitMode&&matches.length)matches.unshift('<p>Individual workouts</p>');
-  $('#creator-list').innerHTML=matches.join('')||'<p>No matches. Try a different search.</p>';
+  const matches=q.trim()?searchPresets(creatorPlans.map(p=>p.info),q,atlas.rules).map(({preset,movement})=>{
+    const {id,creator,title,exercises}=preset;
+    const count=exercises.length+(exercises.length===1?' exercise':' exercises');
+    return button('detail:'+id,diagram(byId(id).targets)+`<div class="grow"><p>${esc(creator)}</p><h3>${esc(title)}</h3><small>${esc(movement??count)}</small></div>`+arrow,'card row creator-session');
+  }):featured.map(({id,info})=>{
+    const count=creatorPlans.filter(p=>p.info.creator===info.creator).length;
+    return button('creator-search:'+info.creator,`<img class="portrait" src="./portraits/${esc(id)}.jpg" alt="">`+label(info.creator,count+' workouts')+arrow,'card row creator-session');
+  });
+  if(saved.length)matches.push('<h2>Yours</h2>',list(saved.map(routineItem).join('')));
+  $('#creator-list').innerHTML=matches.join('')||empty;
 }
 function trainingSource(url,title,splitID=''){
   if(youtubeSource(url))return button('source:'+splitID,icon('play',12)+esc(title),'demo link');
@@ -903,7 +895,7 @@ function trainingSource(url,title,splitID=''){
 }
 function showSplit(id){
   if($('#creator-search'))libraryTop=$('.sheetbody').scrollTop;
-  const s=splits.find(p=>p.id===id);
+  const s=splitFor(id);
   const complete=s.days.every(d=>d==='Rest'||byId(d)?.info);
   show('Training split',`<div class="stack"><div><p>${splitByline(s)}</p><h2>${esc(s.title)}</h2></div><p>${esc(s.notes)}</p>
     <div class="card list">${s.days.map((day,i)=>{
@@ -911,14 +903,14 @@ function showSplit(id){
       const title=`<span class="day-dot">${i+1}</span>${label(plan?.title||day,plan?plan.exercises.length+' exercises':'')}`;
       return plan?button('split-day:'+id+':'+day,title+arrow,'item'):`<div class="item ${day==='Rest'?'muted':''}">${title}</div>`;
     }).join('')}</div>
-    ${trainingSource(s.source,'Original split',id)}
+    ${s.source?trainingSource(s.source,'Original split',id):''}
     ${complete?list(field('date','First day',today(),'date','','min="'+today()+'" id="schedule"'))+button('schedule-split:'+id,'Schedule these days','primary'):''}
     </div>`,facePick?'back-suggestions':'back-creators','',true);
 }
 async function scheduleSplit(id){
   const first=$('#schedule');
   if(!first.value||!first.reportValidity())return;
-  const s=splits.find(p=>p.id===id), changes=[];
+  const s=splitFor(id), changes=[];
   for(const [i,key] of s.days.entries()){
     if(key==='Rest')continue;
     const plan=presetTraining(byId(key).info);
@@ -1008,18 +1000,20 @@ function detail(id,split){
   if($('#creator-search'))libraryTop=$('.sheetbody').scrollTop;
   selected=byId(id);
   const {kind,data:t,info}=selected;
+  const fromLibrary=!!$('#creator-search');
   const isWorkout=kind==='workout', plan=planFor(t.sourceURL);
   const dates=(t.scheduledDays||[]).filter(k=>k>=today());
   const source=plan?trainingSource(t.sourceURL,(plan.info.publisher||plan.info.creator)+' · '+(plan.info.published??'Week 1')):
-    youtubeSource(t.sourceURL)?trainingSource(t.sourceURL,'Watch video'):'';
+    youtubeSource(t.sourceURL)?trainingSource(t.sourceURL,'Watch video'):
+    t.sourceURL?.startsWith('https://')?trainingSource(t.sourceURL,'Original source'):'';
   show(isWorkout?'Workout':kind==='preset'?'Preset':'Routine',`<div class="stack">
-    <div>${info?`<p>${esc(info.creator)}</p>`:''}<h1>${esc(info?.title??t.name)}</h1><p>${isWorkout?dayLabel(localDate(selected))+' · '+seconds(t.durationSeconds)+' · '+mass(volume(t)):t.exercises.length+' exercises · '+(info?.loggingDefaults?(!info.video?'Published program':info.source?'Creator video':'Filmed session'):t.exercises.reduce((m,e)=>m+e.sets.length,0)+' sets')}</p></div>
+    <div>${info||t.creator?`<p>${esc(info?.creator??t.creator)}</p>`:''}<h1>${esc(info?.title??t.name)}</h1><p>${isWorkout?dayLabel(localDate(selected))+' · '+seconds(t.durationSeconds)+' · '+mass(volume(t)):t.exercises.length+' exercises · '+(info?.loggingDefaults?(!info.video?'Published program':info.source?'Creator video':'Filmed session'):t.exercises.reduce((m,e)=>m+e.sets.length,0)+' sets')}</p></div>
     ${previewMuscles(t.exercises)}
     ${t.notes?`<p>${esc(t.notes)}</p>`:''}${source}
     ${button('start:'+id,active?'Resume current workout':isWorkout?'Repeat workout':'Start workout','primary')}
     ${kind==='routine'?list(line('schedule','Schedule',`<p>${dates[0]||''}</p>`+arrow)):button('copy:'+id,'Save as routine','link')}
     ${t.exercises.map((x,i)=>summary(x,plan,!!info,i)).join('')}
-    ${kind!=='preset'?button('delete:'+id,'Delete '+kind,'destructive'):''}</div>`,split?'back-split:'+split:facePick?'back-suggestions':info?'back-creators':'close',button('edit:'+id,'Edit','link'),true);
+    ${kind!=='preset'?button('delete:'+id,'Delete '+kind,'destructive'):''}</div>`,split?'back-split:'+split:facePick?'back-suggestions':info||fromLibrary?'back-creators':'close',button('edit:'+id,'Edit','link'),true);
 }
 function schedule(){
   show('Schedule',`<div class="stack"><h2>${esc(selected.data.name)}</h2>${list(field('date','Workout day',today(),'date','','min="'+today()+'" id="schedule"'))}
@@ -1048,7 +1042,7 @@ function persist(){
 function begin(mode,id){
   if(active&&mode==='live'){editor=active;drawEditor();return;}
   const source=byId(id), t=source?.data;
-  editor={mode,id:mode==='copy'?null:id,sourceURL:t?.sourceURL,name:t?.name??(mode==='routine'?'':'Workout'),notes:t?.notes||'',unit,start:Date.now(),deadline:0,
+  editor={mode,id:mode==='copy'?null:id,sourceURL:t?.sourceURL,creator:t?.creator,name:t?.name??(mode==='routine'?'':'Workout'),notes:t?.notes||'',unit,start:Date.now(),deadline:0,
     date:mode==='backfill'?history:mode==='editWorkout'?asDate(source):today(),
     exercises:(t?.exercises||[]).map(x=>({name:x.name,notes:x.notes,youtube:x.youtube,rest:x.restSeconds,sets:x.sets.map(s=>setValues(s))}))};
   if(mode==='copy')editor.mode='routine';
@@ -1152,7 +1146,7 @@ async function finish(){
   const kg=s=>s.originalKg!=null&&+s.weight===fix(fromKg(s.originalKg,u))?s.originalKg:toKg(s.weight,u);
   const input=s=>s.seconds!=null?{seconds:+s.seconds}:{weight:kg(s),reps:+s.reps};
   const stored=s=>s.seconds!=null?{kg:0,reps:0,seconds:+s.seconds}:{kg:kg(s),reps:+s.reps};
-  const args={name,notes,source_url:editor.sourceURL,unit:'kg',exercises:exercises.map(x=>({name:x.name,notes:x.notes,youtube:x.youtube,rest_seconds:x.rest,sets:x.sets.map(input)}))};
+  const args={name,creator:editor.creator,notes,source_url:editor.sourceURL,unit:'kg',exercises:exercises.map(x=>({name:x.name,notes:x.notes,youtube:x.youtube,rest_seconds:x.rest,sets:x.sets.map(input)}))};
   const source=byId(id);
   if(!live&&['routine','workout'].includes(source?.kind)){
     const data={...source.data,name,notes,exercises:exercises.map(x=>({name:x.name,notes:x.notes,youtube:x.youtube,restSeconds:x.rest,sets:x.sets.map(stored)}))};
@@ -1275,7 +1269,11 @@ async function action(command){
       if(!await ask('Delete this entry?', 'Delete'))return;
       await request('sync',[{id,kind:'deleted',at:Date.now()/1000}]);close();return;
     case 'creators':return library();
-    case 'category':category=id;libraryTop=0;return library(true);
+    case 'creator-import':
+      return show('Add with MCP',`<div class="stack"><p>Connect your iPhone and assistant to the same Setline server. Share a workout video, transcript or exercise list with your assistant.</p>
+        <div class="card">“Save this as a creator workout in Setline. Include the creator’s name, source link, sets, reps and rest times.”</div>
+        <p>After sync, the routine appears under Yours in your iPhone app. The laptop preview uses a separate sample journal.</p>
+        ${button('settings','Open settings','primary')}</div>`,'back-creators');
     case 'creator-search':$('#creator-search').value=id;return filterLibrary(id);
     case 'library-mode':libraryMode=id;libraryTop=0;return library(true);
     case 'split':case 'back-split':return showSplit(id);
@@ -1445,8 +1443,6 @@ try{
   else if(query.get('calendar')==='overview')dailyHistory();
   else if(query.has('setup'))initGoals(true);
   else if(query.has('creators')){
-    category=categories.find(x=>x.toLowerCase()===query.get('creators'))||'All';
-    if(category!=='All')libraryMode='Latest';
     libraryQuery=query.get('q')||'';library(true);
   }else if(query.has('splits')){
     libraryMode='Training splits';

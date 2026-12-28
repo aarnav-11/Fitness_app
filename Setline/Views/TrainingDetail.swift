@@ -16,7 +16,8 @@ struct TrainingDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if entry == nil, let preset { Hint(text: preset.creator) }
+                    if let creator = plan.creator { Hint(text: creator) }
+                    else if entry == nil, let preset { Hint(text: preset.creator) }
                     Text(entry == nil ? preset?.title ?? plan.name : plan.name)
                         .font(.largeTitle.bold()).tracking(-1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -26,7 +27,7 @@ struct TrainingDetail: View {
                 if let notes = plan.notes?.nonempty { Text(notes).foregroundStyle(Color.muted) }
                 if let source = plan.sourceURL, let url = URL(string: source), url.scheme == "https" {
                     TrainingSource(url: url, title: preset?.sourceLabel ?? url.host ?? "Source",
-                                   name: plan.name, channel: preset?.channel)
+                                   name: plan.name, channel: plan.creator ?? preset?.channel)
                 }
                 if store.active == nil {
                     MainAction(title: workout ? "Repeat workout" : "Start workout") {
@@ -57,7 +58,7 @@ struct TrainingDetail: View {
                 }
                 ForEach(Array(plan.exercises.enumerated()), id: \.offset) { _, exercise in
                     ExerciseSummary(exercise: exercise, unit: store.unit,
-                                    demo: exercise.youtube?.demo(for: exercise.name) ?? preset?.demo(for: exercise.name),
+                                    demo: exercise.youtube?.demo(for: exercise.name, channel: plan.creator) ?? preset?.demo(for: exercise.name),
                                     compact: entry == nil && preset != nil,
                                     filmed: entry == nil && preset?.loggingDefaults == true)
                 }

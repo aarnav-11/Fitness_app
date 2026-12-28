@@ -45,7 +45,7 @@ try {
   assert.equal(JSON.stringify(await call('get_log', day)).includes('lifter+test@example.com'), false);
   assert.equal((await call('get_log', day)).weights[0].data.kg, 80.75);
   const youtube = { id: 'DXL18E7QRbk', start: 184, end: 215 };
-  const routine = await call('create_routine', { name: 'Pull', unit: 'kg', scheduled_for: day.date, exercises: [
+  const routine = await call('create_routine', { name: 'Pull', creator: 'Test coach', unit: 'kg', scheduled_for: day.date, exercises: [
     { name: 'Row', youtube, rest_seconds: 75, weight: 42.5, sets: [{ reps: 12 }, { weight: 45, reps: 10 }] }
   ] });
   const { presets } = await call('list_presets', { query: 'CBum pull' });
@@ -69,6 +69,8 @@ try {
   assert.equal(result.planned.length, 0);
   assert.deepEqual(result.workouts[0].data.exercises[0].sets, [{ kg: 42.5, reps: 11 }]);
   assert.deepEqual(result.workouts[0].data.exercises[0].youtube, youtube);
+  assert.equal(result.workouts[0].data.creator, 'Test coach');
+  assert.deepEqual((await call('list_routines', {creator:'Test coach'})).routines, [routine]);
   await call('set_goals', { calories: 2300 });
   await call('schedule_workout', { routine_id: routine.id, date: '2026-12-29' });
   await phone('final');

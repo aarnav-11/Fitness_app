@@ -1,8 +1,19 @@
 export function suggestedSplit(splits, workouts, weekly) {
-  const starters = ['dr-milo-wolf', 'greg-nuckols', 'ben-bray', 'marissa-mcnamara', 'nippard-ppl'];
-  return splits.find(s => starters.includes(s.id) && s.days.length === 7 &&
-    s.days.filter(day => day !== 'Rest').length === weekly &&
-    s.days.every(day => day === 'Rest' || workouts.some(w => w.id === day)));
+  const ready = day => day === 'Rest' || workouts.some(w => w.id === day);
+  const published = splits.find(s => s.days.length === 7 &&
+    s.days.filter(day => day !== 'Rest').length === weekly && s.days.every(ready));
+  if (published) return published;
+
+  const sample = {
+    2: 'upper - - lower - - -',
+    3: 'push-a - pull-a - legs-a - -',
+    4: 'upper lower - upper lower - -',
+    5: 'upper lower - push-a pull-a legs-a -'
+  }[weekly];
+  if (!sample) return;
+  const days = sample.split(' ').map(d => d === '-' ? 'Rest' : 'nippard-' + d);
+  if (days.every(ready)) return { id:'sample-week', title:weekly+'-day week', creator:'Setline',
+    notes:'A sample week using Jeff Nippard’s individual workouts.', days };
 }
 
 export function suggestedFace(library, focus, hour) {
@@ -28,7 +39,7 @@ export function muscleTargets(names, rules) {
 }
 
 function creatorQuery(query) {
-  return query.trim().toLowerCase().replace(/['’]s\b/g, '').replace('terenician','tennyson').replace('trent twins','tren twins')
+  return query.trim().toLowerCase().replace(/['’]s\b/g, '')
     .replace(/\b(c ?bomb|c bum|sebum)\b/g,'cbum').replace(/\bchess\b/g,'chest');
 }
 
@@ -45,13 +56,12 @@ function searchWords(query) {
     .replace(/\b(fat (burn(ing)?|loss)|burn(ing)? (fat|calories)|weight loss|lose (weight|fat)|calorie burn)\b/g, 'cardio')
     .split(/[^a-z0-9]+/).filter(Boolean);
   const ignore = ['i','want','to','my','on','the','for','with','get','how','do','workouts','workout','exercises','activation','activate','focus','focused','target','targeting','build','bigger','grow','strengthen'];
-  if (words.includes('treadmill')) ignore.push('cardio');
   if (words.at(-1) !== 'a') ignore.push('a');
   const terms = words.filter(w => !ignore.includes(w));
   return terms.length ? terms : words;
 }
 
-// Rank by movements actually present. A treadmill warm-up comes after dedicated cardio.
+// Rank by movements actually present.
 export function searchPresets(presets, query, rules) {
   const words = searchWords(query);
   if (!words.length) return [];
@@ -69,20 +79,13 @@ export function searchPresets(presets, query, rules) {
       if (!chest.length) continue;
       movement = chest[0].name;
       score = chest.length;
-    } else if (words.includes('treadmill')) {
-      const timed = preset.exercises.filter(x => /treadmill/i.test(x.name));
-      if (!timed.length) continue;
-      const seconds = timed.flatMap(x => x.seconds).reduce((sum, n) => sum + n, 0);
-      movement = Math.floor(seconds / 60) + ' min on treadmill';
-      score = preset.category === 'cardio' ? 1 : 0;
-    } else if (words.some(w => title.includes(w) && !['day','a','b','unc'].includes(w) && !preset.collection?.toLowerCase().includes(w))) {
+    } else if (words.some(w => title.includes(w) && !['day','a','b'].includes(w))) {
       score = preset.featured ? 2 : 1;
     }
-    const text = [preset.creator, alias, preset.collection, title, preset.category, preset.id, 'day workout', ...names,
+    const text = [preset.creator, alias, title, preset.category, preset.id, 'day workout', ...names,
       ...muscleTargets(names, rules).primary].join(' ').toLowerCase().replaceAll('-', ' ');
     const matches = words.every(word => {
       if (word === 'upperchest') return true;
-      if (word === 'unc') return preset.collection === 'Diamond Gym';
       if (word === 'a' || word === 'b') return title.endsWith(' ' + word);
       if (alias && ['push', 'pull', 'legs'].includes(word) && !words.includes('up')) return preset.id === 'bumstead-' + word;
       return text.includes(word);

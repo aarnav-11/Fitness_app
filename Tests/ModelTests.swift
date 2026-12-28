@@ -80,7 +80,7 @@ final class ModelTests: XCTestCase {
     func testFeaturedWorkoutsAndGoalSearch() throws {
         let picks = CreatorPreset.picks
         XCTAssertEqual(Set(picks.map(\.creator)).count, picks.count)
-        XCTAssertEqual(picks.prefix(3).map(\.id), ["bumstead-2020-chest", "alex-eubank", "cutler-legs"])
+        XCTAssertEqual(picks.map(\.id), ["bumstead-2020-chest", "nippard-push-a"])
         XCTAssertEqual(TrainingSplit.ranked.first?.id, "bumstead-olympia")
         for preset in picks {
             if let id = preset.featured?.split {
@@ -89,27 +89,18 @@ final class ModelTests: XCTestCase {
             }
         }
         XCTAssertEqual(CreatorPreset.search("CBomb").count, 13)
-        XCTAssertEqual(CreatorPreset.search("Alex Eubank's chess").first?.id, "alex-eubank")
-        XCTAssertEqual(CreatorPreset.search("back").first?.id, "sulek-back")
-        XCTAssertEqual(CreatorPreset.search("legs").first?.id, "cutler-legs")
+        XCTAssertEqual(CreatorPreset.search("Chris Bumstead’s chess").first?.id, "bumstead-2020-chest")
+        XCTAssertTrue(CreatorPreset.search("Sam Sulek").isEmpty)
         let chest = CreatorPreset.search("upper chest activation")
         XCTAssertTrue(chest.contains { $0.id == "bumstead-2020-chest" })
         XCTAssertTrue(chest.allSatisfy { $0.movement != nil && $0.preset.targets.primary.contains("Chest") })
-        XCTAssertFalse(chest.contains { $0.id == "alex-eubank" })
         XCTAssertEqual(chest.map(\.id), CreatorPreset.search("I want to target my upper pecs").map(\.id))
-        let cardio = CreatorPreset.search("fat burn on treadmill")
-        XCTAssertEqual(cardio.prefix(3).map(\.id), ["treadchic-incline", "ibx-tempo", "sunny-walk-jog"])
-        XCTAssertEqual(cardio.prefix(3).compactMap(\.movement), ["33 min on treadmill", "30 min on treadmill", "10 min on treadmill"])
-        XCTAssertEqual(CreatorPreset.search("treadmill", category: "Cardio").count, 3)
-        XCTAssertTrue(CreatorPreset.search("upper chest activation", category: "Cardio").isEmpty)
-        let written = try XCTUnwrap(CreatorPreset.all.first { $0.published == nil })
-        XCTAssertTrue(CreatorPreset.search(written.creator).contains { $0.id == written.id })
     }
 
     func testCreatorLibraryAndExerciseVideos() throws {
-        XCTAssertEqual(CreatorPreset.all.count, 271)
-        XCTAssertEqual(CreatorPreset.creators.count, 72)
-        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 1634)
+        XCTAssertEqual(CreatorPreset.all.count, 23)
+        XCTAssertEqual(Set(CreatorPreset.creators), ["Chris Bumstead", "Jeff Nippard"])
+        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 146)
         XCTAssertEqual(CreatorPreset.search("CBum   Pull").map(\.id), ["bumstead-pull"])
         XCTAssertEqual(CreatorPreset.search("Chris Bumstead's push day").map(\.id), ["bumstead-push"])
         XCTAssertEqual(CreatorPreset.search("Jeff Nippard Pull B").map(\.id), ["nippard-pull-b"])
@@ -122,17 +113,7 @@ final class ModelTests: XCTestCase {
             for exercise in plan.exercises {
                 XCTAssertFalse(MuscleTargets([exercise.name]).primary.isEmpty)
                 XCTAssertTrue(exercise.sets.allSatisfy { $0.kg == 0 && ($0.seconds ?? $0.reps) > 0 })
-                guard let video = preset.video else {
-                    let source = try XCTUnwrap(URL(string: preset.sourceURL))
-                    if preset.id.hasPrefix("will-tennyson-upper-lower-") {
-                        XCTAssertEqual(ExerciseDemo.source(source, name: preset.title)?.video, "zi36FsaPsBY")
-                        XCTAssertNotNil(source.fragment)
-                    } else {
-                        XCTAssertEqual(source.host, "www.boostcamp.app")
-                    }
-                    XCTAssertNil(preset.demo(for: exercise.name))
-                    continue
-                }
+                let video = try XCTUnwrap(preset.video)
                 let demo = try XCTUnwrap(preset.demo(for: exercise.name))
                 let end = try XCTUnwrap(demo.end)
                 XCTAssertTrue(demo.start < end)
@@ -184,31 +165,13 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(prepDays.map { $0.exercises.count }, [7, 8, 10, 6, 7, 7])
         XCTAssertEqual(prepDays.compactMap { $0.scheduledDays?.first },
                        [0, 1, 2, 4, 5, 6].map { Calendar.current.date(byAdding: .day, value: $0, to: prepStart)!.dayKey() })
-        let later = try XCTUnwrap(TrainingSplit.all.first { $0.id == "sulek-return" })
-        XCTAssertTrue(later.matches("Sam Sulek back"))
-        XCTAssertEqual(later.session(later.days[2])?.video, "TFcyHiQt52k")
-        XCTAssertEqual(later.plans(starting: prepStart)[2].setCount, 9)
         XCTAssertTrue(split.matches("Jeff Nippard PPL"))
-        let bulk = try XCTUnwrap(TrainingSplit.all.first { $0.id == "sulek-rebirth" })
-        let start = Date()
-        let plans = bulk.plans(starting: start)
-        XCTAssertEqual(plans.map { $0.scheduledDays?.count }, [1, 1, 1, 1, 1])
-        XCTAssertTrue(bulk.plans(starting: start, existing: plans).isEmpty)
+        XCTAssertEqual(Set(TrainingSplit.all.map(\.id)), ["bumstead-olympia", "nippard-year", "nippard-ppl"])
+        let partial = try XCTUnwrap(TrainingSplit.all.first { $0.id == "nippard-year" })
+        XCTAssertFalse(partial.complete)
+        XCTAssertTrue(partial.plans(starting: prepStart).isEmpty)
         XCTAssertTrue(MuscleTargets(["Rower"]).primary.contains("Quads"))
         XCTAssertTrue(MuscleTargets(["Diamond push-up"]).support.contains("Chest"))
-    }
-
-    func testGymCollectionsAndDocumentedPrograms() throws {
-        let gym = CreatorPreset.all.filter { $0.matchesCategory("Diamond Gym") }
-        XCTAssertEqual(gym.map(\.creator), ["Jesse James West", "Ashton Hall", "Will Tennyson"])
-        XCTAssertEqual(CreatorPreset.search("Unc").map(\.id), gym.map(\.id))
-        XCTAssertEqual(CreatorPreset.search("Trent Twins").map(\.preset.creator), ["The Tren Twins"])
-        XCTAssertEqual(Set(CreatorPreset.all.filter { $0.matchesCategory("YoungLA") }.map(\.creator)).count, 6)
-        let will = try XCTUnwrap(TrainingSplit.all.first { $0.matches("Will Terenician") })
-        XCTAssertEqual(will.plans(starting: Date()).map { $0.exercises.count }, [6, 7, 6, 7])
-        let patty = try XCTUnwrap(TrainingSplit.all.first { $0.matches("Lean Beef Patty") })
-        XCTAssertEqual(patty.plans(starting: Date()).map { $0.exercises.count }, [5, 5, 4, 5])
-        XCTAssertTrue(patty.matches("YoungLA"))
     }
 
     func testSharedSourcesKeepEachTrainingDayAndReuseOnlyRepeatedSessions() throws {
@@ -220,19 +183,19 @@ final class ModelTests: XCTestCase {
             XCTAssertEqual(plans.flatMap { $0.scheduledDays ?? [] }.count, days.count)
             XCTAssertTrue(split.plans(starting: start, existing: plans).isEmpty)
         }
-        let rotation = try XCTUnwrap(TrainingSplit.all.first { $0.id == "athlean-x" })
-        XCTAssertEqual(rotation.plans(starting: start).map { $0.scheduledDays?.count }, [3, 3])
-        let phul = try XCTUnwrap(TrainingSplit.all.first { $0.id == "brandon-campbell" })
-        XCTAssertEqual(phul.plans(starting: start).count, 4)
+        let repeated = try XCTUnwrap(TrainingSplit.suggested(weeklyWorkouts: 4))
+        XCTAssertEqual(repeated.plans(starting: start).map { $0.scheduledDays?.count }, [2, 2])
     }
 
     func testImportedExerciseDemoSurvivesDraftAndHasOnlyTrustedURLs() throws {
         let clip = YouTubeSegment(id: "DXL18E7QRbk", start: 184, end: 215)
         let row = Exercise(name: "One-arm row", sets: [LiftSet(kg: 20, reps: 10)], youtube: clip)
-        var draft = WorkoutDraft(plan: Training(name: "Custom pull", exercises: [row]), unit: .lb)
+        var draft = WorkoutDraft(plan: Training(name: "Custom pull", creator: "Test coach", exercises: [row]), unit: .lb)
         draft.exercises[0].sets[0].done = true
         let reopened = try JSONDecoder().decode(WorkoutDraft.self, from: JSONEncoder().encode(draft))
-        let result = try XCTUnwrap(reopened.completed(at: Date())?.exercises.first)
+        let logged = try XCTUnwrap(reopened.completed(at: Date()))
+        XCTAssertEqual(logged.asRoutine.creator, "Test coach")
+        let result = try XCTUnwrap(logged.exercises.first)
         XCTAssertEqual(result.youtube, clip)
         XCTAssertEqual(result.youtube?.demo(for: result.name)?.watchURL.absoluteString,
                        "https://www.youtube.com/watch?v=DXL18E7QRbk&t=184s")

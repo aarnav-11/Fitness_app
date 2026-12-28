@@ -17,6 +17,7 @@ const requestID = z.string().trim().min(1).max(120).optional()
   .describe('Unique ID for this write. Reuse it only to retry the same request.');
 const training = {
   name, unit, notes, source_url: sourceURL,
+  creator: name.optional().describe('Creator or coach name, separate from the workout title. Set this on imported creator routines.'),
   exercises: z.array(z.strictObject({
     name, notes, rest_seconds: rest.default(90),
     youtube: youtube.describe('Optional exercise demo. Use a public YouTube video ID and known absolute start and end times in whole seconds. Omit if unknown.'),
@@ -34,7 +35,7 @@ const training = {
 const now = () => Math.floor(Date.now() / 1000);
 const kilograms = (n, unit) => unit === 'lb' ? n * 0.45359237 : n;
 const trainingData = (args, routine) => ({
-  name: args.name, notes: args.notes, sourceURL: args.source_url ?? routine?.sourceURL,
+  name: args.name, creator: args.creator ?? routine?.creator, notes: args.notes, sourceURL: args.source_url ?? routine?.sourceURL,
   exercises: args.exercises.map(ex => ({
     name: ex.name, notes: ex.notes, restSeconds: ex.rest_seconds,
     youtube: ex.youtube ?? routine?.exercises.find(x => x.name.toLowerCase() === ex.name.toLowerCase())?.youtube,
@@ -80,7 +81,7 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
   }
 
   tool('list_presets', 'Find creator workouts and training splits',
-    'Search by goal, creator, exercise, muscle or preset ID. Try “upper chest activation” or “fat burn on treadmill”. Newest first without a query. One match includes movement details and any video timestamps. ' +
+    'Search built-in Chris Bumstead and Jeff Nippard workouts by goal, creator, exercise, muscle or preset ID. For personal imports use list_routines. Newest first without a query. One match includes movement details and any video timestamps. ' +
     'Splits show day order. Use save_preset on the linked days only, respecting rest and any unlinked days.',
     { query: z.string().max(120).default(''), category: z.enum(['bodybuilding','calisthenics','cardio','abs']).optional() },
     true, ({ query, category }) => {
@@ -117,17 +118,17 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
     });
 
   tool('create_routine', 'Create a routine',
-    'Save a reusable workout, optionally scheduled for a local calendar date. Extract sets from a video transcript or notes first. ' +
+    'Save a reusable workout to this private journal, optionally scheduled for a local date. For a workout from a video, transcript or notes, set creator so it appears in Creator workouts under Yours. ' +
     'Use source_url for the full video and exercises[].youtube for timed demos. The server does not fetch videos. This does not log a completed session.',
     { ...training, scheduled_for: z.iso.date().optional() }, false,
     args => newEntry('routine', { ...trainingData(args), scheduledDays: args.scheduled_for ? [args.scheduled_for] : [] }));
 
   tool('list_routines', 'List saved routines',
-    'Read saved gym routines and IDs for scheduling. Set face to true for facial presets, saved Face routines and available exercise names.',
-    { face: z.boolean().optional() }, true, ({ face }) => face ? {
+    'Read saved gym routines and IDs for scheduling. Optionally filter personal imports by exact creator name, ignoring case. Set face to true for facial presets, saved Face routines and available exercise names.',
+    { face: z.boolean().optional(), creator: name.optional() }, true, ({ face, creator }) => face ? {
       routines: journal.list('faceRoutine'), presets: faceLibrary.routines,
       exercises: faceLibrary.exercises.map(({ name, area, youtube }) => ({ name, area, seconds: youtube.end - youtube.start }))
-    } : { routines: journal.list('routine') });
+    } : { routines: journal.list('routine').filter(row => !creator || row.data.creator?.toLowerCase() === creator.toLowerCase()) });
 
   tool('create_face_routine', 'Create a Face routine',
     'Save a reusable facial routine using ordered exercise names from list_routines with face=true. Does not mark it done.',

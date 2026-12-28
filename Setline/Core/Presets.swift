@@ -2,8 +2,6 @@ import Foundation
 
 private func creatorQuery(_ query: String) -> String {
     query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
-        .replacingOccurrences(of: "terenician", with: "tennyson")
-        .replacingOccurrences(of: "trent twins", with: "tren twins")
         .replacingOccurrences(of: #"\b(c ?bomb|c bum|sebum)\b"#, with: "cbum", options: .regularExpression)
         .replacingOccurrences(of: #"\bchess\b"#, with: "chest", options: .regularExpression)
 }
@@ -25,7 +23,6 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     let creator: String
     let title: String
     let category: String
-    let collection: String?
     let published: String?
     let video: String?
     let source: String?
@@ -41,7 +38,6 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
 
     static let all: [CreatorPreset] = Catalog.load("creators") ?? []
     static let picks = all.filter { $0.featured != nil }.sorted { ($0.featured?.rank ?? 0) < ($1.featured?.rank ?? 0) }
-    static let categories = ["All", "Diamond Gym", "YoungLA", "Bodybuilding", "Calisthenics", "Cardio", "Abs"]
 
     var targets: MuscleTargets { MuscleTargets(exercises.map(\.name)) }
 
@@ -49,7 +45,6 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
         if !names.contains(preset.creator) { names.append(preset.creator) }
     }
 
-    // Several days can come from one upload. Keep the day link when saving a routine.
     var sourceURL: String { source ?? "https://www.youtube.com/watch?v=" + (video ?? "") }
     var sourceLabel: String { channel + " · " + (published ?? "Week 1") }
     var channel: String { publisher ?? creator }
@@ -64,10 +59,6 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
                         exercises: lifts, scheduledDays: [])
     }
 
-    func matchesCategory(_ filter: String) -> Bool {
-        filter == "All" || collection == filter || category == filter.lowercased()
-    }
-
     private static func searchWords(_ query: String) -> [String] {
         let words = creatorQuery(query)
             .replacingOccurrences(of: #"[-\s]+"#, with: " ", options: .regularExpression)
@@ -77,7 +68,6 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
             .replacingOccurrences(of: #"\b(fat (burn(ing)?|loss)|burn(ing)? (fat|calories)|weight loss|lose (weight|fat)|calorie burn)\b"#, with: "cardio", options: .regularExpression)
             .split { !$0.isLetter && !$0.isNumber }.map(String.init)
         var ignore: Set<String> = ["i","want","to","my","on","the","for","with","get","how","do","workouts","workout","exercises","activation","activate","focus","focused","target","targeting","build","bigger","grow","strengthen"]
-        if words.contains("treadmill") { ignore.insert("cardio") }
         if words.last != "a" { ignore.insert("a") }
         let terms = words.filter { !ignore.contains($0) }
         return terms.isEmpty ? words : terms
@@ -86,7 +76,7 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     // Avoid recomputing every muscle map on each keystroke.
     private static let searchText = Dictionary(uniqueKeysWithValues: all.map { preset in
         let alias = preset.creator == "Chris Bumstead" ? "cbum" : ""
-        let fields = [preset.creator, alias, preset.collection ?? "", preset.category, preset.title, preset.id, "day workout"]
+        let fields = [preset.creator, alias, preset.category, preset.title, preset.id, "day workout"]
         let text = (fields + preset.exercises.map(\.name) + preset.targets.primary)
             .joined(separator: " ").lowercased().replacingOccurrences(of: "-", with: " ")
         return (preset.id, text)
@@ -99,14 +89,13 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
         var movement: String?
     }
 
-    static func search(_ query: String, category: String = "All") -> [Result] {
+    static func search(_ query: String) -> [Result] {
         if let exact = all.first(where: { $0.id == query.trimmed.lowercased() }) {
-            return exact.matchesCategory(category) ? [Result(preset: exact)] : []
+            return [Result(preset: exact)]
         }
         let words = searchWords(query)
         guard !words.isEmpty else { return [] }
         return all.compactMap { preset -> Result? in
-            guard preset.matchesCategory(category) else { return nil }
             let title = preset.title.lowercased()
             var result = Result(preset: preset)
             if words.contains("upperchest") {
@@ -118,18 +107,11 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
                 guard let first = chest.first else { return nil }
                 result.score = chest.count
                 result.movement = first.name
-            } else if words.contains("treadmill") {
-                let timed = preset.exercises.filter { $0.name.lowercased().contains("treadmill") }
-                guard !timed.isEmpty else { return nil }
-                let seconds = timed.flatMap { $0.seconds ?? [] }.reduce(0, +)
-                result.score = preset.category == "cardio" ? 1 : 0
-                result.movement = "\(seconds / 60) min on treadmill"
-            } else if words.contains(where: { title.contains($0) && !["day","a","b","unc"].contains($0) && preset.collection?.lowercased().contains($0) != true }) {
+            } else if words.contains(where: { title.contains($0) && !["day","a","b"].contains($0) }) {
                 result.score = preset.featured == nil ? 1 : 2
             }
             let matches = words.allSatisfy { word in
                 if word == "upperchest" { return true }
-                if word == "unc" { return preset.collection == "Diamond Gym" }
                 if word == "a" || word == "b" { return title.hasSuffix(" " + word) }
                 if preset.creator == "Chris Bumstead" && ["push", "pull", "legs"].contains(word) && !words.contains("up") {
                     return preset.id == "bumstead-" + word
@@ -174,20 +156,29 @@ struct TrainingSplit: Decodable, Identifiable, Sendable {
 
     static func suggested(weeklyWorkouts: Int?) -> TrainingSplit? {
         guard let weeklyWorkouts else { return nil }
-        // Pick a complete week, preserving the creator's rest days and repeated sessions.
-        let starters = ["dr-milo-wolf", "greg-nuckols", "ben-bray", "marissa-mcnamara", "nippard-ppl"]
-        return all.first { split in
-            starters.contains(split.id) && split.days.count == 7 &&
-            split.days.filter { $0 != "Rest" }.count == weeklyWorkouts && split.complete
+        if let split = all.first(where: { $0.days.count == 7 && $0.complete &&
+            $0.days.filter { $0 != "Rest" }.count == weeklyWorkouts }) { return split }
+
+        // Shorter weeks use individual sessions, without attributing the arrangement to the creator.
+        let days: [String]
+        switch weeklyWorkouts {
+        case 2: days = ["upper", "-", "-", "lower", "-", "-", "-"]
+        case 3: days = ["push-a", "-", "pull-a", "-", "legs-a", "-", "-"]
+        case 4: days = ["upper", "lower", "-", "upper", "lower", "-", "-"]
+        case 5: days = ["upper", "lower", "-", "push-a", "pull-a", "legs-a", "-"]
+        default: return nil
         }
+        let week = TrainingSplit(id: "sample-week", title: "\(weeklyWorkouts)-day week", creator: "Setline",
+                                 source: "", notes: "A sample week using Jeff Nippard’s individual workouts.",
+                                 days: days.map { $0 == "-" ? "Rest" : "nippard-" + $0 }, published: nil)
+        return week.complete ? week : nil
     }
 
     func session(_ day: String) -> CreatorPreset? { CreatorPreset.all.first { $0.id == day } }
     func matches(_ query: String) -> Bool {
         let alias = creator == "Chris Bumstead" ? "cbum" : ""
         let workouts = days.map { session($0)?.title ?? $0 }.joined(separator: " ")
-        let collection = days.compactMap { session($0)?.collection }.first ?? ""
-        let text = "\(byline) \(alias) \(collection) \(title) \(id) \(workouts) training splits".lowercased()
+        let text = "\(byline) \(alias) \(title) \(id) \(workouts) training splits".lowercased()
         return creatorQuery(query)
             .split(whereSeparator: \.isWhitespace).allSatisfy { text.contains($0) }
     }

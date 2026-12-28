@@ -31,7 +31,7 @@ const exercise = z.strictObject({
   ])).min(1).max(50).refine(sets => sets.every(s => !!s.seconds === !!sets[0].seconds), 'Use one set type per exercise.')
 });
 const training = {
-  name, notes, sourceURL,
+  name, creator: name.optional(), notes, sourceURL,
   exercises: z.array(exercise).min(1).max(50)
 };
 const routine = z.strictObject({ ...training, scheduledDays: z.array(z.iso.date()).max(1000) });

@@ -86,15 +86,13 @@ test('creator library has unique day links and valid timestamps for video sessio
   const { call } = await connect(t);
   assert.equal(new Set(presets.map(p => p.id)).size, presets.length);
   assert.equal(new Set(presets.map(p => p.source ?? p.video)).size, presets.length);
-  assert.equal(presets.flatMap(p => p.exercises).length, 1634);
+  assert.deepEqual([...new Set(presets.map(p => p.creator))].sort(), ['Chris Bumstead','Jeff Nippard']);
+  assert.equal(presets.length, 23);
+  assert.equal(presets.flatMap(p => p.exercises).length, 146);
   assert.equal((await call('list_presets', {})).presets.length, presets.length);
   for (const p of presets) {
     assert.match(p.id, /^[a-z0-9-]+$/);
-    if (p.video) assert.match(p.video, /^[a-zA-Z0-9_-]{11}$/);
-    else if (p.id.startsWith('will-tennyson-upper-lower-')) {
-      assert.equal(new URL(p.source).searchParams.get('v'), 'zi36FsaPsBY');
-      assert.match(new URL(p.source).hash, /^#day-[245]$/);
-    } else assert.equal(new URL(p.source).host, 'www.boostcamp.app');
+    assert.match(p.video, /^[a-zA-Z0-9_-]{11}$/);
     assert.equal(new Set(p.exercises.map(x => x.name.toLowerCase())).size, p.exercises.length);
     const results = (await call('list_presets', { query: p.id })).presets;
     assert.deepEqual(results.map(r => r.preset_id), [p.id]);
@@ -106,15 +104,9 @@ test('creator library has unique day links and valid timestamps for video sessio
     for (const [i, x] of p.exercises.entries()) {
       const saved = copy.data.exercises[i];
       const demo = results[0].movements[i];
-      if (p.video) {
-        assert.ok(Number.isInteger(x.start) && Number.isInteger(x.end) && x.start >= 0 && x.start < x.end);
-        assert.equal(demo.watch_url, 'https://www.youtube.com/watch?v=' + p.video + '&t=' + x.start + 's');
-        assert.equal(demo.end_seconds, x.end);
-      } else {
-        assert.ok(x.notes);
-        assert.equal(demo.watch_url, undefined);
-        assert.equal(demo.end_seconds, undefined);
-      }
+      assert.ok(Number.isInteger(x.start) && Number.isInteger(x.end) && x.start >= 0 && x.start < x.end);
+      assert.equal(demo.watch_url, 'https://www.youtube.com/watch?v=' + p.video + '&t=' + x.start + 's');
+      assert.equal(demo.end_seconds, x.end);
       if (x.short) {
         assert.match(x.short, /^[a-zA-Z0-9_-]{11}$/);
         assert.ok(x.shortSeconds > 0);
@@ -137,7 +129,7 @@ test('featured workouts have distinct creators, local portraits and valid destin
   const { call } = await connect(t);
   const { splits } = await call('list_presets', {});
   const picks = presets.filter(p => p.featured).sort((a,b) => a.featured.rank - b.featured.rank);
-  assert.deepEqual(picks.slice(0,3).map(p => p.id), ['bumstead-2020-chest','alex-eubank','cutler-legs']);
+  assert.deepEqual(picks.map(p => p.id), ['bumstead-2020-chest','nippard-push-a']);
   assert.equal(new Set(picks.map(p => p.creator)).size, picks.length);
   for (const [i, p] of picks.entries()) {
     assert.equal(p.featured.rank, i + 1);
@@ -151,20 +143,38 @@ test('creator and goal searches rank relevant titles and actual movements', asyn
   const { call } = await connect(t);
   const search = query => call('list_presets', { query }).then(r => r.presets);
   assert.equal((await search('sebum')).length, 13);
-  assert.equal((await search("Alex Eubank’s chess"))[0].preset_id, 'alex-eubank');
-  for (const [query, id] of [['chest','alex-eubank'],['legs','cutler-legs'],['back','sulek-back']]) {
-    assert.equal((await search(query))[0].preset_id, id);
-  }
+  assert.equal((await search("Chris Bumstead’s chess"))[0].preset_id, 'bumstead-2020-chest');
+  assert.deepEqual(await search('Sam Sulek'), []);
   const chest = await search('upper chest activation');
   assert.deepEqual(chest, await search('I want to target my upper pecs'));
   assert.ok(chest.every(p => p.exercises.some(x => /incline.*press|low-to-high.*fly|cable fly/i.test(x))));
   assert.ok(chest.some(p => p.preset_id === 'bumstead-2020-chest'));
-  assert.ok(!chest.some(p => p.preset_id === 'alex-eubank'));
-  const cardio = await search('fat burn on treadmill');
-  assert.deepEqual(cardio, await search('treadmill for weight loss'));
-  assert.ok(cardio.every(p => p.exercises.some(x => /treadmill/i.test(x))));
-  assert.deepEqual(cardio.slice(0,3).map(p => p.preset_id), ['treadchic-incline','ibx-tempo','sunny-walk-jog']);
-  assert.deepEqual(await search('treadmill upper chest activation'), []);
+  assert.deepEqual(await search('treadmill'), []);
+});
+
+test('MCP creator imports are private, reusable and never added to built-in presets', async t => {
+  const owner = await connect(t), other = await connect(t);
+  const args = { creator: '  New Coach  ', name: 'Back day', unit: 'kg', source_url: 'https://example.com/back',
+    exercises, scheduled_for: date, request_id: 'back-day' };
+  const saved = await owner.call('create_routine', args);
+  assert.equal(saved.data.creator, 'New Coach');
+  assert.deepEqual(await owner.call('create_routine', args), saved);
+  await owner.call('create_routine', { name: 'Unrelated', unit: 'kg', exercises });
+  const query = { creator: 'new coach' };
+  assert.deepEqual((await owner.call('list_routines', query)).routines, [saved]);
+  assert.deepEqual((await other.call('list_routines', query)).routines, []);
+  assert.deepEqual((await owner.call('list_presets', { query: 'New Coach' })).presets, []);
+  assert.deepEqual((await owner.call('get_log', { date })).workouts, []);
+  assert.deepEqual(owner.journal.sync({ cursor: 0, changes: [] }).changes[0], saved);
+  const log = await owner.call('log_workout', { name:'Back day', unit:'kg', routine_id:saved.id, exercises, at });
+  assert.equal(log.data.creator, saved.data.creator);
+  assert.equal(log.data.sourceURL, args.source_url);
+  for (const creator of ['   ', 'x'.repeat(121)]) {
+    const response = await owner.client.callTool({ name: 'create_routine', arguments: { name:'Invalid', creator, unit:'kg', exercises } });
+    assert.equal(response.isError, true);
+  }
+  const removed = await owner.client.callTool({ name:'save_preset', arguments:{ preset_id:'sulek-back' } });
+  assert.equal(removed.isError,true);
 });
 
 test('MCP finds creator presets and schedules editable copies without recording a workout', async t => {
@@ -321,7 +331,7 @@ test('invalid writes and reused request IDs leave the database intact', async t 
 });
 
 
-test('Olympia and Sulek splits link to their own filmed workouts in order', async t => {
+test('Olympia and Nippard splits link to their own filmed workouts in order', async t => {
   const { call } = await connect(t);
   const { splits } = await call('list_presets', {});
   const cycle = id => splits.find(s => s.id === id).days;
@@ -334,78 +344,22 @@ test('Olympia and Sulek splits link to their own filmed workouts in order', asyn
     'Incline Smith bench press','Plate-loaded chest press','Machine chest press','Pec deck','Dip',
     'Rope triceps pushdown','Single-arm cable triceps extension'
   ]);
-  assert.deepEqual(cycle('sulek-return'), ['sulek-return-legs','sulek-return-chest','sulek-back','sulek-return-arms']);
-  assert.deepEqual(cycle('sulek-rebirth'), ['sulek-chest-81','sulek-arms-82','Rest','sulek-chest','sulek-arms','sulek-legs']);
-  for (const id of [...olympia,...cycle('sulek-return'),...cycle('sulek-rebirth')]) {
+  assert.deepEqual(cycle('nippard-ppl'), ['nippard-push-a','nippard-pull-a','nippard-legs-a','nippard-push-b','nippard-pull-b','nippard-legs-b','Rest']);
+  assert.deepEqual(cycle('nippard-year'), ['nippard-upper','nippard-lower','Rest','Push','Pull','Legs']);
+  for (const id of olympia) {
     if (id === 'Rest') continue;
     const p = presets.find(entry => entry.id === id);
     assert.ok(p.loggingDefaults && p.exercises.length >= 3,id);
     assert.ok(p.exercises.every((x,i) => !i || x.start > p.exercises[i-1].start),id);
   }
-  const back = await call('list_presets', {query:'Sam Sulek back'});
-  assert.deepEqual(back.splits.map(s => s.id),['sulek-return']);
-  assert.deepEqual(back.presets[0].movements.map(m => m.reps.length),[3,3,3]);
-});
-
-test('each additional creator has one complete split, with distinct workouts and matching sources', async t => {
-  const { call } = await connect(t);
-  const { splits } = await call('list_presets', {});
-  const byId = new Map(presets.map(p => [p.id, p]));
-  const additions = splits.filter(s => s.days.some(id => byId.get(id)?.source));
-  assert.equal(additions.length, 53);
-  assert.equal(new Set(additions.map(s => s.creator)).size, additions.length);
-  assert.equal(new Set(additions.map(s => s.source)).size, additions.length);
-  const days = new Set();
-  for (const split of additions) {
-    const sessions = new Set();
-    for (const id of new Set(split.days)) {
-      if (id === 'Rest') continue;
-      const day = byId.get(id);
-      assert.equal(day?.creator, split.creator, id);
-      assert.ok(day.exercises.length);
-      if (day.video) {
-        if (split.id==='leanbeefpatty-2024') assert.equal(day.published,'2024-10-27');
-        else if (split.id==='will-tennyson-upper-lower') assert.equal(day.published,'2022-03-10');
-        else assert.match(day.published, /^202[56]-[0-9]{2}-[0-9]{2}$/);
-        assert.equal(new URL(day.source).searchParams.get('v'), day.video);
-        assert.equal(new URL(day.source).searchParams.get('t'), day.exercises[0].start + 's');
-      } else {
-        assert.ok(day.source.startsWith(split.source + '#day-'));
-        if (split.id==='will-tennyson-upper-lower') assert.match(day.notes,/video description/);
-        else assert.match(split.title, /Week 1/);
-      }
-      const key = JSON.stringify(day.exercises.map(({start, end, ...move}) => move));
-      assert.ok(!sessions.has(key), id);
-      sessions.add(key);
-      days.add(id);
-    }
-  }
-  const standalone = presets.filter(p => p.source && !days.has(p.id));
-  assert.equal(standalone.length, 13);
-  assert.ok(standalone.every(p => p.video && p.source === 'https://www.youtube.com/watch?v=' + p.video + '&t=' + p.exercises[0].start + 's'));
-});
-
-test('gym searches find individual visits and never schedule unrelated creators together', async t => {
-  const { call } = await connect(t);
-  const gym = await call('list_presets', { query: 'Diamond Gym' });
-  assert.deepEqual(gym.splits, []);
-  assert.deepEqual(gym.presets.map(p=>p.channel), ['Jesse James West','Ashton Hall','Will Tennyson']);
-  assert.equal(new Set(gym.presets.map(p=>p.source_url)).size, 3);
-  const { presets: twins } = await call('list_presets', { query: 'Trent Twins' });
-  assert.deepEqual(twins.map(p=>p.preset_id), ['the-tren-twins']);
-  const { presets: young, splits } = await call('list_presets', { query:'Young LA' });
-  assert.equal(new Set(young.map(p=>p.channel)).size, 6);
-  assert.deepEqual(splits.map(s=>s.id), ['kisha-alejandra','leanbeefpatty-2024']);
-  const will = await call('list_presets',{query:'Will Terenician'});
-  assert.equal(will.presets.length,6);
-  assert.deepEqual(will.splits.map(s=>s.id),['will-tennyson-upper-lower']);
 });
 
 test('latest first, creator-only Olympia videos, category, muscle and split searches', async t => {
   const { call } = await connect(t);
   const all = await call('list_presets', {});
   assert.ok(all.presets.every((p, i) => !i || (p.published ?? '') <= (all.presets[i-1].published ?? '')));
-  assert.equal(all.splits.length, 59);
+  assert.equal(all.splits.length, 3);
+  assert.ok(all.splits.every(s => ['Chris Bumstead','Jeff Nippard'].includes(s.creator)));
   const chris = await call('list_presets', { query: 'CBum' });
   assert.ok(chris.presets.every(x => x.channel === 'Chris Bumstead'));
   assert.equal(chris.presets[0].source_url, 'https://www.youtube.com/watch?v=ZQPVYJc1cpM');
@@ -417,9 +371,7 @@ test('latest first, creator-only Olympia videos, category, muscle and split sear
   const body = await call('list_presets', { category: 'bodybuilding', query: 'chest' });
   assert.ok(body.presets.length >= 3 && body.presets.every(x => x.category === 'bodybuilding'));
   const core = await call('list_presets', { category: 'abs' });
-  assert.ok(core.presets.length >= 3 && core.presets.every(x => x.category === 'abs'));
-  const timed = await call('save_preset', { preset_id: 'tiff-dan-abs' });
-  assert.deepEqual(timed.data.exercises[0].sets, [{ kg: 0, reps: 0, seconds: 50 }]);
+  assert.deepEqual(core.presets, []);
 });
 
 test('timed sets accept seconds and reject mixtures with lift counts or loads', async t => {

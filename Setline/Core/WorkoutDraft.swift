@@ -68,6 +68,7 @@ struct WorkoutDraft: Identifiable, Codable, Equatable {
     var name: String
     var notes: String
     var sourceURL: String?
+    var creator: String?
     var routineID: String?
     var isFace: Bool?
     var unit: MassUnit
@@ -82,6 +83,7 @@ struct WorkoutDraft: Identifiable, Codable, Equatable {
         name = plan.name
         notes = plan.notes ?? ""
         sourceURL = plan.sourceURL
+        creator = plan.creator
         self.routineID = routineID
         self.unit = unit
         exercises = plan.exercises.map { DraftExercise($0, unit: unit) }
@@ -156,6 +158,6 @@ struct WorkoutDraft: Identifiable, Codable, Equatable {
                                    sets: sets, youtube: exercise.youtube))
         }
         guard (1...50).contains(logged.count) else { return nil }
-        return Training(name: title, notes: notes.nonempty, sourceURL: sourceURL, exercises: logged)
+        return Training(name: title, creator: creator, notes: notes.nonempty, sourceURL: sourceURL, exercises: logged)
     }
 }

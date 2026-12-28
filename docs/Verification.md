@@ -30,11 +30,11 @@ swift test
 
 ## Creator workout checks
 
-- Checked upload channel and duration metadata for all 40 sessions and 12 creator Shorts. All 303 movement entries have [links](CreatorWorkouts.md), with 285 distinct time ranges in the full uploads. Some movements share a sequence. Fourteen entries also offer a Short. Three cardio workouts use estimated interval offsets.
-- Preview DOM tests selected each movement on its muscle map, checked each player’s video ID and time range, followed the fallback link target and exercised a blocked player. No player was loaded before selection. The tests also covered creator and category filters, search, back navigation and logging one 42-second interval.
-- Scheduling each of the three complete splits twice preserved the dates and open rest days. The five Sulek training days produced three saved routines. Partially sourced splits leave scheduling of the full sequence unavailable.
-- With the Swift process closed, a local MCP client scheduled Bumstead’s Olympia back workout. Swift reopened and checked all eight movements, rest times and demo references. A custom row exercise with its own YouTube segment also survived editing, logging and sync.
-- A macOS SwiftUI host rendered [the library and a preset](Creators.png), [the split and timer](Splits.png) and [the progress pills](Nutrition.png) at 320 and 393 points. Automatic approval review denied Safari access. Live video playback and the exact frames at the chosen timestamps remain unverified.
+- The shared library contains 13 Chris Bumstead workouts and 10 Jeff Nippard workouts. Tests check all 146 movement references, matching source links and valid time ranges. The 116 standalone exercise demos that depended on removed presets retain their original video IDs and timestamps.
+- Preview DOM tests opened both creators and all three splits. A test import appeared in **Yours** and could be found by creator and exercise. Completing it retained the creator name, routine ID, source and timed demo.
+- The two complete splits preserve rest days. The partial transformation schedule only allows individual linked days. Setup tests check the sample weeks for two to five workouts and the published six-day split.
+- Two isolated MCP journals confirmed that an imported routine stayed with its owner and never entered the shared catalog. The sync script closes the Swift process, saves a creator routine and a built-in preset through MCP, reopens the Swift client and checks the completed workout back on the server.
+- [Creator library and personal import](Creators.png) and [training splits](Splits.png) are macOS SwiftUI layout previews with sample data and stand-ins for native controls. Live YouTube playback and iPhone interaction still need device verification.
 
 ## Exercise weight checks
 

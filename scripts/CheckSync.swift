@@ -50,8 +50,10 @@ import Foundation
             precondition(preset.id == "bumstead-pull" && plan == expected)
             precondition(plan.exercises.allSatisfy { preset.demo(for: $0.name) != nil })
             let routine = journal.planned(on: date).first!
+            precondition(routine.routine?.creator == "Test coach")
             precondition(routine.routine!.exercises[0].sets.map(\.kg) == [42.5, 45])
             var workout = WorkoutDraft(plan: routine.routine!, routineID: routine.id, unit: .lb, start: date)
+            precondition(workout.creator == "Test coach")
             let clip = workout.exercises[0].youtube?.demo(for: "Row")
             precondition(clip?.watchURL.absoluteString == "https://www.youtube.com/watch?v=DXL18E7QRbk&t=184s")
             precondition(clip?.end == 215)
