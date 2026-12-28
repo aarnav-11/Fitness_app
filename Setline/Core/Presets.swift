@@ -4,6 +4,8 @@ private func creatorQuery(_ query: String) -> String {
     query.lowercased().replacingOccurrences(of: #"['’]s\b"#, with: "", options: .regularExpression)
         .replacingOccurrences(of: "terenician", with: "tennyson")
         .replacingOccurrences(of: "trent twins", with: "tren twins")
+        .replacingOccurrences(of: #"\b(c ?bomb|c bum|sebum)\b"#, with: "cbum", options: .regularExpression)
+        .replacingOccurrences(of: #"\bchess\b"#, with: "chest", options: .regularExpression)
 }
 
 struct CreatorPreset: Decodable, Identifiable, Sendable {
@@ -31,8 +33,14 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
     let notes: String
     let exercises: [Movement]
     let loggingDefaults: Bool?
+    struct Feature: Decodable, Sendable {
+        let rank: Int
+        let split: String?
+    }
+    let featured: Feature?
 
     static let all: [CreatorPreset] = Catalog.load("creators") ?? []
+    static let picks = all.filter { $0.featured != nil }.sorted { ($0.featured?.rank ?? 0) < ($1.featured?.rank ?? 0) }
     static let categories = ["All", "Diamond Gym", "YoungLA", "Bodybuilding", "Calisthenics", "Cardio", "Abs"]
 
     var targets: MuscleTargets { MuscleTargets(exercises.map(\.name)) }
@@ -60,20 +68,76 @@ struct CreatorPreset: Decodable, Identifiable, Sendable {
         filter == "All" || collection == filter || category == filter.lowercased()
     }
 
-    func matches(_ query: String) -> Bool {
-        if query.trimmed.isEmpty || query.lowercased() == id { return true }
-        let alias = creator == "Chris Bumstead" ? "CBum" : ""
-        let text = ([creator, alias, collection ?? "", category, title, id, "day workout"] + exercises.map(\.name) + targets.primary)
-            .joined(separator: " ").lowercased().replacingOccurrences(of: "-", with: " ")
+    private static func searchWords(_ query: String) -> [String] {
         let words = creatorQuery(query)
-            .split { $0.isWhitespace || $0 == "-" }
-        return words.allSatisfy { word in
-            if word == "unc" { return collection == "Diamond Gym" }
-            if !alias.isEmpty && ["push", "pull", "legs"].contains(word) && !words.contains("up") {
-                return id == "bumstead-" + word
-            }
-            return word == "a" || word == "b" ? title.lowercased().hasSuffix(" " + word) : text.contains(word)
+            .replacingOccurrences(of: #"[-\s]+"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"\bpecs?\b"#, with: "chest", options: .regularExpression)
+            .replacingOccurrences(of: #"\bcore\b"#, with: "abs", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(upper|incline) chest\b"#, with: "upperchest", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(fat (burn(ing)?|loss)|burn(ing)? (fat|calories)|weight loss|lose (weight|fat)|calorie burn)\b"#, with: "cardio", options: .regularExpression)
+            .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        var ignore: Set<String> = ["i","want","to","my","on","the","for","with","get","how","do","workouts","workout","exercises","activation","activate","focus","focused","target","targeting","build","bigger","grow","strengthen"]
+        if words.contains("treadmill") { ignore.insert("cardio") }
+        if words.last != "a" { ignore.insert("a") }
+        let terms = words.filter { !ignore.contains($0) }
+        return terms.isEmpty ? words : terms
+    }
+
+    // Avoid recomputing every muscle map on each keystroke.
+    private static let searchText = Dictionary(uniqueKeysWithValues: all.map { preset in
+        let alias = preset.creator == "Chris Bumstead" ? "cbum" : ""
+        let fields = [preset.creator, alias, preset.collection ?? "", preset.category, preset.title, preset.id, "day workout"]
+        let text = (fields + preset.exercises.map(\.name) + preset.targets.primary)
+            .joined(separator: " ").lowercased().replacingOccurrences(of: "-", with: " ")
+        return (preset.id, text)
+    })
+
+    struct Result: Identifiable {
+        let preset: CreatorPreset
+        var id: String { preset.id }
+        var score = 0
+        var movement: String?
+    }
+
+    static func search(_ query: String, category: String = "All") -> [Result] {
+        if let exact = all.first(where: { $0.id == query.trimmed.lowercased() }) {
+            return exact.matchesCategory(category) ? [Result(preset: exact)] : []
         }
+        let words = searchWords(query)
+        guard !words.isEmpty else { return [] }
+        return all.compactMap { preset -> Result? in
+            guard preset.matchesCategory(category) else { return nil }
+            let title = preset.title.lowercased()
+            var result = Result(preset: preset)
+            if words.contains("upperchest") {
+                let chest = preset.exercises.filter { move in
+                    let name = move.name.lowercased()
+                    let incline = name.contains("incline") || move.notes?.lowercased().contains("incline setup") == true
+                    return (incline || name.contains("low-to-high")) && MuscleAtlas.shared?.rule(for: name)?.primary.contains("Chest") == true
+                }
+                guard let first = chest.first else { return nil }
+                result.score = chest.count
+                result.movement = first.name
+            } else if words.contains("treadmill") {
+                let timed = preset.exercises.filter { $0.name.lowercased().contains("treadmill") }
+                guard !timed.isEmpty else { return nil }
+                let seconds = timed.flatMap { $0.seconds ?? [] }.reduce(0, +)
+                result.score = preset.category == "cardio" ? 1 : 0
+                result.movement = "\(seconds / 60) min on treadmill"
+            } else if words.contains(where: { title.contains($0) && !["day","a","b","unc"].contains($0) && preset.collection?.lowercased().contains($0) != true }) {
+                result.score = preset.featured == nil ? 1 : 2
+            }
+            let matches = words.allSatisfy { word in
+                if word == "upperchest" { return true }
+                if word == "unc" { return preset.collection == "Diamond Gym" }
+                if word == "a" || word == "b" { return title.hasSuffix(" " + word) }
+                if preset.creator == "Chris Bumstead" && ["push", "pull", "legs"].contains(word) && !words.contains("up") {
+                    return preset.id == "bumstead-" + word
+                }
+                return searchText[preset.id]?.contains(word) == true
+            }
+            return matches ? result : nil
+        }.sorted { $0.score > $1.score }
     }
 
     static func source(_ url: String?) -> CreatorPreset? {
@@ -103,6 +167,10 @@ struct TrainingSplit: Decodable, Identifiable, Sendable {
     var byline: String { creator + (published.map { " · " + $0 } ?? "") }
 
     static let all: [TrainingSplit] = Catalog.load("splits") ?? []
+    static let ranked: [TrainingSplit] = {
+        let ids = CreatorPreset.picks.compactMap { $0.featured?.split }
+        return all.sorted { (ids.firstIndex(of: $0.id) ?? ids.count) < (ids.firstIndex(of: $1.id) ?? ids.count) }
+    }()
 
     static func suggested(weeklyWorkouts: Int?) -> TrainingSplit? {
         guard let weeklyWorkouts else { return nil }

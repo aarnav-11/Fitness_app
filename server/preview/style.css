@@ -240,8 +240,11 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 .library-toggle{display:flex;padding:3px;border-radius:12px;background:var(--tile);margin:5px 0 14px}
 .library-toggle button{flex:1;min-height:33px;font-size:14px;border-radius:9px;color:var(--muted)}
 .library-toggle .picked{color:white;background:#424249;box-shadow:0 1px 4px #0005}
-.categories{display:flex;gap:7px;overflow-x:auto;padding-bottom:16px}
-.categories button{padding:9px 12px;border-radius:25px;font-size:14px;font-weight:520;background:var(--tile);flex:none}
+.categories,.shortcuts{display:flex;gap:7px;overflow-x:auto;padding-bottom:16px}
+.shortcuts{padding-bottom:2px}
+.shortcuts button{display:flex;align-items:center;gap:6px}
+.shortcuts svg{color:var(--accent)}
+.categories button,.shortcuts button{padding:9px 12px;border-radius:25px;font-size:14px;font-weight:520;background:var(--tile);flex:none}
 .categories .picked{background:var(--accent);color:var(--bg)}
 .face-map{width:48px;stroke:var(--muted);stroke-width:3.5}
 .face-check{padding:8px 14px;gap:10px;border-radius:20px;margin-bottom:12px}
@@ -278,6 +281,7 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 #creator-list{display:grid;gap:12px}
 .creator-session{padding:14px;gap:14px}
 .creator-session .anatomy{width:66px}
+.creator-session .portrait{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none}
 .creator-session h3{margin:3px 0 4px}
 .creator-session p,.split-card p{font-size:14px}
 .split-card h3{font-size:18px;margin:4px 0}

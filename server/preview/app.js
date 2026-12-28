@@ -1,6 +1,6 @@
 import { macroPills, macros, tracks, shapes, palettes, readDesign } from './pills.js';
 import { exerciseHistory, mealSlot, suggestedExercises, suggestedMeals, suggestedWorkout } from './history.js';
-import { matchesPreset, matchesSplit, muscleTargets, presetTraining, suggestedFace, suggestedSplit } from './presets.js';
+import { searchPresets, matchesSplit, muscleTargets, presetTraining, suggestedFace, suggestedSplit } from './presets.js';
 
 const $ = s => document.querySelector(s);
 const page = $('#page'), overlay = $('#overlay');
@@ -790,7 +790,7 @@ function updateFacePick(){
     label(facePick.name,faceSummary(facePick))+arrow,'item');
 }
 
-let libraryQuery='', libraryTop=0, category='All', splitMode=false, splits=[], atlas;
+let libraryQuery='', libraryTop=0, category='All', libraryMode='Featured', featured=[], splits=[], rankedSplits=[], atlas;
 const mappedMuscles=names=>muscleTargets(names,atlas.rules);
 const categories=['All','Diamond Gym','YoungLA','Bodybuilding','Calisthenics','Cardio','Abs'];
 function diagram(m){
@@ -854,10 +854,10 @@ function showMuscles(mode,index){
   };
 }
 function library(back=false){
-  if(!back){libraryQuery='';libraryTop=0;category='All';splitMode=false;}
-  show('Creator workouts',`<div class="library-toggle">${['Latest','Training splits'].map((name,i)=>button('library-mode:'+i,name,+splitMode===i?'picked':'')).join('')}</div>
-    <input type="search" id="creator-search" placeholder="${splitMode?'Creator or split':'Creator, exercise or muscle'}" aria-label="Search creator workouts" value="${esc(libraryQuery)}">
-    ${splitMode?'':'<div class="categories">'+categories.map(name=>button('category:'+name,name,category===name?'picked':'')).join('')+'</div>'}<div id="creator-list"></div>`,'close','',true);
+  if(!back){libraryQuery='';libraryTop=0;category='All';libraryMode='Featured';}
+  show('Creator workouts',`<div class="library-toggle">${['Featured','Latest','Training splits'].map(name=>button('library-mode:'+name,name,libraryMode===name?'picked':'')).join('')}</div>
+    <input type="search" id="creator-search" placeholder="${libraryMode==='Training splits'?'Creator or split':'Creator, goal or exercise'}" aria-label="Search creator workouts" value="${esc(libraryQuery)}">
+    ${libraryMode!=='Latest'?'':'<div class="categories">'+categories.map(name=>button('category:'+name,name,category===name?'picked':'')).join('')+'</div>'}<div id="creator-list"></div>`,'close','',true);
   filterLibrary(libraryQuery);
   const filters=$('.categories');
   if(filters){
@@ -870,24 +870,33 @@ function library(back=false){
 const splitByline = s => esc(s.creator)+(s.published?' · '+esc(s.published):'');
 function filterLibrary(q){
   libraryQuery=q;
-  const cycles=splitMode?splits.filter(s=>matchesSplit(s,q,s.days.map(day=>{
+  const splitMode=libraryMode==='Training splits', showPicks=libraryMode==='Featured'&&!q.trim();
+  const cycles=splitMode?rankedSplits.filter(s=>matchesSplit(s,q,s.days.map(day=>{
     const info=byId(day)?.info;
     return info?[info.title,info.collection].join(' '):day;
   }))):[];
-  const matches=cycles.length?cycles.map(s=>{
-    const bars=s.days.map(d=>`<i class="${d==='Rest'?'off':''}"></i>`).join('');
-    const names=s.days.map(day=>byId(day)?.info?.title||day).map(esc).join(' · ');
-    return button('split:'+s.id,`<p>${splitByline(s)}</p><div class="between"><h3>${esc(s.title)}</h3>${arrow}</div><div class="cycle">${bars}</div><p>${names}</p>`,'card split-card');
-  }):creatorPlans.filter(p=>p.info.published&&(splitMode||category==='All'||category===p.info.collection||p.info.category===category.toLowerCase())&&matchesPreset(p.info,q,p.targets.primary)).map(p=>{
-    const {creator,title,published,exercises}=p.info;
-    if(!q.trim()&&p.info.source){
-      const split=splits.find(s=>s.days.includes(p.id));
-      if(split && split.days.find(id=>id!=='Rest')!==p.id)return '';
-      if(split)return button('split:'+split.id,diagram(p.targets)+'<div class="grow"><p>'+esc(creator)+'</p><h3>'+esc(split.title)+'</h3><small>'+published+' · '+split.days.length+' days</small></div>'+arrow,'card row creator-session');
-    }
-    return button('detail:'+p.id,diagram(p.targets)+`<div class="grow"><p>${esc(creator)}</p><h3>${esc(title)}</h3><small>${published} · ${exercises.length} exercises</small></div>`+arrow,'card row creator-session');
+  if(cycles.length){
+    $('#creator-list').innerHTML=cycles.map(s=>{
+      const bars=s.days.map(d=>`<i class="${d==='Rest'?'off':''}"></i>`).join('');
+      const names=s.days.map(day=>byId(day)?.info?.title||day).map(esc).join(' · ');
+      return button('split:'+s.id,`<p>${splitByline(s)}</p><div class="between"><h3>${esc(s.title)}</h3>${arrow}</div><div class="cycle">${bars}</div><p>${names}</p>`,'card split-card');
+    }).join('');
+    return;
+  }
+  const candidates=creatorPlans.filter(p=>libraryMode!=='Latest'||category==='All'||category===p.info.collection||p.info.category===category.toLowerCase());
+  const results=q.trim()?searchPresets(candidates.map(p=>p.info),q,atlas.rules)
+    :(showPicks?featured:candidates.filter(p=>p.info.published)).map(p=>({preset:p.info}));
+  const matches=results.map(({preset,movement})=>{
+    const {id,creator,title,published,exercises}=preset;
+    const split=showPicks?splits.find(s=>s.id===preset.featured.split):!q.trim()&&preset.source&&splits.find(s=>s.days.includes(id));
+    if(!showPicks&&split&&split.days.find(day=>day!=='Rest')!==id)return '';
+    const art=showPicks?`<img class="portrait" src="/portraits/${esc(id)}.jpg" alt="">`:diagram(byId(id).targets);
+    const source=showPicks?(split?'Training split':'Workout'):(published??'Week 1');
+    const count=split?split.days.length+' days':exercises.length+(exercises.length===1?' exercise':' exercises');
+    return button(split?'split:'+split.id:'detail:'+id,art+`<div class="grow"><p>${esc(creator)}</p><h3>${esc(split?.title??title)}</h3><small>${esc(movement??(source+' · '+count))}</small></div>`+arrow,'card row creator-session');
   });
-  if(splitMode&&!cycles.length&&matches.length)matches.unshift('<p>Individual workouts</p>');
+  if(showPicks)matches.unshift('<div class="shortcuts">'+['CBum','Upper chest','Treadmill','Diamond Gym'].map(term=>button('creator-search:'+term,icon('search',14)+esc(term))).join('')+'</div>');
+  if(splitMode&&matches.length)matches.unshift('<p>Individual workouts</p>');
   $('#creator-list').innerHTML=matches.join('')||'<p>No matches. Try a different search.</p>';
 }
 function trainingSource(url,title,splitID=''){
@@ -1269,7 +1278,8 @@ async function action(command){
       await request('sync',[{id,kind:'deleted',at:Date.now()/1000}]);close();return;
     case 'creators':return library();
     case 'category':category=id;libraryTop=0;return library(true);
-    case 'library-mode':splitMode=id==='1';libraryTop=0;libraryQuery='';return library(true);
+    case 'creator-search':$('#creator-search').value=id;return filterLibrary(id);
+    case 'library-mode':libraryMode=id;libraryTop=0;return library(true);
     case 'split':case 'back-split':return showSplit(id);
     case 'split-day':return detail(j,id);
     case 'schedule-split':return scheduleSplit(id);
@@ -1420,6 +1430,9 @@ try{
   const data=await Promise.all(['creators','muscles','splits','face'].map(key=>fetch('/'+key+'.json').then(r=>r.json())));
   atlas=data[1];splits=data[2];faceLibrary=data[3];
   for(const info of data[0])creatorPlans.push({id:info.id,kind:'preset',info,data:presetTraining(info),targets:mappedMuscles(info.exercises.map(x=>x.name))});
+  featured=creatorPlans.filter(p=>p.info.featured).sort((a,b)=>a.info.featured.rank-b.info.featured.rank);
+  const ranks=new Map(featured.map(p=>[p.info.featured.split,p.info.featured.rank]));
+  rankedSplits=[...splits].sort((a,b)=>(ranks.get(a.id)??splits.length)-(ranks.get(b.id)??splits.length));
   await request();
   const query=new URLSearchParams(location.search);
   if(query.has('nutrition')||query.has('designs'))tab=1;
@@ -1433,9 +1446,10 @@ try{
   else if(query.has('setup'))initGoals(true);
   else if(query.has('creators')){
     category=categories.find(x=>x.toLowerCase()===query.get('creators'))||'All';
+    if(category!=='All')libraryMode='Latest';
     libraryQuery=query.get('q')||'';library(true);
   }else if(query.has('splits')){
-    splitMode=true;
+    libraryMode='Training splits';
     if(splits.some(s=>s.id===query.get('splits')))showSplit(query.get('splits'));else library(true);
   }
   else if(creatorPlans.some(p=>p.id===query.get('preset')))detail(query.get('preset'));

@@ -1,10 +1,14 @@
 # Creator workouts
 
-Browse 268 sessions from 69 creators. The [split catalog](../server/preview/splits.json) gives the original source for every schedule. The tables below document selected videos.
+Browse 271 sessions from 72 creators. The [split catalog](../server/preview/splits.json) gives the original source for every schedule. The tables below document selected videos.
 
-[Bodybuilding (27)](#bodybuilding) · [Calisthenics (6)](#calisthenics) · [Cardio (4)](#cardio) · [Abs (3)](#abs)
+[Bodybuilding (27)](#bodybuilding) · [Calisthenics (6)](#calisthenics) · [Cardio (7)](#cardio) · [Abs (3)](#abs)
 
-In **Workouts → Routines → Creator workouts**, choose **Latest** and filter by category or search for a creator, exercise or muscle. Tap **Muscles worked** for the whole session or tap an exercise name for its primary and supporting muscles. The map is a guide. Technique and equipment change which muscles work hardest.
+In **Workouts → Routines → Creator workouts**, open a **Featured** workout or split, or choose **Latest** to filter by category. Search by creator, exercise, muscle or goal. Searches include written routines marked **Week 1**. Tap **Muscles worked** for the whole session or tap an exercise name for its primary and supporting muscles. The map is a guide. Technique and equipment change which muscles work hardest.
+
+The **Featured** photos come from the YouTube channels of [Chris Bumstead](https://www.youtube.com/channel/UC4514FwdRy5gI6CdC9GPb0w), [Alex Eubank](https://www.youtube.com/channel/UCx1LMNir8yqk6otSBCB-AQw), [Jay Cutler](https://www.youtube.com/channel/UCb41hIvO1CE92dX1ZB1SFZw), [LeanBeefPatty](https://www.youtube.com/channel/UCxTclqPDlFzC6yMVtWYm_DA), [Will Tennyson](https://www.youtube.com/channel/UCB2wtYpfbCpYDc5TeTwuqFA) and [Jeff Nippard](https://www.youtube.com/channel/UC68TLK0mAEzUyHx5x5k-S1Q). Sam Sulek’s photo comes from [his video thumbnail](https://www.youtube.com/watch?v=MRTJcW8-Rzc).
+
+“Upper chest activation” searches for chest exercises with an incline or low-to-high setup. “Fat burn on treadmill” searches for treadmill work and puts dedicated cardio first. The minutes shown include all treadmill intervals in the log. Search results describe the workout content and do not predict fat loss.
 
 Start a workout or save an editable copy. A single video can cover several days. Each day keeps its own source link when saved. Adjust the sets, reps, interval lengths and rest times. Setline supplies starting values where the creator gives a range or leaves a count open. Weights start blank. The iPhone can log offline. Video playback needs internet access.
 
@@ -441,6 +445,20 @@ Setline uses the [YouTube player parameters](https://developers.google.com/youtu
 
 ## Cardio
 
+### [Treadchic · Incline treadmill walk and run](https://www.youtube.com/watch?v=UNWdPTIB3Ww)
+
+2026-12-18 · `treadchic-incline` · **Approximate timing**
+
+- [0:16–24:15](https://www.youtube.com/watch?v=UNWdPTIB3Ww&t=16s) Incline treadmill walk
+- [24:15–30:12](https://www.youtube.com/watch?v=UNWdPTIB3Ww&t=1455s) Treadmill run
+- [30:12–33:12](https://www.youtube.com/watch?v=UNWdPTIB3Ww&t=1812s) Treadmill walk
+
+### [IBX Running · Tempo intervals on the treadmill](https://www.youtube.com/watch?v=RXr20yiDRcQ)
+
+2026-12-14 · `ibx-tempo` · **Approximate timing**
+
+- [0:33–30:33](https://www.youtube.com/watch?v=RXr20yiDRcQ&t=33s) Treadmill run
+
 ### [Dan the HIIT Man · Cardio + core pairs](https://www.youtube.com/watch?v=RnUb7Qr82pQ)
 
 2026-12-08 · [Dan the HIIT Man](https://www.youtube.com/@DantheHIITMan) · 34:47 · `dan-cardio-core` · **Estimated timing**
@@ -508,6 +526,12 @@ Setline uses the [YouTube player parameters](https://developers.google.com/youtu
 - [7:38–8:08](https://www.youtube.com/watch?v=Nu3xltD2Rmg&t=458s) Heel runs
 - [8:24–8:54](https://www.youtube.com/watch?v=Nu3xltD2Rmg&t=504s) Lateral shuffle
 - [9:08–9:38](https://www.youtube.com/watch?v=Nu3xltD2Rmg&t=548s) High knee sprint
+
+### [Sunny Health & Fitness · Beginner treadmill walk and jog](https://www.youtube.com/watch?v=sE3i0HRnh70)
+
+2025-01-18 · `sunny-walk-jog` · **Approximate timing**
+
+- [0:20–10:20](https://www.youtube.com/watch?v=sE3i0HRnh70&t=20s) Treadmill walk
 
 ## Abs
 

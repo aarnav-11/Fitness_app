@@ -28,7 +28,8 @@ export function muscleTargets(names, rules) {
 }
 
 function creatorQuery(query) {
-  return query.trim().toLowerCase().replace(/['’]s\b/g, '').replace('terenician','tennyson').replace('trent twins','tren twins');
+  return query.trim().toLowerCase().replace(/['’]s\b/g, '').replace('terenician','tennyson').replace('trent twins','tren twins')
+    .replace(/\b(c ?bomb|c bum|sebum)\b/g,'cbum').replace(/\bchess\b/g,'chest');
 }
 
 export function matchesSplit(split, query, workouts = []) {
@@ -37,17 +38,58 @@ export function matchesSplit(split, query, workouts = []) {
   return creatorQuery(query).split(/\s+/).every(word => text.includes(word));
 }
 
-export function matchesPreset(preset, query, targets = []) {
-  const alias = preset.creator === 'Chris Bumstead' ? 'CBum' : '';
-  const text = [preset.creator, alias, preset.collection, preset.title, preset.category, preset.id, 'day workout', ...targets,
-    ...preset.exercises.map(x => x.name)].join(' ').toLowerCase().replaceAll('-', ' ');
-  const words = creatorQuery(query).split(/[\s-]+/);
-  return words.every(word => {
-    if (word === 'unc') return preset.collection === 'Diamond Gym';
-    if (word === 'a' || word === 'b') return preset.title.toLowerCase().endsWith(' ' + word);
-    if (alias && ['push', 'pull', 'legs'].includes(word) && !words.includes('up')) return preset.id === 'bumstead-' + word;
-    return text.includes(word);
-  });
+function searchWords(query) {
+  const words = creatorQuery(query).replace(/[-\s]+/g, ' ')
+    .replace(/\bpecs?\b/g, 'chest').replace(/\bcore\b/g, 'abs')
+    .replace(/\b(upper|incline) chest\b/g, 'upperchest')
+    .replace(/\b(fat (burn(ing)?|loss)|burn(ing)? (fat|calories)|weight loss|lose (weight|fat)|calorie burn)\b/g, 'cardio')
+    .split(/[^a-z0-9]+/).filter(Boolean);
+  const ignore = ['i','want','to','my','on','the','for','with','get','how','do','workouts','workout','exercises','activation','activate','focus','focused','target','targeting','build','bigger','grow','strengthen'];
+  if (words.includes('treadmill')) ignore.push('cardio');
+  if (words.at(-1) !== 'a') ignore.push('a');
+  const terms = words.filter(w => !ignore.includes(w));
+  return terms.length ? terms : words;
+}
+
+// Rank by movements actually present. A treadmill warm-up comes after dedicated cardio.
+export function searchPresets(presets, query, rules) {
+  const words = searchWords(query);
+  if (!words.length) return [];
+  const exact = presets.find(p => p.id === query.trim().toLowerCase());
+  if (exact) return [{ preset: exact, score: 0 }];
+  const results = [];
+  for (const preset of presets) {
+    const alias = preset.creator === 'Chris Bumstead' ? 'cbum' : '';
+    const title = preset.title.toLowerCase();
+    const names = preset.exercises.map(x => x.name);
+    let movement, score = 0;
+    if (words.includes('upperchest')) {
+      const chest = preset.exercises.filter(x =>
+        (/incline|low-to-high/i.test(x.name) || /incline setup/i.test(x.notes)) && muscleTargets([x.name], rules).primary.includes('Chest'));
+      if (!chest.length) continue;
+      movement = chest[0].name;
+      score = chest.length;
+    } else if (words.includes('treadmill')) {
+      const timed = preset.exercises.filter(x => /treadmill/i.test(x.name));
+      if (!timed.length) continue;
+      const seconds = timed.flatMap(x => x.seconds).reduce((sum, n) => sum + n, 0);
+      movement = Math.floor(seconds / 60) + ' min on treadmill';
+      score = preset.category === 'cardio' ? 1 : 0;
+    } else if (words.some(w => title.includes(w) && !['day','a','b','unc'].includes(w) && !preset.collection?.toLowerCase().includes(w))) {
+      score = preset.featured ? 2 : 1;
+    }
+    const text = [preset.creator, alias, preset.collection, title, preset.category, preset.id, 'day workout', ...names,
+      ...muscleTargets(names, rules).primary].join(' ').toLowerCase().replaceAll('-', ' ');
+    const matches = words.every(word => {
+      if (word === 'upperchest') return true;
+      if (word === 'unc') return preset.collection === 'Diamond Gym';
+      if (word === 'a' || word === 'b') return title.endsWith(' ' + word);
+      if (alias && ['push', 'pull', 'legs'].includes(word) && !words.includes('up')) return preset.id === 'bumstead-' + word;
+      return text.includes(word);
+    });
+    if (matches) results.push({ preset, score, movement });
+  }
+  return results.sort((a,b) => b.score - a.score);
 }
 
 export function presetTraining(preset) {

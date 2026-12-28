@@ -4,11 +4,41 @@ import WebKit
 struct CreatorWorkouts: View {
     @State private var query = ""
     @State private var category = "All"
-    @State private var showSplits = false
+    private enum Mode { case featured, latest, splits }
+    @State private var mode = Mode.featured
 
-    private func featuredSplit(_ preset: CreatorPreset) -> TrainingSplit? {
-        guard query.trimmed.isEmpty, preset.source != nil else { return nil }
+    private var showPicks: Bool { mode == .featured && query.trimmed.isEmpty }
+
+    private func split(for preset: CreatorPreset) -> TrainingSplit? {
+        guard query.trimmed.isEmpty else { return nil }
+        if showPicks { return TrainingSplit.all.first { $0.id == preset.featured?.split } }
+        guard preset.source != nil else { return nil }
         return TrainingSplit.all.first { $0.days.contains(preset.id) }
+    }
+
+    private var results: [CreatorPreset.Result] {
+        if showPicks { return CreatorPreset.picks.map { .init(preset: $0) } }
+        if !query.trimmed.isEmpty { return CreatorPreset.search(query, category: mode == .latest ? category : "All") }
+        return CreatorPreset.all.compactMap { preset in
+            guard preset.published != nil, preset.matchesCategory(category) else { return nil }
+            if let cycle = split(for: preset), cycle.days.first(where: { $0 != "Rest" }) != preset.id { return nil }
+            return .init(preset: preset)
+        }
+    }
+
+    private var shortcuts: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                ForEach(["CBum", "Upper chest", "Treadmill", "Diamond Gym"], id: \.self) { term in
+                    Button { query = term } label: {
+                        Label(term, systemImage: "magnifyingglass")
+                            .font(.subheadline.weight(.medium))
+                            .padding(.horizontal, 13).frame(height: 36)
+                            .background(Color.panel, in: Capsule())
+                    }
+                }
+            }
+        }
     }
 
     private var categoryPicker: some View {
@@ -29,11 +59,12 @@ struct CreatorWorkouts: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                Picker("Show", selection: $showSplits) {
-                    Text("Latest").tag(false)
-                    Text("Training splits").tag(true)
+                Picker("Show", selection: $mode) {
+                    Text("Featured").tag(Mode.featured)
+                    Text("Latest").tag(Mode.latest)
+                    Text("Training splits").tag(Mode.splits)
                 }.pickerStyle(.segmented)
-                let filtered = showSplits ? TrainingSplit.all.filter { $0.matches(query) } : []
+                let filtered = mode == .splits ? TrainingSplit.ranked.filter { $0.matches(query) } : []
                 if !filtered.isEmpty {
                     ForEach(filtered) { split in
                         NavigationLink { SplitDetail(split: split) } label: {
@@ -55,30 +86,32 @@ struct CreatorWorkouts: View {
                         }
                     }
                 } else {
-                    let results = CreatorPreset.all.filter {
-                        guard $0.published != nil, showSplits || $0.matchesCategory(category) else { return false }
-                        if let split = featuredSplit($0) { return split.days.first(where: { $0 != "Rest" }) == $0.id }
-                        return $0.matches(query)
-                    }
-                    if showSplits {
-                        if !results.isEmpty { Hint(text: "Individual workouts") }
-                    } else {
-                        categoryPicker
-                    }
-                    if results.isEmpty { ContentUnavailableView.search(text: query) }
-                    ForEach(results) { preset in
-                        let split = featuredSplit(preset)
+                    let sessions = results
+                    if showPicks { shortcuts }
+                    if mode == .latest { categoryPicker }
+                    if mode == .splits && !sessions.isEmpty { Hint(text: "Individual workouts") }
+                    if sessions.isEmpty { ContentUnavailableView.search(text: query) }
+                    ForEach(sessions) { result in
+                        let preset = result.preset
+                        let split = split(for: preset)
                         NavigationLink {
                             if let split { SplitDetail(split: split) }
                             else { TrainingDetail(training: preset.training) }
                         } label: {
                             HStack(spacing: 13) {
-                                MuscleMap(targets: preset.targets).frame(width: 64, height: 72)
+                                if showPicks, let path = Bundle.main.path(forResource: preset.id, ofType: "jpg", inDirectory: "portraits"),
+                                   let portrait = UIImage(contentsOfFile: path) {
+                                    Image(uiImage: portrait).resizable().scaledToFill()
+                                        .frame(width: 60, height: 60).clipShape(Circle()).accessibilityHidden(true)
+                                } else {
+                                    MuscleMap(targets: preset.targets).frame(width: 64, height: 72)
+                                }
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(preset.creator).font(.subheadline).foregroundStyle(Color.muted)
                                     Text(split?.title ?? preset.title).font(.headline)
                                     let detail = split.map { $0.days.count.counted("day") } ?? preset.exercises.count.counted("exercise")
-                                    Text((preset.published ?? "") + "  ·  " + detail)
+                                    let source = showPicks ? (split == nil ? "Workout" : "Training split") : (preset.published ?? "Week 1")
+                                    Text(result.movement ?? (source + "  ·  " + detail))
                                         .font(.caption).foregroundStyle(Color.muted)
                                 }
                                 Spacer(minLength: 0)
@@ -91,7 +124,8 @@ struct CreatorWorkouts: View {
         }
         .buttonStyle(.plain).multilineTextAlignment(.leading)
         .background(Color.canvas)
-        .searchable(text: $query, prompt: showSplits ? "Creator or split" : "Creator, exercise or muscle")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: mode == .splits ? "Creator or split" : "Creator, goal or exercise")
         .pageTitle("Creator workouts")
     }
 }

@@ -77,15 +77,44 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(library.results(area: "Jaw", query: "under-eye").isEmpty)
     }
 
+    func testFeaturedWorkoutsAndGoalSearch() throws {
+        let picks = CreatorPreset.picks
+        XCTAssertEqual(Set(picks.map(\.creator)).count, picks.count)
+        XCTAssertEqual(picks.prefix(3).map(\.id), ["bumstead-2020-chest", "alex-eubank", "cutler-legs"])
+        XCTAssertEqual(TrainingSplit.ranked.first?.id, "bumstead-olympia")
+        for preset in picks {
+            if let id = preset.featured?.split {
+                let split = try XCTUnwrap(TrainingSplit.all.first { $0.id == id })
+                XCTAssertTrue(split.complete && split.days.contains(preset.id))
+            }
+        }
+        XCTAssertEqual(CreatorPreset.search("CBomb").count, 13)
+        XCTAssertEqual(CreatorPreset.search("Alex Eubank's chess").first?.id, "alex-eubank")
+        XCTAssertEqual(CreatorPreset.search("back").first?.id, "sulek-back")
+        XCTAssertEqual(CreatorPreset.search("legs").first?.id, "cutler-legs")
+        let chest = CreatorPreset.search("upper chest activation")
+        XCTAssertTrue(chest.contains { $0.id == "bumstead-2020-chest" })
+        XCTAssertTrue(chest.allSatisfy { $0.movement != nil && $0.preset.targets.primary.contains("Chest") })
+        XCTAssertFalse(chest.contains { $0.id == "alex-eubank" })
+        XCTAssertEqual(chest.map(\.id), CreatorPreset.search("I want to target my upper pecs").map(\.id))
+        let cardio = CreatorPreset.search("fat burn on treadmill")
+        XCTAssertEqual(cardio.prefix(3).map(\.id), ["treadchic-incline", "ibx-tempo", "sunny-walk-jog"])
+        XCTAssertEqual(cardio.prefix(3).compactMap(\.movement), ["33 min on treadmill", "30 min on treadmill", "10 min on treadmill"])
+        XCTAssertEqual(CreatorPreset.search("treadmill", category: "Cardio").count, 3)
+        XCTAssertTrue(CreatorPreset.search("upper chest activation", category: "Cardio").isEmpty)
+        let written = try XCTUnwrap(CreatorPreset.all.first { $0.published == nil })
+        XCTAssertTrue(CreatorPreset.search(written.creator).contains { $0.id == written.id })
+    }
+
     func testCreatorLibraryAndExerciseVideos() throws {
-        XCTAssertEqual(CreatorPreset.all.count, 268)
-        XCTAssertEqual(CreatorPreset.creators.count, 69)
-        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 1629)
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("CBum   Pull") }.map(\.id), ["bumstead-pull"])
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Chris Bumstead's push day") }.map(\.id), ["bumstead-push"])
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Jeff Nippard Pull B") }.map(\.id), ["nippard-pull-b"])
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Jeff’s push A") }.map(\.id), ["nippard-push-a"])
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Nippard Kroc row") }.map(\.id), ["nippard-pull-b"])
+        XCTAssertEqual(CreatorPreset.all.count, 271)
+        XCTAssertEqual(CreatorPreset.creators.count, 72)
+        XCTAssertEqual(CreatorPreset.all.flatMap(\.exercises).count, 1634)
+        XCTAssertEqual(CreatorPreset.search("CBum   Pull").map(\.id), ["bumstead-pull"])
+        XCTAssertEqual(CreatorPreset.search("Chris Bumstead's push day").map(\.id), ["bumstead-push"])
+        XCTAssertEqual(CreatorPreset.search("Jeff Nippard Pull B").map(\.id), ["nippard-pull-b"])
+        XCTAssertEqual(CreatorPreset.search("Jeff’s push A").map(\.id), ["nippard-push-a"])
+        XCTAssertEqual(CreatorPreset.search("Nippard Kroc row").map(\.id), ["nippard-pull-b"])
         for preset in CreatorPreset.all {
             let plan = preset.training
             XCTAssertTrue(plan.scheduledDays?.isEmpty == true)
@@ -172,8 +201,8 @@ final class ModelTests: XCTestCase {
     func testGymCollectionsAndDocumentedPrograms() throws {
         let gym = CreatorPreset.all.filter { $0.matchesCategory("Diamond Gym") }
         XCTAssertEqual(gym.map(\.creator), ["Jesse James West", "Ashton Hall", "Will Tennyson"])
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Unc") }.map(\.id), gym.map(\.id))
-        XCTAssertEqual(CreatorPreset.all.filter { $0.matches("Trent Twins") }.map(\.creator), ["The Tren Twins"])
+        XCTAssertEqual(CreatorPreset.search("Unc").map(\.id), gym.map(\.id))
+        XCTAssertEqual(CreatorPreset.search("Trent Twins").map(\.preset.creator), ["The Tren Twins"])
         XCTAssertEqual(Set(CreatorPreset.all.filter { $0.matchesCategory("YoungLA") }.map(\.creator)).count, 6)
         let will = try XCTUnwrap(TrainingSplit.all.first { $0.matches("Will Terenician") })
         XCTAssertEqual(will.plans(starting: Date()).map { $0.exercises.count }, [6, 7, 6, 7])

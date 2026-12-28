@@ -6,7 +6,7 @@ import atlas from '../preview/muscles.json' with { type: 'json' };
 import splits from '../preview/splits.json' with { type: 'json' };
 import faceLibrary from '../preview/face.json' with { type: 'json' };
 import { exerciseHistory } from '../preview/history.js';
-import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from '../preview/presets.js';
+import { searchPresets, matchesSplit, muscleTargets, presetTraining } from '../preview/presets.js';
 import { JournalError, name, notes, sourceURL, youtube, reps, rest, grams, calories, weeklyWorkouts, faceRoutine } from './journal.js';
 
 const unit = z.enum(['kg', 'lb']);
@@ -80,13 +80,13 @@ export function fitnessServer(journal, timeZone, toolMetadata) {
   }
 
   tool('list_presets', 'Find creator workouts and training splits',
-    'Newest first. Filter by category or search by creator, exercise, muscle or preset ID. One match includes movement details and any video timestamps. ' +
+    'Search by goal, creator, exercise, muscle or preset ID. Try “upper chest activation” or “fat burn on treadmill”. Newest first without a query. One match includes movement details and any video timestamps. ' +
     'Splits show day order. Use save_preset on the linked days only, respecting rest and any unlinked days.',
     { query: z.string().max(120).default(''), category: z.enum(['bodybuilding','calisthenics','cardio','abs']).optional() },
     true, ({ query, category }) => {
       const exact = presets.find(p => p.id === query.trim().toLowerCase());
-      const matches = (exact ? [exact] : presets).filter(p => (!category || p.category === category) &&
-        (exact || matchesPreset(p, query, muscleTargets(p.exercises.map(x => x.name), atlas.rules).primary)));
+      const candidates = (exact ? [exact] : presets).filter(p => !category || p.category === category);
+      const matches = exact || !query.trim() ? candidates : searchPresets(candidates, query, atlas.rules).map(r => r.preset);
       const cycles = splits.filter(s => matches.some(p => s.days.includes(p.id)) ||
         (!exact && matchesSplit(s, query) && (!category || presets.some(p => p.creator === s.creator && p.category === category))));
       return { splits: cycles, presets: matches.map(p => {

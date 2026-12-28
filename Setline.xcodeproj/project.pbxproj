@@ -29,6 +29,7 @@
 		F5824DF0B555A850437142AC /* muscles.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F4880976D57C2134E607868 /* muscles.json */; };
 		43209EF75DC47031EC2A1045 /* face.json in Resources */ = {isa = PBXBuildFile; fileRef = 95745A27207AB6F5F3583B0D /* face.json */; };
 		3EC79C2A21A740A4B075F48C /* form in Resources */ = {isa = PBXBuildFile; fileRef = AA34D166A7BD46FEB5F03931 /* form */; };
+		BC9DC86F150D482FA1D831F7 /* portraits in Resources */ = {isa = PBXBuildFile; fileRef = 940837AEDF04487E8959CFBB /* portraits */; };
 		81D0C47EBB3C4AA2B78E30AA /* CreatorWorkouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B83CC4EF1B34DE2B7443C13 /* CreatorWorkouts.swift */; };
 		7A936402BB2BDED6BC9E2798 /* MuscleMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661B21AB43EB7400B763178F /* MuscleMap.swift */; };
 		38191B3BE3AF0465034A5DFF /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223441D780BBA43F4CD9AF91 /* Face.swift */; };
@@ -106,6 +107,7 @@
 		6F4880976D57C2134E607868 /* muscles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = muscles.json; path = server/preview/muscles.json; sourceTree = SOURCE_ROOT; };
 		95745A27207AB6F5F3583B0D /* face.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = face.json; path = server/preview/face.json; sourceTree = SOURCE_ROOT; };
 		AA34D166A7BD46FEB5F03931 /* form */ = {isa = PBXFileReference; lastKnownFileType = folder; name = form; path = server/preview/form; sourceTree = SOURCE_ROOT; };
+		940837AEDF04487E8959CFBB /* portraits */ = {isa = PBXFileReference; lastKnownFileType = folder; name = portraits; path = server/preview/portraits; sourceTree = SOURCE_ROOT; };
 		5B83CC4EF1B34DE2B7443C13 /* CreatorWorkouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatorWorkouts.swift; sourceTree = "<group>"; };
 		661B21AB43EB7400B763178F /* MuscleMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuscleMap.swift; sourceTree = "<group>"; };
 		223441D780BBA43F4CD9AF91 /* Face.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Face.swift; sourceTree = "<group>"; };
@@ -199,6 +201,7 @@
 				6F4880976D57C2134E607868 /* muscles.json */,
 				95745A27207AB6F5F3583B0D /* face.json */,
 				AA34D166A7BD46FEB5F03931 /* form */,
+				940837AEDF04487E8959CFBB /* portraits */,
 			);
 			name = Setline;
 			path = Setline;
@@ -336,6 +339,7 @@
 				F5824DF0B555A850437142AC /* muscles.json in Resources */,
 				43209EF75DC47031EC2A1045 /* face.json in Resources */,
 				3EC79C2A21A740A4B075F48C /* form in Resources */,
+				BC9DC86F150D482FA1D831F7 /* portraits in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

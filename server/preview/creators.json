@@ -245,6 +245,7 @@
   },
   {
     "id": "sulek-back",
+    "featured": {"rank": 4},
     "creator": "Sam Sulek",
     "title": "Back",
     "video": "TFcyHiQt52k",
@@ -302,6 +303,22 @@
     ]
   },
   {
+    "id": "treadchic-incline",
+    "creator": "Treadchic",
+    "title": "Incline treadmill walk and run",
+    "video": "UNWdPTIB3Ww",
+    "source": "https://www.youtube.com/watch?v=UNWdPTIB3Ww&t=16s",
+    "category": "cardio",
+    "published": "2026-12-18",
+    "estimatedTiming": true,
+    "notes": "Walk uphill, then alternate running and walking on the descent. The 30-minute workout ends with an extra 3-minute cooldown. Adjust the incline to suit your pace.",
+    "exercises": [
+      {"name": "Incline treadmill walk", "start": 16, "end": 1455, "seconds": [300, 300, 240, 180, 120, 300], "restSeconds": 0, "notes": "Walk at incline 1 for 5 min. Climb to 3 for 5 min, 6 for 4 min, 9 for 3 min and 12 for 2 min. Spend the last 5 min stepping down one level per minute from 11 to 7."},
+      {"name": "Treadmill run", "start": 1455, "end": 1812, "seconds": [120, 120, 120], "restSeconds": 0, "notes": "Each round includes 1 min running and 1 min walking. Run at inclines 6, 4 and 2, walking at 5, 3 and 1 after each run."},
+      {"name": "Treadmill walk", "start": 1812, "end": 1992, "seconds": [180], "restSeconds": 0, "notes": "Walk at an easy pace for 3 min to cool down."}
+    ]
+  },
+  {
     "id": "calisthenics-family-day-3",
     "creator": "Calisthenics Family",
     "title": "Abs & core",
@@ -326,6 +343,20 @@
       {"name": "Reverse plank tuck-up", "seconds": [40], "restSeconds": 20, "start": 737, "end": 787},
       {"name": "Bird dog plank pulse", "seconds": [40], "restSeconds": 20, "start": 796, "end": 846},
       {"name": "Plank saw", "seconds": [40], "restSeconds": 20, "start": 855, "end": 905}
+    ]
+  },
+  {
+    "id": "ibx-tempo",
+    "creator": "IBX Running",
+    "title": "Tempo intervals on the treadmill",
+    "video": "RXr20yiDRcQ",
+    "source": "https://www.youtube.com/watch?v=RXr20yiDRcQ&t=33s",
+    "category": "cardio",
+    "published": "2026-12-14",
+    "estimatedTiming": true,
+    "notes": "Coach Rachael guides a 30-minute run with two blocks of intervals. Pick a pace you can sustain for each effort.",
+    "exercises": [
+      {"name": "Treadmill run", "start": 33, "end": 1833, "seconds": [240, 960, 480, 120], "restSeconds": 0, "notes": "Warm up for 4 min. Run three 4-min tempo efforts with 2 min easy between efforts. Then run three faster 2-min efforts with 1 min easy between efforts. Cool down for 2 min."}
     ]
   },
   {
@@ -522,6 +553,7 @@
   },
   {
     "id": "alex-eubank",
+    "featured": {"rank": 2},
     "creator": "Alex Eubank",
     "title": "Push day · Chest & shoulders",
     "video": "lGb1EmzWtMw",
@@ -2034,6 +2066,7 @@
   },
   {
     "id": "cutler-legs",
+    "featured": {"rank": 3},
     "creator": "Jay Cutler",
     "title": "Legs",
     "video": "G2MWFr9WvNQ",
@@ -2511,6 +2544,7 @@
   },
   {
     "id": "diamond-gym-will-tennyson",
+    "featured": {"rank": 6},
     "creator": "Will Tennyson",
     "title": "Diamond Gym · Legs with Unc",
     "video": "2HF7iS7M7Ls",
@@ -2991,6 +3025,20 @@
     ]
   },
   {
+    "id": "sunny-walk-jog",
+    "creator": "Sunny Health & Fitness",
+    "title": "Beginner treadmill walk and jog",
+    "video": "sE3i0HRnh70",
+    "source": "https://www.youtube.com/watch?v=sE3i0HRnh70&t=20s",
+    "category": "cardio",
+    "published": "2025-01-18",
+    "estimatedTiming": true,
+    "notes": "Coach Brittany alternates walking and easy jogging for 10 minutes. You can walk throughout.",
+    "exercises": [
+      {"name": "Treadmill walk", "start": 20, "end": 620, "seconds": [120, 120, 120, 120, 120], "restSeconds": 0, "notes": "Walk for 2 min, jog for 2 min, walk for 2 min, then jog for 2 min with optional incline. Walk the last 2 min, slowing down to cool off."}
+    ]
+  },
+  {
     "id": "cutler-shoulders",
     "creator": "Jay Cutler",
     "title": "Shoulders",
@@ -3119,6 +3167,7 @@
   },
   {
     "id": "leanbeefpatty-2024-1",
+    "featured": {"rank": 5, "split": "leanbeefpatty-2024"},
     "creator": "LeanBeefPatty",
     "title": "Legs · Squat & deadlift",
     "video": "nO2vsC1aM78",
@@ -3350,6 +3399,7 @@
   },
   {
     "id": "nippard-push-a",
+    "featured": {"rank": 7, "split": "nippard-ppl"},
     "creator": "Jeff Nippard",
     "title": "Push A",
     "video": "c3pbe3qzatQ",
@@ -3464,6 +3514,7 @@
   },
   {
     "id": "bumstead-2020-chest",
+    "featured": {"rank": 1, "split": "bumstead-olympia"},
     "creator": "Chris Bumstead",
     "title": "Chest & triceps",
     "video": "yFdbirlDYsY",

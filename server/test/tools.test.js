@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -85,7 +86,7 @@ test('creator library has unique day links and valid timestamps for video sessio
   const { call } = await connect(t);
   assert.equal(new Set(presets.map(p => p.id)).size, presets.length);
   assert.equal(new Set(presets.map(p => p.source ?? p.video)).size, presets.length);
-  assert.equal(presets.flatMap(p => p.exercises).length, 1629);
+  assert.equal(presets.flatMap(p => p.exercises).length, 1634);
   assert.equal((await call('list_presets', {})).presets.length, presets.length);
   for (const p of presets) {
     assert.match(p.id, /^[a-z0-9-]+$/);
@@ -130,6 +131,40 @@ test('creator library has unique day links and valid timestamps for video sessio
       assert.deepEqual(saved.sets, x.seconds ? x.seconds.map(seconds => ({ seconds, reps: 0, kg: 0 })) : x.reps.map(reps => ({ reps, kg: 0 })));
     }
   }
+});
+
+test('featured workouts have distinct creators, local portraits and valid destinations', async t => {
+  const { call } = await connect(t);
+  const { splits } = await call('list_presets', {});
+  const picks = presets.filter(p => p.featured).sort((a,b) => a.featured.rank - b.featured.rank);
+  assert.deepEqual(picks.slice(0,3).map(p => p.id), ['bumstead-2020-chest','alex-eubank','cutler-legs']);
+  assert.equal(new Set(picks.map(p => p.creator)).size, picks.length);
+  for (const [i, p] of picks.entries()) {
+    assert.equal(p.featured.rank, i + 1);
+    const photo = readFileSync(new URL('../preview/portraits/' + p.id + '.jpg', import.meta.url));
+    assert.equal(photo.readUInt16BE(0), 0xffd8);
+    if (p.featured.split) assert.ok(splits.some(s => s.id === p.featured.split && s.days.includes(p.id)));
+  }
+});
+
+test('creator and goal searches rank relevant titles and actual movements', async t => {
+  const { call } = await connect(t);
+  const search = query => call('list_presets', { query }).then(r => r.presets);
+  assert.equal((await search('sebum')).length, 13);
+  assert.equal((await search("Alex Eubank’s chess"))[0].preset_id, 'alex-eubank');
+  for (const [query, id] of [['chest','alex-eubank'],['legs','cutler-legs'],['back','sulek-back']]) {
+    assert.equal((await search(query))[0].preset_id, id);
+  }
+  const chest = await search('upper chest activation');
+  assert.deepEqual(chest, await search('I want to target my upper pecs'));
+  assert.ok(chest.every(p => p.exercises.some(x => /incline.*press|low-to-high.*fly|cable fly/i.test(x))));
+  assert.ok(chest.some(p => p.preset_id === 'bumstead-2020-chest'));
+  assert.ok(!chest.some(p => p.preset_id === 'alex-eubank'));
+  const cardio = await search('fat burn on treadmill');
+  assert.deepEqual(cardio, await search('treadmill for weight loss'));
+  assert.ok(cardio.every(p => p.exercises.some(x => /treadmill/i.test(x))));
+  assert.deepEqual(cardio.slice(0,3).map(p => p.preset_id), ['treadchic-incline','ibx-tempo','sunny-walk-jog']);
+  assert.deepEqual(await search('treadmill upper chest activation'), []);
 });
 
 test('MCP finds creator presets and schedules editable copies without recording a workout', async t => {
@@ -346,7 +381,7 @@ test('each additional creator has one complete split, with distinct workouts and
     }
   }
   const standalone = presets.filter(p => p.source && !days.has(p.id));
-  assert.equal(standalone.length, 10);
+  assert.equal(standalone.length, 13);
   assert.ok(standalone.every(p => p.video && p.source === 'https://www.youtube.com/watch?v=' + p.video + '&t=' + p.exercises[0].start + 's'));
 });
 
