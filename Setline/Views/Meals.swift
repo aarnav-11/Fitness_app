@@ -99,32 +99,23 @@ extension MacroProgress {
     }
 }
 
-extension Color {
-    static let workoutTrack = Color(red: 101 / 255, green: 215 / 255, blue: 1)
-    static let faceTrack = Color(red: 1, green: 139 / 255, blue: 191 / 255)
-}
-
-private let macroColors = [
-    Color(red: 211 / 255, green: 250 / 255, blue: 114 / 255),
-    Color(red: 182 / 255, green: 161 / 255, blue: 1),
-    Color(red: 1, green: 167 / 255, blue: 120 / 255)
-]
-
 struct MacroSummary: View {
+    @Environment(\.progressDesign) private var design
     let macros: [MacroProgress]
     let workouts: Int
     let face: Bool
 
     var body: some View {
         VStack(spacing: 16) {
-            MacroPills(macros: macros, workout: workouts > 0, face: face, large: true)
+            ProgressMark(macros: macros, workout: workouts > 0, face: face, large: true)
+                .frame(maxHeight: design.shape.wide ? nil : 160)
                 .accessibilityElement()
                 .accessibilityLabel((face ? "Face done, " : "Face pending, ") + workouts.counted("workout") + " logged")
             HStack(alignment: .top, spacing: 5) {
                 ForEach(macros.indices, id: \.self) { index in
                     let macro = macros[index]
                     VStack(spacing: 3) {
-                        Text(macro.name).font(.subheadline.weight(.semibold)).foregroundStyle(macroColors[index])
+                        Text(macro.name).font(.subheadline.weight(.semibold)).foregroundStyle(design[index])
                         macro.gramText.font(.system(.headline, design: .rounded))
                         if macro.over > 0 {
                             Text(macro.over.number + " g over").font(.caption).foregroundStyle(Color.muted)
@@ -135,52 +126,6 @@ struct MacroSummary: View {
                 }
             }.lineLimit(1).minimumScaleFactor(0.65)
         }
-    }
-}
-
-struct MacroPills: View {
-    let macros: [MacroProgress]
-    let workout: Bool
-    let face: Bool
-    var large = false
-
-    var body: some View {
-        let width: CGFloat = large ? 312 : 236
-        Canvas { context, size in
-            context.scaleBy(x: size.width / width, y: size.height / 160)
-            let left = CGPoint(x: 80, y: 80), right = CGPoint(x: width - 80, y: 80)
-            let mid = width / 2
-            for (center, color, done) in [(left, Color.faceTrack, face), (right, Color.workoutTrack, workout)] {
-                let gap: CGFloat = large ? 6 : 8
-                let x = mid + (center == left ? -gap : gap)
-                var half = Path()
-                half.move(to: CGPoint(x: x, y: 6))
-                half.addArc(center: center, radius: 74, startAngle: .degrees(-90),
-                            endAngle: .degrees(90), clockwise: center == left)
-                half.addLine(to: CGPoint(x: x, y: 154))
-                context.stroke(half, with: .color(color.opacity(done ? 1 : 0.18)),
-                               style: StrokeStyle(lineWidth: large ? 5 : 11, lineCap: .round))
-            }
-
-            for index in macros.indices {
-                let radius: CGFloat = large ? 61 - CGFloat(index) * 15 : 57 - CGFloat(index) * 18
-                let line: CGFloat = large ? 10 : 13
-                let color = macroColors[index]
-                // Start at the top center so every target reaches the halfway mark at the bottom center.
-                var track = Path()
-                track.move(to: CGPoint(x: mid, y: 80 - radius))
-                track.addArc(center: right, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
-                track.addArc(center: left, radius: radius, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
-                track.closeSubpath()
-                context.stroke(track, with: .color(color.opacity(0.15)), lineWidth: line)
-                let fraction = macros[index].fraction
-                if fraction > 0 {
-                    context.stroke(track.trimmedPath(from: 0, to: fraction), with: .color(color), lineWidth: line)
-                }
-            }
-        }
-        .aspectRatio(width / 160, contentMode: .fit)
-        .accessibilityHidden(!large)
     }
 }
 

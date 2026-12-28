@@ -192,7 +192,7 @@ private struct CalendarDay: View {
                     .background(selected ? Color.lime : .clear, in: Circle())
                 Group {
                     if trained || face || totals != nil {
-                        MacroPills(macros: macros, workout: trained, face: face)
+                        ProgressMark(macros: macros, workout: trained, face: face)
                     } else {
                         Circle().fill(Color.muted.opacity(0.4)).frame(width: 5, height: 5)
                     }

@@ -121,6 +121,7 @@ struct FaceScreen: View {
 }
 
 struct FaceCheckIn: View {
+    @Environment(\.progressDesign) private var design
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
@@ -130,14 +131,14 @@ struct FaceCheckIn: View {
         let done = entries.contains(where: \.isFace)
         let logged = entries.contains { $0.faceWorkout != nil }
         let status = HStack(spacing: 10) {
-            MacroPills(macros: [], workout: trained, face: done).frame(width: 40, height: 40)
+            ProgressMark(macros: [], workout: trained, face: done).frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today’s exercise").font(.headline)
                 HStack(spacing: 8) {
                     Label("Workout", systemImage: trained ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(Color.workoutTrack)
+                        .foregroundStyle(design.workout)
                     Label("Face", systemImage: done ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(Color.faceTrack)
+                        .foregroundStyle(design.face)
                 }.font(.caption.weight(.medium))
             }
             .accessibilityElement(children: .ignore)

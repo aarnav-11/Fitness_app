@@ -92,9 +92,11 @@ After three days of logs, Setline uses the median first log time for each meal o
 
 ### Daily progress
 
-[Open Nutrition](http://localhost:4173/?nutrition). Each meal updates your daily calories and three nested pills. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each pill fills clockwise from the top until you reach your target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
+Open **Workouts → Settings → Appearance → Design gallery** or [try the gallery](http://localhost:4173/?designs). Mix any of the [12 progress designs](docs/Designs.png) with any of eight palettes, or tap a color to edit it individually. Choose **Circles** and **Fitness** for circular gauges with [Apple’s published label colors](https://developer.apple.com/design/human-interface-guidelines/activity-rings). Changes save immediately on this device or browser. **Reset design** restores the original Setline pills and colors without changing your journal.
 
-Open **Calendar**, then the magnifying glass or **Zoom out** for [daily history](http://localhost:4173/?calendar=overview). The outer outline tracks two activities. A completed workout fills the right half in blue. Marking a facial exercise done fills the left half in pink. Each half fills once per day. A lime dot marks a planned session. A gray dot means no exercise or meals were logged.
+[Open Nutrition](http://localhost:4173/?nutrition). By default, each meal updates your daily calories and three nested pills. Lime tracks protein, lavender tracks carbs, and peach tracks fat. Each pill fills clockwise from the top until you reach your target. The totals still show any extra grams. Leave a goal blank to keep counting grams with an empty track.
+
+Open **Calendar**, then the magnifying glass or **Zoom out** for [daily history](http://localhost:4173/?calendar=overview). The left indicator tracks Face and the right tracks workouts. With the default design these are the pink and blue halves of the outline. Tiles places both indicators in the bottom right when meals are logged. Each fills once per day. A lime dot marks a planned session. A gray dot means no exercise or meals were logged.
 
 Tap a date to see both halves and macro totals, plus plans, meals, weigh-ins and completed sessions. Use **+** to mark or undo a facial exercise for that day. Past days use your current targets, so changing a goal also changes how earlier days look.
 

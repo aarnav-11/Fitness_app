@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsScreen: View {
+    @Binding var design: ProgressDesign
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var setup = false
@@ -26,6 +27,17 @@ struct SettingsScreen: View {
                         .disabled(store.isSyncing)
                     }
                     AssistantLinks()
+                }
+                Section("Appearance") {
+                    NavigationLink {
+                        DesignGallery(design: $design) { dismiss() }
+                    } label: {
+                        HStack {
+                            Text("Design gallery")
+                            Spacer()
+                            ProgressMark.sample().frame(width: 40, height: 28)
+                        }
+                    }
                 }
                 Section("Training") {
                     Picker("Weight unit", selection: $store.unit) {

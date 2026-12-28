@@ -202,8 +202,8 @@ private struct MonthPills: View {
                 let face = faceDays.contains(date)
                 Group {
                     if trained || face || daily[date] != nil {
-                        MacroPills(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained, face: face)
-                            .frame(width: min(24, step * 0.9))
+                        ProgressMark(macros: daily[date]?.macros(toward: goals) ?? [], workout: trained, face: face)
+                            .frame(width: min(24, step * 0.9), height: rowHeight - 2)
                     } else {
                         Circle().fill(.white.opacity(date > now ? 0.055 : 0.2)).frame(width: 4.5, height: 4.5)
                     }

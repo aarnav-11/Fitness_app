@@ -26,6 +26,7 @@ struct RootView: View {
     @Environment(AppNotifications.self) private var notifications
     @Environment(\.timeZone) private var timeZone
     @Environment(\.scenePhase) private var phase
+    @AppStorage("progressDesign") private var design = ProgressDesign()
     @AppStorage("didSetUp") private var didSetUp = false
     @State private var skippedAccount = false
     @AppStorage("restAlerts") private var restAlerts = false
@@ -62,7 +63,7 @@ struct RootView: View {
                 }
                 .sheet(item: $store.panel) { panel in
                     switch panel {
-                    case .settings: SettingsScreen()
+                    case .settings: SettingsScreen(design: $design)
                     case .goals: GoalsForm(store.journal.goals, unit: store.unit)
                     case .weight(let entry, let date): WeightForm(entry: entry, day: date, unit: store.unit)
                     case .meal(let entry, let date): MealForm(entry: entry, day: date)
@@ -77,6 +78,7 @@ struct RootView: View {
                 }
             }
         }
+        .environment(\.progressDesign, design)
         .alert("Setline", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
             Button("OK") { store.message = nil }
         } message: { Text(store.message ?? "") }

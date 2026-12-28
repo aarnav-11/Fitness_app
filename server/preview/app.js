@@ -1,4 +1,4 @@
-import { macroPills, macros } from './pills.js';
+import { macroPills, macros, tracks, shapes, palettes, readDesign } from './pills.js';
 import { exerciseHistory, mealSlot, suggestedExercises, suggestedMeals, suggestedWorkout } from './history.js';
 import { matchesPreset, matchesSplit, muscleTargets, presetTraining } from './presets.js';
 
@@ -54,6 +54,12 @@ const presets = [
 
 let entries=[], cursor=0, goals={}, tab=0, day=today(), history=today(), unit=localStorage.getItem('unit')||'kg';
 let active=JSON.parse(localStorage.getItem('session')||'null'), editing=null, selected=null, toastTimeout;
+let design=readDesign(localStorage.getItem('progressDesign'));
+const dailyMark=(sum,goals,workout,face,large)=>macroPills(sum,goals,workout,face,large,design.shape);
+function applyColors(){
+  tracks.forEach((key,i)=>document.documentElement.style.setProperty('--'+key,design.colors[i]));
+}
+applyColors();
 const creatorPlans = [];
 const byId = id => [...entries,...presets,...creatorPlans].find(r=>r.id===id);
 const planFor = source => creatorPlans.find(p=>p.data.sourceURL===source);
@@ -88,7 +94,7 @@ function workoutMonth(d,meals,trained,faces) {
   for(let i=1;i<=days;i++){
     const k=dateKey(new Date(y,m,i)), start=i===1?`style="grid-column:${offset+1}"`:'';
     const food=meals.get(k), workout=trained.has(k), face=faces.has(k);
-    html+=`<div ${start} data-date="${k}" class="${k>today()?'future':''}">${food||workout||face?macroPills(food,goals,workout,face):'<i></i>'}</div>`;
+    html+=`<div ${start} data-date="${k}" class="${k>today()?'future':''}">${food||workout||face?dailyMark(food,goals,workout,face):'<i></i>'}</div>`;
   }
   return `<div class="month">${html}</div>`;
 }
@@ -158,7 +164,7 @@ function foodDays(){
 }
 function macroSummary(sum,workouts,face){
   return `<div class="daily-pills" role="img" aria-label="Face ${face?'done':'pending'}, ${workouts} workout${workouts===1?'':'s'} logged">
-    ${macroPills(sum||{},goals,workouts>0,face,true)}
+    ${dailyMark(sum||{},goals,workouts>0,face,true)}
   </div><div class="macro">${macros.map(k=>
     `<div><b style="color:var(--${k})">${macroName(k)}</b>
     <strong>${fmt(sum?.[k]||0)}<span>${goals[k]?' / '+fmt(goals[k]):''} g</span></strong>
@@ -200,7 +206,7 @@ function activityGrid(start,through,overview,days=foodDays()){
     const label=sum?macros.map(key=>macroName(key)+' '+fmt(sum[key])+' g').join(', '):'No meals';
     const first=d===start?`style="grid-column:${mondayOffset(d)+1}"`:'';
     html+=`<button ${first} data-go="day:${k}" aria-label="${k}, ${trained?'Workout completed, ':upcoming?'Workout planned, ':''}${face?'Facial exercise completed, ':''}${label}" aria-pressed="${k===history}" class="${upcoming?'planned':k>current?'future':''}">
-      <span>${d.getDate()}</span>${sum||trained||face?macroPills(sum,goals,trained,face):'<i></i>'}</button>`;
+      <span>${d.getDate()}</span>${sum||trained||face?dailyMark(sum,goals,trained,face):'<i></i>'}</button>`;
   }
   return `<div class="food-grid">${overview?'':weekdays()}${html}</div>`;
 }
@@ -318,7 +324,7 @@ function refreshFaceCheck(){
   for(const card of document.querySelectorAll('.face-check')){
     const focused=card.contains(document.activeElement);
     card.dataset.day=key;
-    card.innerHTML=macroPills(null,goals,trained,done)+`<div class="grow"><h3>Today’s exercise</h3>
+    card.innerHTML=dailyMark(null,goals,trained,done)+`<div class="grow"><h3>Today’s exercise</h3>
       <span style="color:var(--workout)" aria-label="Workout ${trained?'done':'pending'}">${trained?'✓':'○'} Workout</span>
       <span style="color:var(--face)" aria-label="Face ${done?'done':'pending'}">${done?'✓':'○'} Face</span></div>`+
       (logged?button('face-log','View log','link'):button(done?'face-undo':'face-done',done?'Undo face':'Mark face done','link'));
@@ -613,9 +619,40 @@ async function pairAssistant(client,source){
   input.oninput=()=>{sessionStorage.removeItem('setlineServer');draw(true)};
   draw(!!saved||!desktop);
 }
+const example={protein:78,carbs:56,fat:36}, exampleGoals={protein:100,carbs:100,fat:100};
+const sampleMark=(shape,large=false)=>macroPills(example,exampleGoals,true,true,large,shape);
+function designGallery(){
+  const options=(key,names,art)=>`<div class="design-grid">${names.map(name=>
+    `<button type="button" data-go="${key}:${name}">${art(name)}${name}</button>`).join('')}</div>`;
+  const swatch=name=>`<span class="design-swatch">${palettes[name].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;
+  show('Design gallery',`<div class="design-preview"></div>
+    ${heading('Shape')}${options('shape',shapes,name=>sampleMark(name))}
+    ${heading('Palette','<small id="palette-name"></small>')}${options('palette',Object.keys(palettes),swatch)}
+    ${heading('Custom colors',button('reset-design','Reset design','link'))}
+    <div class="design-colors">${tracks.map((k,i)=>`<label><input type="color" data-color="${i}">${macroName(k)}</label>`).join('')}</div>`,
+    'back-settings',button('close','Done','link'),true);
+  updateGallery();
+}
+function updateGallery(save=false){
+  if(save){
+    localStorage.setItem('progressDesign',[design.shape,...design.colors].join('|'));
+    applyColors();
+  }
+  const palette=Object.keys(palettes).find(name=>palettes[name].every((c,i)=>c===design.colors[i]));
+  $('#palette-name').textContent=palette||'Custom';
+  $('.design-preview').innerHTML=sampleMark(design.shape,true);
+  for(const option of overlay.querySelectorAll('.design-grid button')){
+    const key=option.dataset.go;
+    option.setAttribute('aria-pressed',String(key==='shape:'+design.shape||key==='palette:'+palette));
+  }
+  for(const input of overlay.querySelectorAll('input[data-color]')){
+    if(input.value.toUpperCase()!==design.colors[input.dataset.color])input.value=design.colors[input.dataset.color];
+  }
+}
 function settings(){
   const email=localStorage.getItem('accountEmail');
   show('Settings',`${heading('Account')}${list(line('account',email||'Create account')+assistantLinks('settings'))}
+    ${heading('Appearance')}${list(line('designs','Design gallery',`<span class="design-current">${sampleMark(design.shape)}${arrow}</span>`))}
     ${heading('Weight unit')}${units(unit,'unit')}${heading('Training & nutrition')}
     ${list(line('goals','Edit goals')+line('setup','Walk through setup'))}
     ${heading('Local preview')}${list(line('reset','Reset sample journal'))}
@@ -1147,6 +1184,10 @@ async function action(command){
       return watchDemo(move.youtube.id,move.name,move.youtube,faceLibrary.instructor,move.cue);
     }
     case 'settings':return settings();
+    case 'designs':return designGallery();
+    case 'shape':design.shape=id;return updateGallery(true);
+    case 'palette':design.colors=[...palettes[id]];return updateGallery(true);
+    case 'reset-design':design=readDesign(null);return updateGallery(true);
     case 'pair':return pairAssistant(id,j);
     case 'back-setup':return goalSheet();
     case 'back-settings':return settings();
@@ -1276,6 +1317,10 @@ async function action(command){
   persist();drawEditor(top);
 }
 document.addEventListener('input',({target:t})=>{
+  if(t.hasAttribute('data-color')){
+    design.colors[t.dataset.color]=t.value.toUpperCase();
+    return updateGallery(true);
+  }
   if(t.id==='face-filter')return faceOptions();
   if(t.id==='face-search'){faceQuery=t.value;return filterFace();}
   if(t.id==='creator-search')return filterLibrary(t.value);
@@ -1340,12 +1385,13 @@ try{
   for(const info of data[0])creatorPlans.push({id:info.id,kind:'preset',info,data:presetTraining(info),targets:mappedMuscles(info.exercises.map(x=>x.name))});
   await request();
   const query=new URLSearchParams(location.search);
-  if(query.has('nutrition'))tab=1;
+  if(query.has('nutrition')||query.has('designs'))tab=1;
   if(query.has('calendar'))tab=2;
   if(query.has('progress'))tab=3;
   if(query.has('face'))tab=4;
   render();
   if(query.has('account')||(!query.size&&!active&&!localStorage.getItem('accountEmail')&&!localStorage.getItem('skippedAccount')))accountScreen();
+  else if(query.has('designs'))designGallery();
   else if(query.get('calendar')==='overview')dailyHistory();
   else if(query.has('setup'))initGoals(true);
   else if(query.has('creators')){

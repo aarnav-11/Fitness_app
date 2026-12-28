@@ -305,3 +305,25 @@ select{cursor:pointer;text-align-last:right}option{background:#232329}
 .muscle-sheet .note{font-size:13px}
 .portrait .sheet{overflow:auto}
 .portrait iframe{aspect-ratio:9/16;max-height:540px;flex:none;background:black}
+
+.macro-pills.square{aspect-ratio:1}
+.month .macro-pills.square{max-width:18px}
+.daily-pills .macro-pills.square{width:160px;margin:auto}
+.design-current{display:flex;align-items:center;gap:12px}
+.design-current svg.macro-pills{width:40px;height:28px}
+.design-preview{display:grid;place-items:center;height:134px;background:var(--tile);border-radius:23px}
+.design-preview .macro-pills{height:106px;aspect-ratio:312/160}
+.design-preview .macro-pills.square{aspect-ratio:1}
+.design-grid,.design-colors{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.design-grid button,.design-colors label{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:530;gap:7px}
+.design-grid button{background:var(--tile);border-radius:16px;padding:11px 0 9px}
+.design-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 1.6px white;background:var(--raised)}
+.design-grid svg{height:38px;max-width:90%}
+.design-swatch{display:flex;gap:3px}
+.design-swatch i{width:14px;height:14px;border-radius:50%}
+.design-colors{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.design-colors label,.design-colors input{cursor:pointer}
+.design-colors input{width:34px;height:34px;border:1px solid #ffffff33;border-radius:50%;overflow:hidden;appearance:none}
+.design-colors input::-webkit-color-swatch-wrapper{padding:0}
+.design-colors input::-webkit-color-swatch{border:0;border-radius:50%}
+.design-colors input::-moz-color-swatch{border:0;border-radius:50%}
